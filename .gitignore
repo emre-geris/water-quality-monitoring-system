@@ -1,0 +1,27 @@
+# ── Virtual environment ──────────────────────────────────────────────────────
+.venv/
+
+# ── Environment variables (API keys — never commit) ──────────────────────────
+.env
+
+# ── Data directory ────────────────────────────────────────────────────────────
+# Raw API cache and processed parquet files (~239 MB, regenerable via notebooks)
+data/
+
+# ── Python bytecode ───────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Claude Code internal state ────────────────────────────────────────────────
+.claude/
+CLAUDE.md
+
+# ── OS artifacts ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_61077cd2b464111fc4bb711d506c1879 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.css"/>
+</head>
+<body>
+    
+    <div style="position:fixed;bottom:40px;left:40px;z-index:1000;background:white;padding:12px 16px;border:2px solid #ccc;border-radius:8px;font-family:Arial;font-size:13px;box-shadow:2px 2px 6px rgba(0,0,0,0.2)"><b>Zincir Karşılaştırması (10 Yıllık IV)</b><br><span style="color:#ff7f0e;font-size:15px">──</span> Des Plaines River<br><span style="color:#2ca02c;font-size:15px">──</span> ⭐ <b>Animas River</b><br><span style="color:#1f77b4;font-size:15px">──</span> Colorado River<br><br><i style="font-size:11px;color:#555">Büyük işaretçi + numaralı = final seçim</i></div>
+    
+            <div class="folium-map" id="map_61077cd2b464111fc4bb711d506c1879" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_61077cd2b464111fc4bb711d506c1879 = L.map(
+                "map_61077cd2b464111fc4bb711d506c1879",
+                {
+                    center: [39.69183024076923, -100.54802589038461],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 5,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_5fcab7044a6058b39166ba2ac43d6861 = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_5fcab7044a6058b39166ba2ac43d6861.addTo(map_61077cd2b464111fc4bb711d506c1879);
+        
+    
+            var tile_layer_05765c8ce40cb6c5beca77c0bccafbd0 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_05765c8ce40cb6c5beca77c0bccafbd0.addTo(map_61077cd2b464111fc4bb711d506c1879);
+        
+    
+            var tile_layer_626d5d4ebf26a34540dbf73956fbd857 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detect_retina": false, "max_native_zoom": 19, "max_zoom": 19, "min_zoom": 0, "no_wrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
+            );
+            var mini_map_7663e2493d63e85cb11f919f61ef0fec = new L.Control.MiniMap(
+                tile_layer_626d5d4ebf26a34540dbf73956fbd857,
+                {
+  "position": "bottomright",
+  "width": 150,
+  "height": 150,
+  "collapsedWidth": 25,
+  "collapsedHeight": 25,
+  "zoomLevelOffset": -5,
+  "centerFixed": false,
+  "zoomAnimation": false,
+  "toggleDisplay": true,
+  "autoToggleDisplay": false,
+  "minimized": false,
+}
+            );
+            map_61077cd2b464111fc4bb711d506c1879.addControl(mini_map_7663e2493d63e85cb11f919f61ef0fec);
+        
+    
+            var feature_group_ee71b1d1cf04cd8585990ef31d90a554 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_1912f0ea04a2d6afe50eb6c9c4174962 = L.polyline(
+                [[42.4893861, -87.9259167], [42.34388889, -87.9411111], [42.20055556, -87.9186111], [42.0872222, -87.8872222], [41.82149167, -87.8220361], [41.67238889, -88.0285278], [41.5364722, -88.0836944], [41.505, -88.0997222], [41.41444444, -88.2144444]],
+                {"bubblingMouseEvents": true, "color": "#ff7f0e", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#ff7f0e", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.5, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+            poly_line_1912f0ea04a2d6afe50eb6c9c4174962.bindTooltip(
+                `<div>
+                     Des Plaines River | HUC-8: 07120004
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3714a4401773f8bb18ac5b57a4e65e18 = L.circleMarker(
+                [42.4893861, -87.9259167],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_ba63d12ca265024cb81008534799a258 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_44a116d2ee39e41a7d8ef4a7d3051ea0 = $(`<div id="html_44a116d2ee39e41a7d8ef4a7d3051ea0" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">YUKARI HAVZA</span><br><b>DES PLAINES RIVER AT RUSSELL, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05527800/" target="_blank">İstasyon 05527800 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 88.6%<br><b>Metadata puanı:</b> 60/100</div></div>`)[0];
+                popup_ba63d12ca265024cb81008534799a258.setContent(html_44a116d2ee39e41a7d8ef4a7d3051ea0);
+            
+        
+
+        circle_marker_3714a4401773f8bb18ac5b57a4e65e18.bindPopup(popup_ba63d12ca265024cb81008534799a258)
+        ;
+
+        
+    
+    
+            circle_marker_3714a4401773f8bb18ac5b57a4e65e18.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER AT RUSSELL, IL | solid=2 | doluluk=89%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0b86a58bdfdca6fd762019093d149a5e = L.circleMarker(
+                [42.34388889, -87.9411111],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_13e79a765b00ece85c6396e5cd7feebf = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_bbf26f443e8d63374a79a8b8a76405ee = $(`<div id="html_bbf26f443e8d63374a79a8b8a76405ee" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-1</span><br><b>DES PLAINES RIVER NEAR GURNEE, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05528000/" target="_blank">İstasyon 05528000 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 91.8%<br><b>Metadata puanı:</b> 60/100</div></div>`)[0];
+                popup_13e79a765b00ece85c6396e5cd7feebf.setContent(html_bbf26f443e8d63374a79a8b8a76405ee);
+            
+        
+
+        circle_marker_0b86a58bdfdca6fd762019093d149a5e.bindPopup(popup_13e79a765b00ece85c6396e5cd7feebf)
+        ;
+
+        
+    
+    
+            circle_marker_0b86a58bdfdca6fd762019093d149a5e.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER NEAR GURNEE, IL | solid=2 | doluluk=92%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b77d4e340ca783e3587faef8f3f597a7 = L.circleMarker(
+                [42.20055556, -87.9186111],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_8b515e5ea51fd56fdb84550511a29ce6 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_72fb0338839201d2be3ca6d1c2dc4026 = $(`<div id="html_72fb0338839201d2be3ca6d1c2dc4026" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-2</span><br><b>DES PLAINES RIVER AT LINCOLNSHIRE, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05528100/" target="_blank">İstasyon 05528100 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 86.2%<br><b>Metadata puanı:</b> 60/100</div></div>`)[0];
+                popup_8b515e5ea51fd56fdb84550511a29ce6.setContent(html_72fb0338839201d2be3ca6d1c2dc4026);
+            
+        
+
+        circle_marker_b77d4e340ca783e3587faef8f3f597a7.bindPopup(popup_8b515e5ea51fd56fdb84550511a29ce6)
+        ;
+
+        
+    
+    
+            circle_marker_b77d4e340ca783e3587faef8f3f597a7.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER AT LINCOLNSHIRE,  | solid=2 | doluluk=86%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_de79a473c06af25b52978873254a851f = L.circleMarker(
+                [42.0872222, -87.8872222],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_74087879f6d359dbbd7b6fd75f3d508b = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_8f8566903af887be3b80fb43f0df149c = $(`<div id="html_8f8566903af887be3b80fb43f0df149c" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-3</span><br><b>DES PLAINES RIVER NEAR DES PLAINES, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05529000/" target="_blank">İstasyon 05529000 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 87.3%<br><b>Metadata puanı:</b> 60/100</div></div>`)[0];
+                popup_74087879f6d359dbbd7b6fd75f3d508b.setContent(html_8f8566903af887be3b80fb43f0df149c);
+            
+        
+
+        circle_marker_de79a473c06af25b52978873254a851f.bindPopup(popup_74087879f6d359dbbd7b6fd75f3d508b)
+        ;
+
+        
+    
+    
+            circle_marker_de79a473c06af25b52978873254a851f.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER NEAR DES PLAINES, | solid=2 | doluluk=87%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_448803d8d793b7f0ea06280f46f41a44 = L.circleMarker(
+                [41.82149167, -87.8220361],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_c58a7f0c3a4d10cba53920d921595abf = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_7076ad5de7c73367ee992c61af09e31d = $(`<div id="html_7076ad5de7c73367ee992c61af09e31d" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-4</span><br><b>DES PLAINES RIVER AT RIVERSIDE, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05532500/" target="_blank">İstasyon 05532500 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 91.0%<br><b>Metadata puanı:</b> 60/100</div></div>`)[0];
+                popup_c58a7f0c3a4d10cba53920d921595abf.setContent(html_7076ad5de7c73367ee992c61af09e31d);
+            
+        
+
+        circle_marker_448803d8d793b7f0ea06280f46f41a44.bindPopup(popup_c58a7f0c3a4d10cba53920d921595abf)
+        ;
+
+        
+    
+    
+            circle_marker_448803d8d793b7f0ea06280f46f41a44.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER AT RIVERSIDE, IL | solid=2 | doluluk=91%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_19a408be72d6799fd09c9947d7380fdc = L.circleMarker(
+                [41.67238889, -88.0285278],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_b3eb9f391f1b0335cd39f761cbae2c18 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_9c0594b354079ef4b8a618a384caa0a9 = $(`<div id="html_9c0594b354079ef4b8a618a384caa0a9" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-5</span><br><b>DES PLAINES RIVER NEAR LEMONT, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05533600/" target="_blank">İstasyon 05533600 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 85.2%<br><b>Metadata puanı:</b> 60/100</div></div>`)[0];
+                popup_b3eb9f391f1b0335cd39f761cbae2c18.setContent(html_9c0594b354079ef4b8a618a384caa0a9);
+            
+        
+
+        circle_marker_19a408be72d6799fd09c9947d7380fdc.bindPopup(popup_b3eb9f391f1b0335cd39f761cbae2c18)
+        ;
+
+        
+    
+    
+            circle_marker_19a408be72d6799fd09c9947d7380fdc.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER NEAR LEMONT, IL | solid=2 | doluluk=85%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_49620abd760d036947a4900f86763e71 = L.circleMarker(
+                [41.5364722, -88.0836944],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_56cc1c5b105b347ca337c2c0855d614f = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_4e8129141b42cf8c0ed3361885a3f277 = $(`<div id="html_4e8129141b42cf8c0ed3361885a3f277" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-6</span><br><b>DES PLAINES RIVER AT ROUTE 53 AT JOLIET, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05537980/" target="_blank">İstasyon 05537980 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 9<br><b>Ort. doluluk:</b> 65.1%<br><b>Metadata puanı:</b> 99/100</div></div>`)[0];
+                popup_56cc1c5b105b347ca337c2c0855d614f.setContent(html_4e8129141b42cf8c0ed3361885a3f277);
+            
+        
+
+        circle_marker_49620abd760d036947a4900f86763e71.bindPopup(popup_56cc1c5b105b347ca337c2c0855d614f)
+        ;
+
+        
+    
+    
+            circle_marker_49620abd760d036947a4900f86763e71.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER AT ROUTE 53 AT JO | solid=9 | doluluk=65%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3aedcfd1f68c4dd23ac5bb741c5648d5 = L.circleMarker(
+                [41.505, -88.0997222],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_183b012f6ffd1ed628007fdd5dc9bffd = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_ff4aedbbce49acef8d5b7682323bd3bc = $(`<div id="html_ff4aedbbce49acef8d5b7682323bd3bc" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-7</span><br><b>DES PLAINES RIVER AT ROCKDALE, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05538010/" target="_blank">İstasyon 05538010 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 4<br><b>Ort. doluluk:</b> 43.1%<br><b>Metadata puanı:</b> 70/100</div></div>`)[0];
+                popup_183b012f6ffd1ed628007fdd5dc9bffd.setContent(html_ff4aedbbce49acef8d5b7682323bd3bc);
+            
+        
+
+        circle_marker_3aedcfd1f68c4dd23ac5bb741c5648d5.bindPopup(popup_183b012f6ffd1ed628007fdd5dc9bffd)
+        ;
+
+        
+    
+    
+            circle_marker_3aedcfd1f68c4dd23ac5bb741c5648d5.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER AT ROCKDALE, IL | solid=4 | doluluk=43%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_28a4252859b0c073dbf9bcc55cb0983c = L.circleMarker(
+                [41.41444444, -88.2144444],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ff7f0e", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_ee71b1d1cf04cd8585990ef31d90a554);
+        
+    
+        var popup_c3e0251f1f313030d79688034793481c = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_b1aa8de537ce7868c8d587f57bf2384a = $(`<div id="html_b1aa8de537ce7868c8d587f57bf2384a" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #ff7f0e;padding-left:8px"><span style="background:#ff7f0e;color:white;padding:2px 6px;border-radius:3px;font-size:11px">AŞAĞI HAVZA</span><br><b>DES PLAINES RIVER AT CHANNAHON, IL</b><br><a href="https://waterdata.usgs.gov/monitoring-location/05539670/" target="_blank">İstasyon 05539670 ↗</a><br><br><b>Zincir:</b> Des Plaines River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 81.3%<br><b>Metadata puanı:</b> 50/100</div></div>`)[0];
+                popup_c3e0251f1f313030d79688034793481c.setContent(html_b1aa8de537ce7868c8d587f57bf2384a);
+            
+        
+
+        circle_marker_28a4252859b0c073dbf9bcc55cb0983c.bindPopup(popup_c3e0251f1f313030d79688034793481c)
+        ;
+
+        
+    
+    
+            circle_marker_28a4252859b0c073dbf9bcc55cb0983c.bindTooltip(
+                `<div>
+                     DES PLAINES RIVER AT CHANNAHON, IL | solid=2 | doluluk=81%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_ee71b1d1cf04cd8585990ef31d90a554.addTo(map_61077cd2b464111fc4bb711d506c1879);
+        
+    
+            var feature_group_b0a1decbd55f890e70e626beb79084bd = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_6b2ae7f6ca48f03aacd39f8c539dde17 = L.polyline(
+                [[37.81110556, -107.65924542], [37.788333, -107.668222], [37.597417, -107.776967], [37.279167, -107.879722], [37.24926389, -107.87258333], [37.03656944, -107.8753333], [36.81836667, -108.0229944], [36.78364167, -108.1024111], [36.7225, -108.20175]],
+                {"bubblingMouseEvents": true, "color": "#003300", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#003300", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.2, "smoothFactor": 1.0, "stroke": true, "weight": 9}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var poly_line_da180261bdd028b5f9f37e42f1de5249 = L.polyline(
+                [[37.81110556, -107.65924542], [37.788333, -107.668222], [37.597417, -107.776967], [37.279167, -107.879722], [37.24926389, -107.87258333], [37.03656944, -107.8753333], [36.81836667, -108.0229944], [36.78364167, -108.1024111], [36.7225, -108.20175]],
+                {"bubblingMouseEvents": true, "color": "#2ca02c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2ca02c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 6}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            poly_line_da180261bdd028b5f9f37e42f1de5249.bindTooltip(
+                `<div>
+                     Animas River | HUC-8: 14080104
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4682d88a2e077fa48887072a54db7903 = L.circleMarker(
+                [37.81110556, -107.65924542],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_bd5529500123c822e5470f6804593aa3 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_9720b3b23cae0503311163461a6b9e97 = $(`<div id="html_9720b3b23cae0503311163461a6b9e97" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">YUKARI HAVZA</span><br><b>ANIMAS RIVER AT SILVERTON, CO.</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09358000/" target="_blank">İstasyon 09358000 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 6<br><b>Ort. doluluk:</b> 39.2%<br><b>Metadata puanı:</b> 97/100</div></div>`)[0];
+                popup_bd5529500123c822e5470f6804593aa3.setContent(html_9720b3b23cae0503311163461a6b9e97);
+            
+        
+
+        circle_marker_4682d88a2e077fa48887072a54db7903.bindPopup(popup_bd5529500123c822e5470f6804593aa3)
+        ;
+
+        
+    
+    
+            circle_marker_4682d88a2e077fa48887072a54db7903.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER AT SILVERTON, CO. | solid=6 | doluluk=39%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_25a001352fc54fec31a18a7c220058e2 = L.marker(
+                [37.81110556, -107.65924542],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_b4a0b5eb2580918d259a948679075b0f = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e1\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_25a001352fc54fec31a18a7c220058e2.setIcon(div_icon_b4a0b5eb2580918d259a948679075b0f);
+            
+    
+            var circle_marker_bffa95caa3b9bdb5d2f076c903f8cbf0 = L.circleMarker(
+                [37.788333, -107.668222],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_e66d20e869396099d0c0df40e2f3b041 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_cda47bd6b83748ad111c4ce25d6473e5 = $(`<div id="html_cda47bd6b83748ad111c4ce25d6473e5" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-1</span><br><b>ANIMAS RIVER BELOW SILVERTON, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09359020/" target="_blank">İstasyon 09359020 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 6<br><b>Ort. doluluk:</b> 49.8%<br><b>Metadata puanı:</b> 99/100</div></div>`)[0];
+                popup_e66d20e869396099d0c0df40e2f3b041.setContent(html_cda47bd6b83748ad111c4ce25d6473e5);
+            
+        
+
+        circle_marker_bffa95caa3b9bdb5d2f076c903f8cbf0.bindPopup(popup_e66d20e869396099d0c0df40e2f3b041)
+        ;
+
+        
+    
+    
+            circle_marker_bffa95caa3b9bdb5d2f076c903f8cbf0.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER BELOW SILVERTON, CO | solid=6 | doluluk=50%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_980a7ccbbe13727b552a4bf3a0655b2b = L.marker(
+                [37.788333, -107.668222],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_d0c51933298646b9e2bff231be5b7e95 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e2\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_980a7ccbbe13727b552a4bf3a0655b2b.setIcon(div_icon_d0c51933298646b9e2bff231be5b7e95);
+            
+    
+            var circle_marker_5cde59153aa6ab0fd69cc5de45c8947c = L.circleMarker(
+                [37.597417, -107.776967],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_4e8416c2c00076335bb2267220e5acb7 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_43ce0ef672e66c5043861af02780e7b6 = $(`<div id="html_43ce0ef672e66c5043861af02780e7b6" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-2</span><br><b>ANIMAS RIVER AT TALL TIMBER RESORT ABOVE TACOMA,CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09359500/" target="_blank">İstasyon 09359500 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 50.9%<br><b>Metadata puanı:</b> 58/100</div></div>`)[0];
+                popup_4e8416c2c00076335bb2267220e5acb7.setContent(html_43ce0ef672e66c5043861af02780e7b6);
+            
+        
+
+        circle_marker_5cde59153aa6ab0fd69cc5de45c8947c.bindPopup(popup_4e8416c2c00076335bb2267220e5acb7)
+        ;
+
+        
+    
+    
+            circle_marker_5cde59153aa6ab0fd69cc5de45c8947c.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER AT TALL TIMBER RESORT  | solid=2 | doluluk=51%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_c53f3844cd98a7be5739e5e75775d285 = L.marker(
+                [37.597417, -107.776967],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_0b6e8b63e7671f95f19766719e12beed = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e3\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_c53f3844cd98a7be5739e5e75775d285.setIcon(div_icon_0b6e8b63e7671f95f19766719e12beed);
+            
+    
+            var circle_marker_944c61144d56d972defc4dbdf8306693 = L.circleMarker(
+                [37.279167, -107.879722],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_61c21f65924368612f805b452abfe6a9 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_a99054e0c44daeb217575ea12739e221 = $(`<div id="html_a99054e0c44daeb217575ea12739e221" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-3</span><br><b>ANIMAS RIVER AT DURANGO, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09361500/" target="_blank">İstasyon 09361500 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 6<br><b>Ort. doluluk:</b> 62.0%<br><b>Metadata puanı:</b> 99/100</div></div>`)[0];
+                popup_61c21f65924368612f805b452abfe6a9.setContent(html_a99054e0c44daeb217575ea12739e221);
+            
+        
+
+        circle_marker_944c61144d56d972defc4dbdf8306693.bindPopup(popup_61c21f65924368612f805b452abfe6a9)
+        ;
+
+        
+    
+    
+            circle_marker_944c61144d56d972defc4dbdf8306693.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER AT DURANGO, CO | solid=6 | doluluk=62%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_48f704e3e9f04705a5213c57e01baedb = L.marker(
+                [37.279167, -107.879722],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_b06892836630d20fe5d4e09a295d24d0 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e4\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_48f704e3e9f04705a5213c57e01baedb.setIcon(div_icon_b06892836630d20fe5d4e09a295d24d0);
+            
+    
+            var circle_marker_aa70ca0ac4541be712b66c020c580cba = L.circleMarker(
+                [37.24926389, -107.87258333],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_a139c9c11c3ea7f050215cab86ee244f = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_66e8c743994dca75e6acb2dfd9c3007a = $(`<div id="html_66e8c743994dca75e6acb2dfd9c3007a" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-4</span><br><b>ANIMAS RIVER BLW DURANGO PUMP PLANT NR DURANGO, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09362520/" target="_blank">İstasyon 09362520 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 66.5%<br><b>Metadata puanı:</b> 58/100</div></div>`)[0];
+                popup_a139c9c11c3ea7f050215cab86ee244f.setContent(html_66e8c743994dca75e6acb2dfd9c3007a);
+            
+        
+
+        circle_marker_aa70ca0ac4541be712b66c020c580cba.bindPopup(popup_a139c9c11c3ea7f050215cab86ee244f)
+        ;
+
+        
+    
+    
+            circle_marker_aa70ca0ac4541be712b66c020c580cba.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER BLW DURANGO PUMP PLANT | solid=2 | doluluk=66%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_020bf6865206f9054972b98cf72f3f08 = L.marker(
+                [37.24926389, -107.87258333],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_d15bc6b8edb818fcb50651abeae3235d = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e5\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_020bf6865206f9054972b98cf72f3f08.setIcon(div_icon_d15bc6b8edb818fcb50651abeae3235d);
+            
+    
+            var circle_marker_0946feec9263392b3019d933abc8de89 = L.circleMarker(
+                [37.03656944, -107.8753333],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_1cc8f5ecb7ec0cd2b5107791f3cfa962 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_85443592d6733e7473c7b35a92c59d24 = $(`<div id="html_85443592d6733e7473c7b35a92c59d24" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-5</span><br><b>ANIMAS RIVER NEAR CEDAR HILL, NM</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09363500/" target="_blank">İstasyon 09363500 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 6<br><b>Ort. doluluk:</b> 67.5%<br><b>Metadata puanı:</b> 99/100</div></div>`)[0];
+                popup_1cc8f5ecb7ec0cd2b5107791f3cfa962.setContent(html_85443592d6733e7473c7b35a92c59d24);
+            
+        
+
+        circle_marker_0946feec9263392b3019d933abc8de89.bindPopup(popup_1cc8f5ecb7ec0cd2b5107791f3cfa962)
+        ;
+
+        
+    
+    
+            circle_marker_0946feec9263392b3019d933abc8de89.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER NEAR CEDAR HILL, NM | solid=6 | doluluk=68%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_b470343935cabe3b890e2cc155dae4e7 = L.marker(
+                [37.03656944, -107.8753333],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_46ade6ef554e7a8ce56009bc5e859237 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e6\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_b470343935cabe3b890e2cc155dae4e7.setIcon(div_icon_46ade6ef554e7a8ce56009bc5e859237);
+            
+    
+            var circle_marker_7ed8851019aa5907bd2bb3c8593ec532 = L.circleMarker(
+                [36.81836667, -108.0229944],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_ea021143d1f6c3d1992f84254c8a0ce8 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_10b7b92165c09752092277e2bf3046c1 = $(`<div id="html_10b7b92165c09752092277e2bf3046c1" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-6</span><br><b>ANIMAS RIVER BELOW AZTEC, NM</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09364010/" target="_blank">İstasyon 09364010 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 6<br><b>Ort. doluluk:</b> 60.4%<br><b>Metadata puanı:</b> 99/100</div></div>`)[0];
+                popup_ea021143d1f6c3d1992f84254c8a0ce8.setContent(html_10b7b92165c09752092277e2bf3046c1);
+            
+        
+
+        circle_marker_7ed8851019aa5907bd2bb3c8593ec532.bindPopup(popup_ea021143d1f6c3d1992f84254c8a0ce8)
+        ;
+
+        
+    
+    
+            circle_marker_7ed8851019aa5907bd2bb3c8593ec532.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER BELOW AZTEC, NM | solid=6 | doluluk=60%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_fcba6b06df41db0a952449665be6550f = L.marker(
+                [36.81836667, -108.0229944],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_200a96c2d3700cdb82937f8c12b23853 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e7\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_fcba6b06df41db0a952449665be6550f.setIcon(div_icon_200a96c2d3700cdb82937f8c12b23853);
+            
+    
+            var circle_marker_59a2a2813a2f895bdb0e9df488868718 = L.circleMarker(
+                [36.78364167, -108.1024111],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_5290040cd3593c7d98c2bbbad8db3703 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_e155e85606029dbe6e894621624f18c4 = $(`<div id="html_e155e85606029dbe6e894621624f18c4" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-7</span><br><b>ANIMAS RIVER AT PENNY LANE NEAR FLORA VISTA, NM</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09364200/" target="_blank">İstasyon 09364200 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 77.2%<br><b>Metadata puanı:</b> 52/100</div></div>`)[0];
+                popup_5290040cd3593c7d98c2bbbad8db3703.setContent(html_e155e85606029dbe6e894621624f18c4);
+            
+        
+
+        circle_marker_59a2a2813a2f895bdb0e9df488868718.bindPopup(popup_5290040cd3593c7d98c2bbbad8db3703)
+        ;
+
+        
+    
+    
+            circle_marker_59a2a2813a2f895bdb0e9df488868718.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER AT PENNY LANE NEAR FLO | solid=2 | doluluk=77%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_4d0b77756032c15649767c3d715cfe07 = L.marker(
+                [36.78364167, -108.1024111],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_ccf88d5ed483b12ad746259980abe7d6 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e8\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_4d0b77756032c15649767c3d715cfe07.setIcon(div_icon_ccf88d5ed483b12ad746259980abe7d6);
+            
+    
+            var circle_marker_45108d45aa3fda483a2d8b646867b6b6 = L.circleMarker(
+                [36.7225, -108.20175],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.92, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+        var popup_bb0cc264a36aa8e7cf3e3af77bd6c8c2 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_5d07db8955000ed9ddca3bac63a682e1 = $(`<div id="html_5d07db8955000ed9ddca3bac63a682e1" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #2ca02c;padding-left:8px"><span style="background:#2ca02c;color:white;padding:2px 6px;border-radius:3px;font-size:11px">AŞAĞI HAVZA</span><br><b>ANIMAS RIVER AT FARMINGTON, NM</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09364500/" target="_blank">İstasyon 09364500 ↗</a><br><br><b>Zincir:</b> Animas River<br><b>Solid parametre (10 yıl):</b> 3<br><b>Ort. doluluk:</b> 87.8%<br><b>Metadata puanı:</b> 70/100</div></div>`)[0];
+                popup_bb0cc264a36aa8e7cf3e3af77bd6c8c2.setContent(html_5d07db8955000ed9ddca3bac63a682e1);
+            
+        
+
+        circle_marker_45108d45aa3fda483a2d8b646867b6b6.bindPopup(popup_bb0cc264a36aa8e7cf3e3af77bd6c8c2)
+        ;
+
+        
+    
+    
+            circle_marker_45108d45aa3fda483a2d8b646867b6b6.bindTooltip(
+                `<div>
+                     ⭐ ANIMAS RIVER AT FARMINGTON, NM | solid=3 | doluluk=88%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_adf025a79902d4e2b95d7d40cccbe666 = L.marker(
+                [36.7225, -108.20175],
+                {
+}
+            ).addTo(feature_group_b0a1decbd55f890e70e626beb79084bd);
+        
+    
+            var div_icon_6353f6d9640e4f5f4d9a1f14a5157024 = L.divIcon({
+  "html": "\u003cdiv style=\"font-size:10px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin-top:-9px;margin-left:-9px;\"\u003e9\u003c/div\u003e",
+  "iconSize": [18, 18],
+  "iconAnchor": [9, 9],
+  "className": "empty",
+});
+        
+    
+                marker_adf025a79902d4e2b95d7d40cccbe666.setIcon(div_icon_6353f6d9640e4f5f4d9a1f14a5157024);
+            
+    
+            feature_group_b0a1decbd55f890e70e626beb79084bd.addTo(map_61077cd2b464111fc4bb711d506c1879);
+        
+    
+            var feature_group_f608a8fff936819d86e0fb05c2319e43 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var poly_line_2b2df0b373b77adc7968f59ee192f2bb = L.polyline(
+                [[40.325833, -105.856111], [40.1441524, -105.8672348], [40.120833, -105.9], [40.108319, -106.0041847], [40.03665248, -106.4400324], [39.8911, -106.8316944], [39.6446111, -107.0780139], [39.5588711, -107.2908874]],
+                {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1f77b4", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.5, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+            poly_line_2b2df0b373b77adc7968f59ee192f2bb.bindTooltip(
+                `<div>
+                     Colorado River | HUC-8: 14010001
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_55252a11fe0db1f3458224b9bd1e9f6b = L.circleMarker(
+                [40.325833, -105.856111],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_da40e1d104d33be6e0a015fa0a66ec73 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_b6d1a583090f253cfc07714813237b53 = $(`<div id="html_b6d1a583090f253cfc07714813237b53" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">YUKARI HAVZA</span><br><b>COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09010500/" target="_blank">İstasyon 09010500 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 23.8%<br><b>Metadata puanı:</b> 94/100</div></div>`)[0];
+                popup_da40e1d104d33be6e0a015fa0a66ec73.setContent(html_b6d1a583090f253cfc07714813237b53);
+            
+        
+
+        circle_marker_55252a11fe0db1f3458224b9bd1e9f6b.bindPopup(popup_da40e1d104d33be6e0a015fa0a66ec73)
+        ;
+
+        
+    
+    
+            circle_marker_55252a11fe0db1f3458224b9bd1e9f6b.bindTooltip(
+                `<div>
+                     COLORADO RIVER BELOW BAKER GULCH NR | solid=2 | doluluk=24%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d8eebcd9e436b2b1824c3bfa2afc4bb9 = L.circleMarker(
+                [40.1441524, -105.8672348],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_a77ecd8216315f1a94a43c32e303eaa8 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_57f8597e92a175c8c813a5caf1caca40 = $(`<div id="html_57f8597e92a175c8c813a5caf1caca40" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-1</span><br><b>COLORADO RIVER BELOW LAKE GRANBY, CO.</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09019000/" target="_blank">İstasyon 09019000 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 72.8%<br><b>Metadata puanı:</b> 53/100</div></div>`)[0];
+                popup_a77ecd8216315f1a94a43c32e303eaa8.setContent(html_57f8597e92a175c8c813a5caf1caca40);
+            
+        
+
+        circle_marker_d8eebcd9e436b2b1824c3bfa2afc4bb9.bindPopup(popup_a77ecd8216315f1a94a43c32e303eaa8)
+        ;
+
+        
+    
+    
+            circle_marker_d8eebcd9e436b2b1824c3bfa2afc4bb9.bindTooltip(
+                `<div>
+                     COLORADO RIVER BELOW LAKE GRANBY, C | solid=2 | doluluk=73%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_29fce7d228887edeff0d59312567f6c9 = L.circleMarker(
+                [40.120833, -105.9],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_c78e6784af5b475d499171af75e1ec9f = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_8d46d5ea901ab342274ad998923d591c = $(`<div id="html_8d46d5ea901ab342274ad998923d591c" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-2</span><br><b>COLORADO RIVER NEAR GRANBY, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09019500/" target="_blank">İstasyon 09019500 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 42.2%<br><b>Metadata puanı:</b> 55/100</div></div>`)[0];
+                popup_c78e6784af5b475d499171af75e1ec9f.setContent(html_8d46d5ea901ab342274ad998923d591c);
+            
+        
+
+        circle_marker_29fce7d228887edeff0d59312567f6c9.bindPopup(popup_c78e6784af5b475d499171af75e1ec9f)
+        ;
+
+        
+    
+    
+            circle_marker_29fce7d228887edeff0d59312567f6c9.bindTooltip(
+                `<div>
+                     COLORADO RIVER NEAR GRANBY, CO | solid=2 | doluluk=42%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_33c6a620e850a949d61dcb7d1d1343e0 = L.circleMarker(
+                [40.108319, -106.0041847],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_e76ba0c7dfcd70985a71137de0395bd3 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_5f5a56c91ed5ee067811cda506afb1d2 = $(`<div id="html_5f5a56c91ed5ee067811cda506afb1d2" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-3</span><br><b>COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09034250/" target="_blank">İstasyon 09034250 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 2<br><b>Ort. doluluk:</b> 26.0%<br><b>Metadata puanı:</b> 95/100</div></div>`)[0];
+                popup_e76ba0c7dfcd70985a71137de0395bd3.setContent(html_5f5a56c91ed5ee067811cda506afb1d2);
+            
+        
+
+        circle_marker_33c6a620e850a949d61dcb7d1d1343e0.bindPopup(popup_e76ba0c7dfcd70985a71137de0395bd3)
+        ;
+
+        
+    
+    
+            circle_marker_33c6a620e850a949d61dcb7d1d1343e0.bindTooltip(
+                `<div>
+                     COLORADO RIVER AT WINDY GAP, NEAR G | solid=2 | doluluk=26%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_02af01807718eac9d3f2c3d82dcc072d = L.circleMarker(
+                [40.03665248, -106.4400324],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_f62b56b7ac0a143c158ce360c03562fb = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_1bb710a67e0cec3904717f925d8341ec = $(`<div id="html_1bb710a67e0cec3904717f925d8341ec" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-4</span><br><b>COLORADO RIVER NEAR KREMMLING, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09058000/" target="_blank">İstasyon 09058000 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 3<br><b>Ort. doluluk:</b> 30.9%<br><b>Metadata puanı:</b> 96/100</div></div>`)[0];
+                popup_f62b56b7ac0a143c158ce360c03562fb.setContent(html_1bb710a67e0cec3904717f925d8341ec);
+            
+        
+
+        circle_marker_02af01807718eac9d3f2c3d82dcc072d.bindPopup(popup_f62b56b7ac0a143c158ce360c03562fb)
+        ;
+
+        
+    
+    
+            circle_marker_02af01807718eac9d3f2c3d82dcc072d.bindTooltip(
+                `<div>
+                     COLORADO RIVER NEAR KREMMLING, CO | solid=3 | doluluk=31%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_958f3333d7a090abf8258bb695e30dcc = L.circleMarker(
+                [39.8911, -106.8316944],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_9411dc2f69972239b046e8ac18efbecf = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_332dfdf98411dcafe29a0b9303aa8a86 = $(`<div id="html_332dfdf98411dcafe29a0b9303aa8a86" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-5</span><br><b>COLORADO RIVER AT CATAMOUNT BRIDGE, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09060799/" target="_blank">İstasyon 09060799 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 7<br><b>Ort. doluluk:</b> 36.5%<br><b>Metadata puanı:</b> 95/100</div></div>`)[0];
+                popup_9411dc2f69972239b046e8ac18efbecf.setContent(html_332dfdf98411dcafe29a0b9303aa8a86);
+            
+        
+
+        circle_marker_958f3333d7a090abf8258bb695e30dcc.bindPopup(popup_9411dc2f69972239b046e8ac18efbecf)
+        ;
+
+        
+    
+    
+            circle_marker_958f3333d7a090abf8258bb695e30dcc.bindTooltip(
+                `<div>
+                     COLORADO RIVER AT CATAMOUNT BRIDGE, | solid=7 | doluluk=36%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9ccb36516197da15e99db57520358624 = L.circleMarker(
+                [39.6446111, -107.0780139],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_74c74707b17c70370aad7e7ddcca9ebc = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_0574b78af0278ef0bd36f4179e4f2dfc = $(`<div id="html_0574b78af0278ef0bd36f4179e4f2dfc" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">ARA-6</span><br><b>COLORADO RIVER NEAR DOTSERO, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09070500/" target="_blank">İstasyon 09070500 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 7<br><b>Ort. doluluk:</b> 45.0%<br><b>Metadata puanı:</b> 97/100</div></div>`)[0];
+                popup_74c74707b17c70370aad7e7ddcca9ebc.setContent(html_0574b78af0278ef0bd36f4179e4f2dfc);
+            
+        
+
+        circle_marker_9ccb36516197da15e99db57520358624.bindPopup(popup_74c74707b17c70370aad7e7ddcca9ebc)
+        ;
+
+        
+    
+    
+            circle_marker_9ccb36516197da15e99db57520358624.bindTooltip(
+                `<div>
+                     COLORADO RIVER NEAR DOTSERO, CO | solid=7 | doluluk=45%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_cc541f0a9c3697a70f936b0f729e6fea = L.circleMarker(
+                [39.5588711, -107.2908874],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.72, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1.5}
+            ).addTo(feature_group_f608a8fff936819d86e0fb05c2319e43);
+        
+    
+        var popup_c83109df6325fcdbb6e6588beb5719eb = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_e69fc83d24bac3b41f27955b2509ffbb = $(`<div id="html_e69fc83d24bac3b41f27955b2509ffbb" style="width: 100.0%; height: 100.0%;"><div style="font-family:Arial;font-size:13px;min-width:260px;border-left:4px solid #1f77b4;padding-left:8px"><span style="background:#1f77b4;color:white;padding:2px 6px;border-radius:3px;font-size:11px">AŞAĞI HAVZA</span><br><b>COLORADO RIVER ABOVE GLENWOOD SPRINGS, CO</b><br><a href="https://waterdata.usgs.gov/monitoring-location/09071750/" target="_blank">İstasyon 09071750 ↗</a><br><br><b>Zincir:</b> Colorado River<br><b>Solid parametre (10 yıl):</b> 5<br><b>Ort. doluluk:</b> 61.1%<br><b>Metadata puanı:</b> 78/100</div></div>`)[0];
+                popup_c83109df6325fcdbb6e6588beb5719eb.setContent(html_e69fc83d24bac3b41f27955b2509ffbb);
+            
+        
+
+        circle_marker_cc541f0a9c3697a70f936b0f729e6fea.bindPopup(popup_c83109df6325fcdbb6e6588beb5719eb)
+        ;
+
+        
+    
+    
+            circle_marker_cc541f0a9c3697a70f936b0f729e6fea.bindTooltip(
+                `<div>
+                     COLORADO RIVER ABOVE GLENWOOD SPRIN | solid=5 | doluluk=61%
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_f608a8fff936819d86e0fb05c2319e43.addTo(map_61077cd2b464111fc4bb711d506c1879);
+        
+    
+            var layer_control_faec0d284a4c0e0c548ab17e9e3ab60f_layers = {
+                base_layers : {
+                    "CartoDB Positron" : tile_layer_5fcab7044a6058b39166ba2ac43d6861,
+                    "OpenStreetMap" : tile_layer_05765c8ce40cb6c5beca77c0bccafbd0,
+                },
+                overlays :  {
+                    "Des Plaines River" : feature_group_ee71b1d1cf04cd8585990ef31d90a554,
+                    "\u2b50 F\u0130NAL \u2014 Animas River" : feature_group_b0a1decbd55f890e70e626beb79084bd,
+                    "Colorado River" : feature_group_f608a8fff936819d86e0fb05c2319e43,
+                },
+            };
+            let layer_control_faec0d284a4c0e0c548ab17e9e3ab60f = L.control.layers(
+                layer_control_faec0d284a4c0e0c548ab17e9e3ab60f_layers.base_layers,
+                layer_control_faec0d284a4c0e0c548ab17e9e3ab60f_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_61077cd2b464111fc4bb711d506c1879);
+
+        
+</script>
+</html>

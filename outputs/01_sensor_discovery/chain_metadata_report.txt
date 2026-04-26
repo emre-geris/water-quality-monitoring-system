@@ -1,0 +1,23 @@
+Metadata Tabanlı Ön Değerlendirme — USGS Su Kalitesi İzleme Projesi
+Oluşturulma tarihi: 2026-04-26 11:51
+======================================================================
+Nehir    : COLORADO RIVER
+HUC-8    : 14010001
+Not      : Bu rapor metadata puanına dayalı ön değerlendirmedir.
+           Gerçek IV verisi karşılaştırması ve final karar:
+           02_candidate_fetch/02_compare_select.ipynb
+
+Sira  Site No        Istasyon Adi                                            Puan   Enlem     Drain (mi2)
+--------------------------------------------------------------------------------------------------------------
+1     09010500       COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO      84     40.3258  63.8
+2     09019500       COLORADO RIVER NEAR GRANBY, CO                          55     40.1208  323.0
+3     09034250       COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.           85     40.1083  788.0
+4     09058000       COLORADO RIVER NEAR KREMMLING, CO                       86     40.0367  2379.0
+5     09060799       COLORADO RIVER AT CATAMOUNT BRIDGE, CO                  85     39.8911  2930.0
+6     09070500       COLORADO RIVER NEAR DOTSERO, CO                         87     39.6446  4390.0
+7     09071750       COLORADO RIVER ABOVE GLENWOOD SPRINGS, CO               68     39.5589  4556.0
+
+SONRAKI ADIM: 02_candidate_fetch/01_fetch_candidates.ipynb
+  -> Top-3 aday zincir için 10 yıllık gerçek IV verisi indir
+  -> Her istasyon ve parametre için doluluk oranı hesapla
+  -> Final karar: 02_candidate_fetch/02_compare_select.ipynb

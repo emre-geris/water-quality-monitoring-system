@@ -1,0 +1,35 @@
+# USGS Smart Water Quality Monitoring Project — Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# --- Core data ---
+pandas>=2.0.0
+numpy>=1.24.0
+pyarrow>=12.0.0          # required parquet engine for pandas
+
+# --- HTTP ---
+requests>=2.31.0
+urllib3>=2.0.0
+
+# --- Progress bars ---
+tqdm>=4.65.0
+
+# --- Interactive maps (Leaflet.js via Folium) ---
+folium>=0.14.0
+
+# --- Jupyter ---
+jupyter>=1.0.0
+notebook>=7.0.0
+ipykernel>=6.0.0
+ipywidgets>=8.0.0
+
+# --- Scientific computing ---
+scipy>=1.11.0
+
+# --- Later phases (uncomment as needed) ---
+# scikit-learn>=1.3.0
+# xgboost>=1.7.0
+# prophet>=1.1.0
+# statsmodels>=0.14.0
+matplotlib>=3.7.0
+# seaborn>=0.12.0
+# plotly>=5.15.0
