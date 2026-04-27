@@ -394,6 +394,54 @@ STATION_COORDS = {
 }
 
 # ---------------------------------------------------------------------------
+# 10c. Water Samples (08_water_samples/)
+# ---------------------------------------------------------------------------
+# USGS Water Quality Portal (WQP) — discrete lab samples for the 9 Animas chain
+# stations. Targets metals (As, Pb, Zn, Cu, Cd, Mn, Fe), nutrients (NO3, NO2,
+# PO4), lab pH, and suspended sediment. IV sensors cannot directly measure
+# metals — WQP lab data is the causal validation layer for high-WQI events.
+
+# Characteristic names exactly as the WQP CharacteristicName vocabulary uses
+# them. The fetch loop sends them via &characteristicName=... (one per query
+# avoids URL length issues and lets us page failures independently).
+WQP_CHARACTERISTICS = [
+    # Metals (mine drainage signature)
+    "Arsenic",
+    "Lead",
+    "Zinc",
+    "Copper",
+    "Cadmium",
+    "Manganese",
+    "Iron",
+    # Nutrients (agricultural / septic signal)
+    "Nitrate",
+    "Nitrite",
+    "Phosphorus",
+    # Lab cross-validation against IV sensors
+    "pH",
+    # Sediment load (storm / mine spill proxy) — WQP vocabulary requires the
+    # "(SSC)" suffix; "Suspended sediment concentration" alone returns HTTP 400.
+    "Suspended sediment concentration (SSC)",
+]
+
+# WQP responds in 1–3s for single-station queries but multi-station queries
+# (comma-separated `siteid`) reliably time out. Notebooks fetch one
+# (site × characteristic) at a time and use this timeout per request.
+WQP_TIMEOUT = 90
+
+# EPA freshwater aquatic-life criteria (µg/L) — hardness-normalized at
+# 100 mg/L CaCO3. CMC = Criterion Maximum Concentration (acute, 1-hour avg);
+# CCC = Criterion Continuous Concentration (chronic, 4-day avg).
+# Source: EPA National Recommended Water Quality Criteria (2024 update).
+EPA_AQUATIC_LIFE_CRITERIA = {
+    "Zinc":    {"CMC": 120.0, "CCC": 120.0},
+    "Copper":  {"CMC": 13.0,  "CCC": 9.0},
+    "Lead":    {"CMC": 65.0,  "CCC": 2.5},
+    "Cadmium": {"CMC": 2.0,   "CCC": 0.25},
+    "Arsenic": {"CMC": 340.0, "CCC": 150.0},
+}
+
+# ---------------------------------------------------------------------------
 # 11. Directory creation utilities
 # ---------------------------------------------------------------------------
 # Two-level approach:
