@@ -1,17 +1,30 @@
+╔══════════════════════════════════════════════════════════════════╗
+║ ANCHOR TARİHİ: 2026-05-05 (proje başlangıcı, zincir seçim günü)  ║
+║ SNAPSHOT TARİHİ: bu raporun üretildiği gün (her re-run yenilenir)║
+║                                                                  ║
+║ NOT: USGS metadata sıralaması zamanla değişir — katalog her gün  ║
+║ güncellenir (istasyon begin_dt/end_dt kayması). Bu rapor güncel  ║
+║ snapshot durumunu yansıtır. Animas zinciri 2026-05-05 anchor     ║
+║ tarihindeki metadata top-3 listesinden seçmiş ve seçim 10-yıllık ║
+║ GERÇEK IV verisi karşılaştırmasına dayandırılmıştır (metadata    ║
+║ sıralamasına değil) — sıralamadaki değişim seçimi etkilemez.     ║
+╚══════════════════════════════════════════════════════════════════╝
+
 Metadata Tabanlı Ön Değerlendirme — USGS Su Kalitesi İzleme Projesi
-Oluşturulma tarihi: 2026-04-26 11:51
-======================================================================
-Nehir    : COLORADO RIVER
+Oluşturulma tarihi: 2026-05-12 20:24
+----------------------------------------------------------------------
+Nehir    : COLORADO RIVER  (metadata sıralamasında #1 — FİNAL SEÇİM DEĞİL)
 HUC-8    : 14010001
 Not      : Bu rapor metadata puanına dayalı ön değerlendirmedir.
-           Gerçek IV verisi karşılaştırması ve final karar:
-           02_candidate_fetch/02_compare_select.ipynb
+           Final seçim 10 yıllık gerçek IV verisi karşılaştırmasıyla
+           02_candidate_fetch/02_compare_select.ipynb tarafından yapılmıştır
+           — proje Animas River zincirini kullanmaktadır.
 
 Sira  Site No        Istasyon Adi                                            Puan   Enlem     Drain (mi2)
 --------------------------------------------------------------------------------------------------------------
-1     09010500       COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO      84     40.3258  63.8
-2     09019500       COLORADO RIVER NEAR GRANBY, CO                          55     40.1208  323.0
-3     09034250       COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.           85     40.1083  788.0
+1     09010500       COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO      85     40.3258  63.8
+2     09019500       COLORADO RIVER NEAR GRANBY, CO                          66     40.1208  323.0
+3     09034250       COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.           86     40.1083  788.0
 4     09058000       COLORADO RIVER NEAR KREMMLING, CO                       86     40.0367  2379.0
 5     09060799       COLORADO RIVER AT CATAMOUNT BRIDGE, CO                  85     39.8911  2930.0
 6     09070500       COLORADO RIVER NEAR DOTSERO, CO                         87     39.6446  4390.0

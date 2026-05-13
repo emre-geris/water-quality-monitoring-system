@@ -16,10 +16,15 @@ Sections:
   9. Water Quality Index (WQI) — WHO/EPA-based standards, weights, categories
  10. Air Quality — OpenAQ API settings, station coordinates, Gold King event date
  11. Directory creation utility
+ 12. Shared helpers (geometry, seasonal regimes, fetch_with_retry)
 """
 
 import os
+import time
 from pathlib import Path
+
+import numpy as np
+import requests
 
 # Load .env file if present (before any config values are set)
 _env_path = Path(__file__).resolve().parent / ".env"
@@ -42,8 +47,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 RAW_DIR           = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DIR     = PROJECT_ROOT / "data" / "processed"
-EXTERNAL_DIR      = PROJECT_ROOT / "data" / "external"
-SENSOR_HEALTH_DIR = PROJECT_ROOT / "data" / "sensor_health"
 OUTPUTS_DIR       = PROJECT_ROOT / "outputs"
 
 # Phase-specific raw data subdirectories
@@ -56,7 +59,6 @@ RAW_DISCHARGE_DIR     = RAW_DIR / "05_discharge"
 RAW_AIR_QUALITY_DIR     = RAW_DIR / "06_air_quality"
 RAW_POLLUTION_DIR       = RAW_DIR / "07_pollution_sources"
 RAW_WATER_SAMPLES_DIR   = RAW_DIR / "08_water_samples"
-RAW_EDA_DIR             = RAW_DIR / "09_eda"
 RAW_ANOMALY_DIR         = RAW_DIR / "10_anomaly_detection"
 RAW_CAUSE_DIR           = RAW_DIR / "11_cause_analysis"
 RAW_SENSOR_HEALTH_DIR   = RAW_DIR / "12_sensor_health"
@@ -100,19 +102,28 @@ OUT_DASHBOARD_DIR       = OUTPUTS_DIR / "15_dashboard"
 # 2. Selected station chain
 # ---------------------------------------------------------------------------
 # Intentionally empty at project start.
-# Chain selection is a two-step process:
+# Chain selection is a three-step process:
 #   01_sensor_discovery/02_chain_candidate_review.ipynb → reviews top-10 candidates, verifies flow direction (does NOT write here)
+#   02_candidate_fetch/01_fetch_candidates.ipynb        → fetches 10-yr IV for all 3 candidate chains (26 stations)
 #   02_candidate_fetch/02_compare_select.ipynb          → real 10-yr IV comparison → final selection → WRITES this list
 # All other notebooks only read it.
 
 # ANIMAS RIVER, HUC8: 14080104
-# Seçim tarihi: 2026-04-26
+# Seçim tarihi: 2026-05-05
 # Seçim gerekçe: 02_candidate_fetch/02_compare_select.ipynb
 SELECTED_STATIONS = ['09358000', '09359020', '09359500', '09361500', '09362520', '09363500', '09364010', '09364200', '09364500']
 
+# Stations with multi-parameter IV WQ sensors (Cond, Turbidity, pH measured)
+# Source: 03_water_quality/02_process.ipynb Section 7 usability analysis
+WQ_SENSOR_STATIONS = ['09358000', '09359020', '09361500', '09363500', '09364010']
+
+# Stations measuring only Flow_cfs / Gage_ft — no WQ sensor parameters
+# WQI = NaN for these; excluded from WQ-based cross-source analysis
+FLOW_ONLY_STATIONS = ['09359500', '09362520', '09364200', '09364500']
+
 # Yedek zincirler (ihtiyaç halinde 02_chain_selection.ipynb'den tekrar seçilebilir):
 #   Colorado River (14010001) — score=432, 7 WQ istasyonu, mean_score=82.9
-#   Des Plaines River (07120006) — score=453, 3 WQ istasyonu, mean_score=64.3
+#   Des Plaines River (07120004) — score=453, 3 WQ istasyonu, mean_score=64.3
 #   Cahaba River (03150202) — score=~420, 6 WQ istasyonu
 
 # ---------------------------------------------------------------------------
@@ -140,6 +151,10 @@ PARAM_MAP = {
     # ── Salinity (coastal / estuarine stations) ──────────────────────────
     "00480": "Salinity_ppt",     # Salinity, ppt
 }
+
+# Sık başvurulan kodlar için kısayol — PARAM_MAP üzerinden ters arama yerine
+# notebook'lar bu sabiti çağırır (örn. discharge fetch URL'i, scoring formülü).
+FLOW_PARAM_CODE = "00060"   # Streamflow / discharge → Flow_cfs
 
 # ---------------------------------------------------------------------------
 # 4. Physical limits (freshwater)
@@ -175,13 +190,19 @@ LIMITS = {
 # sentinel matches the USGS NWIS missing-value fill (-999999).
 
 QC = {
-    "missing_pct_max":   20.0,      # % → station rejected if > this
-    "flatline_window":    8,         # consecutive identical readings → flatline
-    "flatline_tol":       0.001,     # tolerance for "identical" comparison
-    "spike_window":       8,         # rolling window size for Z-score spike detection
-    "spike_z":            4.0,       # rolling Z > this → spike flag
-    "gap_threshold_min":  60,        # minutes → gaps longer than this are flagged
-    "sentinel":          -999999.0,  # USGS fill value; treated as missing
+    "missing_pct_max":     20.0,      # % → station rejected if > this
+    "flatline_window":      8,         # consecutive identical readings → flatline
+    "flatline_tol":         0.001,     # tolerance for "identical" comparison
+    "spike_window":         8,         # rolling window size for Z-score spike detection
+    "spike_z":              4.0,       # rolling Z > this → spike flag
+    "gap_threshold_min":    60,        # minutes → gaps longer than this are flagged
+    "sentinel":            -999999.0,  # USGS fill value; treated as missing
+    # Chain selection eşikleri — 03_water_quality/01_validate.ipynb gerçek-veri
+    # yoğunluk kontrolünde kullanır; bir istasyonun zincirde kalabilmesi için
+    # gereken minimum solid (≥2 yıl ve ≤%20 NaN) parametre sayısı, ve geçerli
+    # bir zincir için gereken minimum istasyon sayısı.
+    "min_solid_params":     2,
+    "min_chain_stations":   3,
 }
 
 # ---------------------------------------------------------------------------
@@ -201,7 +222,7 @@ USGS_OGC_URL  = "https://api.waterdata.usgs.gov/ogcapi/v0/collections/monitoring
 NOAA_WEATHER_URL    = "https://api.weather.gov/"
 EPA_ECHO_URL        = "https://echodata.epa.gov/echo/"     # NPDES permits — cwa_rest_services (two-step: get_facilities -> get_qid)
 EPA_TRI_URL         = "https://data.epa.gov/efservice/"  # TRI: MV_TRI_BASIC_DOWNLOAD view (facility + release data, one call per state/year)
-EPA_SUPERFUND_URL   = "https://ofmpub.epa.gov/frs_public2/"       # FRS Superfund: frs_rest_services.get_facilities?program_acronym=SEMS
+EPA_SUPERFUND_URL   = "https://frs-public.epa.gov/ords/frs_public2/"  # FRS Superfund: frs_rest_services.get_facilities?program_acronym=SEMS
 OPENAQ_URL          = "https://api.openaq.org/v3/"
 NASA_POWER_URL      = "https://power.larc.nasa.gov/api/temporal/daily/point"  # MERRA-2 reanalysis, free, no key
 WQP_URL             = "https://www.waterqualitydata.us/data/"  # USGS/EPA Water Quality Portal — discrete lab samples
@@ -382,15 +403,15 @@ TRI_YEARS = list(range(2014, 2026))  # match the 10-year analysis window
 # Approximate USGS station coordinates — Animas River chain (CO/NM)
 # Source: USGS NWIS station metadata; used by 06_air_quality + subsequent phases.
 STATION_COORDS = {
-    "09358000": (37.8113, -107.6601),   # Animas R at Silverton CO
-    "09359020": (37.6755, -107.7012),   # Animas R nr Howardsville CO
-    "09359500": (37.5463, -107.6979),   # Animas R at Tall Timber Resort abv Tacoma CO
-    "09361500": (37.2680, -107.8800),   # Animas R at Durango CO
-    "09362520": (37.2049, -107.9096),   # Animas R bl Durango CO
-    "09363500": (36.7454, -107.9726),   # Animas R at Aztec NM
-    "09364010": (36.7775, -108.0698),   # Animas R at Cedar Hill NM
-    "09364200": (36.7582, -108.1069),   # Animas R nr Flora Vista NM
-    "09364500": (36.7455, -108.2073),   # Animas R nr Farmington NM
+    "09358000": (37.81110556, -107.65924542),  # Animas R at Silverton CO
+    "09359020": (37.788333,   -107.668222),    # Animas R below Silverton CO
+    "09359500": (37.597417,   -107.776967),    # Animas R at Tall Timber Resort abv Tacoma CO
+    "09361500": (37.279167,   -107.879722),    # Animas R at Durango CO
+    "09362520": (37.24926389, -107.87258333),  # Animas R blw Durango Pump Plant nr Durango CO
+    "09363500": (37.03656944, -107.8753333),   # Animas R near Cedar Hill NM
+    "09364010": (36.81836667, -108.0229944),   # Animas R below Aztec NM
+    "09364200": (36.78364167, -108.1024111),   # Animas R at Penny Lane nr Flora Vista NM
+    "09364500": (36.7225,     -108.20175),     # Animas R at Farmington NM
 }
 
 # ---------------------------------------------------------------------------
@@ -421,6 +442,9 @@ WQP_CHARACTERISTICS = [
     "pH",
     # Sediment load (storm / mine spill proxy) — WQP vocabulary requires the
     # "(SSC)" suffix; "Suspended sediment concentration" alone returns HTTP 400.
+    # NOTE: USGS NWIS Animas chain stations lack sediment-sampling equipment →
+    # this characteristic always returns 0 rows. Kept here to document the
+    # attempted fetch and confirm absence (not a fetch error).
     "Suspended sediment concentration (SSC)",
 ]
 
@@ -442,6 +466,151 @@ EPA_AQUATIC_LIFE_CRITERIA = {
 }
 
 # ---------------------------------------------------------------------------
+# 10d. Processing parameters (03_water_quality/02_process.ipynb)
+# ---------------------------------------------------------------------------
+# These constants control the gap-fill and spike-replacement steps.
+# They are defined here (not hardcoded in the notebook) so that a single
+# edit propagates to all re-runs without touching notebook code.
+
+PROCESS = {
+    # Short-gap linear interpolation limit.
+    # 16 readings × 15 min/reading = 4 hours.
+    # Rationale: covers sensor communication dropouts and brief calibration
+    # pauses. Longer gaps represent true operational shutdowns (winter ice,
+    # sensor removal) and must stay as NaN to preserve honest coverage stats.
+    "max_interp_readings": 16,
+
+    # Half-width for rolling-median spike REPLACEMENT in 02_process.ipynb.
+    # Window = spike_replace_window × 2 + 1 = 11 readings centered on spike.
+    # NOTE: distinct from QC['spike_window'] = 8, which is the full-window
+    # size used for Z-score spike DETECTION in 01_validate.ipynb.
+    # A narrower replacement window (half-width 5) references only the
+    # immediate neighbourhood of the spike, avoiding contamination from
+    # distant baseline values.
+    "spike_replace_window": 5,
+}
+
+# ---------------------------------------------------------------------------
+# 10e. Weather (04_weather/)
+# ---------------------------------------------------------------------------
+# NASA POWER MERRA-2 reanalysis API constants.
+# fetch_weather_year() in 01_fetch.ipynb uses NASA_PARAMS, WEATHER_RENAME_MAP,
+# and WEATHER_SENTINEL directly; 02_process.ipynb uses WEATHER_PROCESS.
+
+# NASA POWER parameter codes requested in a single API call.
+# Matches the columns produced by WEATHER_RENAME_MAP below.
+NASA_PARAMS = 'PRECTOTCORR,T2M,T2M_MAX,T2M_MIN,WS10M,SNODP'
+
+# Rename map: NASA POWER code → DataFrame column name.
+# Parallel to PARAM_MAP for USGS IV parameters.
+WEATHER_RENAME_MAP = {
+    'PRECTOTCORR': 'precip_mm',
+    'T2M':         'temp_c',
+    'T2M_MAX':     'temp_max_c',
+    'T2M_MIN':     'temp_min_c',
+    'WS10M':       'wind_speed_ms',
+    'SNODP':       'snow_depth_cm',
+}
+
+# NASA POWER fills missing days with -999; replaced with NaN on load.
+# Distinct from QC['sentinel'] = -999999 (USGS IV fill value).
+WEATHER_SENTINEL = -999.0
+
+# Processing parameters for 04_weather/02_process.ipynb
+WEATHER_PROCESS = {
+    # Linear interpolation ceiling for daily gaps.
+    # 3-day limit: NASA POWER has a ~6-day publication lag; the tail end
+    # of the series is legitimately missing and must not be extrapolated.
+    # Any internal gaps longer than 3 days are left as NaN.
+    'max_interp_days': 3,
+
+    # Short rolling window (days): precip_7d_sum, temp_7d_anomaly.
+    # Captures flash-flood precursors and rapid thermal shifts.
+    'rolling_short': 7,
+
+    # Long rolling window (days): precip_30d_sum (antecedent moisture).
+    # Dry vs saturated soil baseline; drives surface runoff partitioning.
+    'rolling_long': 30,
+
+    # Temperature threshold (°C) for binary snow_melt flag.
+    # Condition: prior-day snow_depth_cm > 0 AND today temp_c > this.
+    'snow_melt_thresh': 2.0,
+
+    # NASA POWER API request timeout (seconds).
+    # Per CLAUDE.md §3b: lightweight CDN GET requests; 20s is sufficient.
+    # (USGS IV uses config.FETCH['timeout'] = 90s for large multi-param chunks.)
+    'timeout': 20,
+
+    # Minimum non-NaN observations required for rolling aggregations.
+    # Short window (7-day): 4 days minimum — allows computation even when
+    # the first 3 days of a window are NaN (NASA 6-day tail lag).
+    'min_periods_short': 4,
+
+    # Long window (30-day): 15 days minimum — half-window guard; avoids
+    # near-zero sums at the start of the series (first ~2 weeks).
+    'min_periods_long': 15,
+}
+
+
+# ---------------------------------------------------------------------------
+# 10f. Discharge features (05_discharge/02_process.ipynb)
+# ---------------------------------------------------------------------------
+# Gap-fill limits, flow ratio thresholds, and zscore window for daily DV data.
+# All notebooks must read from here; never hardcode in notebook cells.
+
+FLOW_FEATURES = {
+    # Gap-fill tiers (daily data):
+    #   ≤ short_gap_days  → linear interpolation (sensor dropout / comms failure)
+    #   short+1 .. medium → same-month 10-yr median (seasonal norm, no extrapolation)
+    #   > medium_gap_days → stays NaN (genuine operational absence)
+    'short_gap_days':   7,
+    'medium_gap_days':  30,
+
+    # Flow ratio thresholds (flow / flow_30d_mean):
+    #   > high_flow_ratio → taşkın / yoğun kar erimesi (high_flow = 1)
+    #   < low_flow_ratio  → kuraklık / düşük taban akışı (low_flow = 1)
+    'high_flow_ratio':  2.0,
+    'low_flow_ratio':   0.3,
+
+    # Z-score rolling window (days) and minimum required periods.
+    # 365-day window gives a stable annual baseline for anomaly detection.
+    # min_periods=30: allows computation after just 30 days of data — avoids
+    # the 1700+ NaN explosion that min_periods=180 caused at record start.
+    'zscore_window_days':  365,
+    'zscore_min_periods':  30,
+}
+
+
+# ---------------------------------------------------------------------------
+# 10g. Air Quality processing & correlation parameters (06_air_quality/)
+# ---------------------------------------------------------------------------
+
+# Per-request timeout for OpenAQ v3 API (seconds).
+# OpenAQ sensor endpoints can be slow for high-volume sensors.
+AIR_QUALITY_TIMEOUT = 45
+
+# Gap-fill and event-flag thresholds for 02_process.ipynb
+AIR_QUALITY_PROCESS = {
+    # Linear interpolation limit (days) — covers instrument dropouts / API gaps
+    'linear_interp_days': 3,
+    # Forward-fill limit (days) — covers longer API maintenance windows
+    'ffill_days': 7,
+    # Z-score threshold for event flag (1 = pollution event candidate)
+    'event_z_threshold': 3.0,
+    # Rolling window for Z-score baseline (days)
+    'event_rolling_window': 30,
+}
+
+# Lag-correlation search parameters for 03_correlation.ipynb
+AIR_QUALITY_CORRELATION = {
+    # Maximum lag (days) to search: aq[t-lag] vs wq[t]
+    # 30 days covers atmospheric deposition → soil storage → wash-down pathway
+    'max_lag_days': 30,
+    # Minimum overlapping observation pairs to compute a valid Pearson r
+    'min_pairs': 180,
+}
+
+# ---------------------------------------------------------------------------
 # 11. Directory creation utilities
 # ---------------------------------------------------------------------------
 # Two-level approach:
@@ -459,12 +628,10 @@ EPA_AQUATIC_LIFE_CRITERIA = {
 #   config.ensure_dirs(config.OUT_WATER_QUALITY_DIR)
 
 def ensure_base_dirs() -> None:
-    """Create shared base directories used by all phases."""
+    """Tüm fazlar tarafından kullanılan paylaşılan temel dizinleri oluşturur."""
     base_dirs = [
         RAW_DIR,
         PROCESSED_DIR,
-        EXTERNAL_DIR,
-        SENSOR_HEALTH_DIR,
         OUTPUTS_DIR,
     ]
     for d in base_dirs:
@@ -472,15 +639,250 @@ def ensure_base_dirs() -> None:
 
 
 def ensure_dirs(*phase_dirs) -> None:
-    """Create base dirs + any phase-specific output dirs passed as arguments.
+    """Temel dizinleri + argüman olarak verilen faz-özel çıktı dizinlerini oluşturur.
 
-    Each notebook calls this with its own phase output directory so that only
-    directories actually used by a running notebook are created on disk.
+    Her notebook kendi faz çıktı dizinini parametre olarak verir; böylece yalnızca
+    o anda çalışan notebook için gerekli dizinler diskte oluşturulur.
 
-    Example
-    -------
+    Örnek
+    -----
     config.ensure_dirs(config.OUT_WATER_QUALITY_DIR)
     """
     ensure_base_dirs()
     for d in phase_dirs:
         d.mkdir(parents=True, exist_ok=True)
+
+
+# ---------------------------------------------------------------------------
+# 12. Shared helpers (geometry, seasonal regimes)
+# ---------------------------------------------------------------------------
+# Centralized to avoid the same function being redefined in every notebook
+# (haversine alone was duplicated in 5 notebooks before consolidation).
+# Notebooks should import these as: from config import haversine_km
+
+EARTH_RADIUS_KM = 6371.0  # ortalama Dünya yarıçapı
+
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    """Vektörel büyük-çember mesafesi (km). Girdiler skaler ya da dizi olabilir."""
+    lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    a = np.sin(dlat / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(a))
+
+
+# Animas River hydrological regimes — used by 09_eda/04_event_studies and
+# downstream phases (10_anomaly_detection needs regime-aware thresholds).
+# Tuple (start_month, end_month); for the wrap-around regime the months are
+# stored as a frozenset of valid months for unambiguous lookup.
+SEASONAL_REGIMES = {
+    'Kar erimesi': frozenset({3, 4, 5, 6}),       # Mart–Haziran
+    'Muson':       frozenset({7, 8, 9}),          # Temmuz–Eylül
+    'Taban akışı': frozenset({10, 11, 12, 1, 2}), # Ekim–Şubat
+}
+
+
+def assign_regime(month: int) -> str:
+    """Bir ay (1..12) için hidrolojik rejim etiketini döndürür."""
+    for name, months in SEASONAL_REGIMES.items():
+        if month in months:
+            return name
+    raise ValueError(f"Invalid month: {month}")
+
+
+# ---------------------------------------------------------------------------
+# fetch_with_retry — unified HTTP retry helper for all fetch notebooks
+# ---------------------------------------------------------------------------
+# Long-running fetches (USGS, NASA POWER, EPA, OpenAQ, WQP) reliably hit
+# transient network failures: TCP RST, RemoteDisconnected, read timeouts,
+# upstream 502/504 from CDN edges. These are network-layer events — retrying
+# the same request after a short delay almost always succeeds. Without retry,
+# the outer loop either crashes or silently skips a chunk (we observed
+# 60-day chunks vanishing in 02_candidate_fetch, causing 16,000-row gaps
+# between re-runs of the same notebook).
+#
+# Behavior:
+#   - Transient errors (ConnectionError, Timeout, ChunkedEncodingError,
+#     HTTP 502/504) → retry with exponential backoff
+#   - HTTP 503 → RAISE so caller can decide (USGS uses 503 to signal
+#     "this date range is corrupted, bisect it"; this is NOT a transient error)
+#   - HTTP 429 → respect Retry-After header if present, else exponential
+#   - Other HTTP errors (400/401/403/404/...) → RAISE; these are permanent
+#     and retrying wastes time
+#   - After max_retries exhausted → raise the final exception
+#
+# Messaging contract:
+#   - Successful first-try: silent
+#   - Retry needed: prints `[RETRY n/N] ... — beklenen geçici hata, x.xs sonra tekrar`
+#   - Recovered: prints `[OK] retry sonrası başarılı` (only if at least one retry happened)
+#   - Exhausted: prints `[FAIL] N denemede de başarısız: <reason>` and raises
+#
+# This means: if you re-run a fetch notebook and see ZERO retry messages,
+# the network was clean. If you see [RETRY] messages followed by [OK],
+# the data was still fetched correctly — these are EXPECTED transient
+# events and the chunk did not lose any data.
+
+# Exception types treated as transient (retry-eligible).
+# Defined at module level so callers can extend if needed.
+_TRANSIENT_EXCEPTIONS = (
+    requests.exceptions.ConnectionError,     # TCP reset, DNS, RemoteDisconnected
+    requests.exceptions.Timeout,             # ConnectTimeout + ReadTimeout
+    requests.exceptions.ChunkedEncodingError,  # mid-stream connection drop
+)
+
+# HTTP status codes we treat as transient (worth retrying).
+# 503 is intentionally EXCLUDED — USGS uses 503 to signal corrupted date
+# ranges that need bisection, not a generic transient error.
+_RETRYABLE_HTTP_STATUS = {500, 502, 504}
+
+
+def fetch_with_retry(
+    session,
+    url: str,
+    *,
+    params: dict | None = None,
+    headers: dict | None = None,
+    timeout: int = 30,
+    max_retries: int = 4,
+    base_delay: float = 1.5,
+    max_delay: float = 30.0,
+    raise_for_status: bool = True,
+    label: str = "",
+    retry_status: set[int] | None = None,
+):
+    """Geçici ağ hatalarında üstel-geri-çekilme (exponential backoff) ile HTTP GET.
+
+    Parametreler
+    ------------
+    session : requests.Session
+        Bağlantı havuzu için session. Session yoksa `requests` modülü verilebilir.
+    url : str
+        GET edilecek tam URL.
+    params : dict, opsiyonel
+        Sorgu parametreleri.
+    headers : dict, opsiyonel
+        Ekstra başlıklar.
+    timeout : int
+        İstek başına timeout (saniye, varsayılan 30).
+    max_retries : int
+        İlk denemeden sonraki ek deneme sayısı (varsayılan 4 → toplam en fazla 5 deneme).
+    base_delay : float
+        Başlangıç geri-çekilme süresi (saniye); her retry'da iki katına çıkar.
+        Varsayılan 1.5 → 1.5, 3, 6, 12, 24 saniye.
+    max_delay : float
+        Retry başına maksimum bekleme süresi (varsayılan 30s).
+    raise_for_status : bool
+        Döndürmeden önce response.raise_for_status() çağrılsın mı (varsayılan True).
+    label : str
+        Retry/fail mesajlarında basılacak opsiyonel bağlam etiketi (örn. "site=09358000").
+    retry_status : set[int], opsiyonel
+        Geçici/yeniden denenebilir kabul edilen HTTP durum kodları kümesi (varsayılanı geçer).
+        Varsayılan: {500, 502, 504} — 503 dışarıda bırakılır çünkü USGS bisection
+        sinyali olarak kullanır. EPA API'leri (ECHO/TRI/FRS) {500, 502, 503, 504}
+        vermelidir, çünkü onların 503'ü sunucu yoğunluğu kaynaklıdır.
+
+    Döndürür
+    --------
+    requests.Response
+        Başarılı yanıt objesi (parse etmek hâlâ çağıranın işidir).
+
+    Hata Yükseltir
+    --------------
+    requests.HTTPError
+        503 alındıysa ve 503 `retry_status` içinde değilse (çağıran bisection için
+        kullanır), kalıcı HTTP hatalarında (4xx, 429 hariç), veya retry bütçesi
+        tüketildikten sonra retry edilebilir statülerde.
+    requests.RequestException
+        Geçici ağ hatasında retry bütçesi tükendikten sonra.
+
+    Notlar
+    ------
+    Toplu fetch döngüleri için tasarlandı — `did_retry` sayacı tutar ve yalnızca
+    en az bir retry gerekirse kurtarma mesajı basar; temiz çalışmalar sessiz kalır.
+    """
+    last_exc: Exception | None = None
+    delay = base_delay
+    did_retry = False
+    ctx = f" [{label}]" if label else ""
+    retryable = retry_status if retry_status is not None else _RETRYABLE_HTTP_STATUS
+
+    for attempt in range(max_retries + 1):
+        try:
+            response = session.get(
+                url, params=params, headers=headers, timeout=timeout
+            )
+
+            # HTTP 503 — only forward immediately if NOT explicitly retryable
+            # (USGS uses 503 as a bisection signal; EPA uses it as transient)
+            if response.status_code == 503 and 503 not in retryable:
+                response.raise_for_status()  # raises, caller catches
+
+            # HTTP 429 — respect Retry-After if provided, else backoff
+            if response.status_code == 429:
+                retry_after = response.headers.get("Retry-After")
+                wait = (
+                    float(retry_after)
+                    if retry_after and retry_after.isdigit()
+                    else min(delay, max_delay)
+                )
+                if attempt < max_retries:
+                    print(
+                        f"    [RETRY {attempt + 1}/{max_retries}]{ctx} "
+                        f"HTTP 429 rate limit — beklenen, {wait:.1f}s sonra tekrar"
+                    )
+                    time.sleep(wait)
+                    delay *= 2
+                    did_retry = True
+                    continue
+                response.raise_for_status()
+
+            # Retryable 5xx
+            if response.status_code in retryable:
+                if attempt < max_retries:
+                    wait = min(delay, max_delay)
+                    print(
+                        f"    [RETRY {attempt + 1}/{max_retries}]{ctx} "
+                        f"HTTP {response.status_code} — beklenen geçici hata, "
+                        f"{wait:.1f}s sonra tekrar"
+                    )
+                    time.sleep(wait)
+                    delay *= 2
+                    did_retry = True
+                    continue
+                response.raise_for_status()
+
+            # Success path — optionally check for non-retryable HTTP errors
+            if raise_for_status:
+                response.raise_for_status()
+
+            if did_retry:
+                print(f"    [OK]{ctx} retry sonrası başarılı")
+            return response
+
+        except _TRANSIENT_EXCEPTIONS as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                wait = min(delay, max_delay)
+                exc_name = type(exc).__name__
+                print(
+                    f"    [RETRY {attempt + 1}/{max_retries}]{ctx} "
+                    f"{exc_name} — beklenen ağ hatası, {wait:.1f}s sonra tekrar"
+                )
+                time.sleep(wait)
+                delay *= 2
+                did_retry = True
+                continue
+            break  # exhausted
+
+        except requests.HTTPError as exc:
+            # Non-retryable HTTP error (4xx except 429, or 503 for caller)
+            # Do not retry, surface immediately
+            raise
+
+    # Exhausted retries on a transient error
+    print(
+        f"    [FAIL]{ctx} {max_retries + 1} denemede de başarısız: "
+        f"{type(last_exc).__name__}: {last_exc}"
+    )
+    raise last_exc  # type: ignore[misc]

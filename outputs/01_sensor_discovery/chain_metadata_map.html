@@ -17,7 +17,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_043ecab72aae47e33d4dfe198f4c6855 {
+                #map_1b353e89974ad834ecd0c290815f53a4 {
                     position: relative;
                     width: 100.0%;
                     height: 100.0%;
@@ -57,16 +57,16 @@
     
     <div style="position:fixed;bottom:30px;left:30px;z-index:1000;background:white;padding:10px 14px;border-radius:8px;border:1px solid #ccc;font-size:13px;line-height:1.9;"><b>Top-3 Aday Karşılaştırması (Metadata Sıralaması)</b><br><span style="color:#2ca02c;font-weight:bold">──</span> Aday #1: COLORADO RIVER<br><span style="color:#1f77b4;font-weight:bold">──</span> Aday #2: DES PLAINES RIVER<br><span style="color:#d62728;font-weight:bold">──</span> Aday #3: PASSAIC RIVER<br><br><b>İstasyon puanı (çerçeve rengi)</b><br><span style="color:green">○</span> ≥80 (yüksek) &nbsp;<span style="color:orange">○</span> 60–79 (iyi) &nbsp;<span style="color:red">○</span> &lt;60 (sınırda)<br><br><i style="font-size:11px;color:#777">Metadata tabanlı ön değerlendirme.<br>Final seçim → 02_candidate_fetch/02_compare_select.ipynb</i></div>
     
-            <div class="folium-map" id="map_043ecab72aae47e33d4dfe198f4c6855" ></div>
+            <div class="folium-map" id="map_1b353e89974ad834ecd0c290815f53a4" ></div>
         
 </body>
 <script>
     
     
-            var map_043ecab72aae47e33d4dfe198f4c6855 = L.map(
-                "map_043ecab72aae47e33d4dfe198f4c6855",
+            var map_1b353e89974ad834ecd0c290815f53a4 = L.map(
+                "map_1b353e89974ad834ecd0c290815f53a4",
                 {
-                    center: [40.962392053181816, -89.51080751863637],
+                    center: [40.96239271318182, -89.51078077318182],
                     crs: L.CRS.EPSG3857,
                     ...{
   "zoom": 5,
@@ -81,7 +81,7 @@
 
         
     
-            var tile_layer_48f5bfe62bfc87fcf21358bd471e08e7 = L.tileLayer(
+            var tile_layer_ef0e2ee318f809c23f915ebed042896b = L.tileLayer(
                 "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
                 {
   "minZoom": 0,
@@ -98,15 +98,15 @@
             );
         
     
-            tile_layer_48f5bfe62bfc87fcf21358bd471e08e7.addTo(map_043ecab72aae47e33d4dfe198f4c6855);
+            tile_layer_ef0e2ee318f809c23f915ebed042896b.addTo(map_1b353e89974ad834ecd0c290815f53a4);
         
     
-            var tile_layer_5d0b763cdb93a75b99df7f295fc7ed57 = L.tileLayer(
+            var tile_layer_31c6a1315459e33881969505b4293d49 = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detect_retina": false, "max_native_zoom": 19, "max_zoom": 19, "min_zoom": 0, "no_wrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
             );
-            var mini_map_7ba6ee74bef3cdf382f281c9ba392727 = new L.Control.MiniMap(
-                tile_layer_5d0b763cdb93a75b99df7f295fc7ed57,
+            var mini_map_ae6736c07cd57557e483d6329857ba00 = new L.Control.MiniMap(
+                tile_layer_31c6a1315459e33881969505b4293d49,
                 {
   "position": "bottomright",
   "width": 150,
@@ -121,22 +121,22 @@
   "minimized": false,
 }
             );
-            map_043ecab72aae47e33d4dfe198f4c6855.addControl(mini_map_7ba6ee74bef3cdf382f281c9ba392727);
+            map_1b353e89974ad834ecd0c290815f53a4.addControl(mini_map_ae6736c07cd57557e483d6329857ba00);
         
     
-            var feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd = L.featureGroup(
+            var feature_group_155e4fb469901c4210ee227ed6bfbb30 = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_4d91b0c18a53920be489a05b47222f58 = L.polyline(
-                [[40.325833, -105.856111], [40.120833, -105.9], [40.108319, -106.0041847], [40.03665248, -106.4400324], [39.8911, -106.8316944], [39.6446111, -107.0780139], [39.5588711, -107.2908874]],
+            var poly_line_7e63d5f23a5f27016202b9a2c5b76dd3 = L.polyline(
+                [[40.325833, -105.856111], [40.120833, -105.9], [40.108319, -106.0041847], [40.036667, -106.439444], [39.8911, -106.8316944], [39.6446111, -107.0780139], [39.5588711, -107.2908874]],
                 {"bubblingMouseEvents": true, "color": "#2ca02c", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#2ca02c", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            poly_line_4d91b0c18a53920be489a05b47222f58.bindTooltip(
+            poly_line_7e63d5f23a5f27016202b9a2c5b76dd3.bindTooltip(
                 `<div>
                      Aday #1 — COLORADO RIVER | 7 istasyon | 7 parametre
                  </div>`,
@@ -146,14 +146,14 @@
             );
         
     
-            var marker_2b114ece2aadeeda9894f8e0fd78af81 = L.marker(
-                [40.03665248, -106.4400324],
+            var marker_308924d25efe756ed6927ac0de8803c5 = L.marker(
+                [40.036667, -106.439444],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_153bb69aa2552c250841cdfc87d3f3cc = L.divIcon({
+            var div_icon_159ce385eadfae7ff04bb4eb6ab44fd9 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:20px;color:#2ca02c;font-weight:bold;\"\u003e\u2193\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -161,35 +161,35 @@
 });
         
     
-                marker_2b114ece2aadeeda9894f8e0fd78af81.setIcon(div_icon_153bb69aa2552c250841cdfc87d3f3cc);
+                marker_308924d25efe756ed6927ac0de8803c5.setIcon(div_icon_159ce385eadfae7ff04bb4eb6ab44fd9);
             
     
-            var circle_marker_1d1ac32b713e7bbd80babbdf4ca59c97 = L.circleMarker(
+            var circle_marker_21aa84910ef8ffb2ede60cdbceebba85 = L.circleMarker(
                 [40.325833, -105.856111],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_e438690080aa223765a22326d688092e = L.popup({
+        var popup_98f027ea638e0f261e5bdfbbecb09002 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_788adf226e48aefeb33af0b3f998461a = $(`<div id="html_788adf226e48aefeb33af0b3f998461a" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #1 — 09010500</b><br>COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO<br><br><b>Puan:</b> 84<br><b>Havza Alanı:</b> 64 mi²<br><b>Enlem:</b> 40.3258<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
-                popup_e438690080aa223765a22326d688092e.setContent(html_788adf226e48aefeb33af0b3f998461a);
+                var html_f5403c7465c58e243e6e83c5cb07f71a = $(`<div id="html_f5403c7465c58e243e6e83c5cb07f71a" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #1 — 09010500</b><br>COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO<br><br><b>Puan:</b> 85<br><b>Havza Alanı:</b> 64 mi²<br><b>Enlem:</b> 40.3258<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
+                popup_98f027ea638e0f261e5bdfbbecb09002.setContent(html_f5403c7465c58e243e6e83c5cb07f71a);
             
         
 
-        circle_marker_1d1ac32b713e7bbd80babbdf4ca59c97.bindPopup(popup_e438690080aa223765a22326d688092e)
+        circle_marker_21aa84910ef8ffb2ede60cdbceebba85.bindPopup(popup_98f027ea638e0f261e5bdfbbecb09002)
         ;
 
         
     
     
-            circle_marker_1d1ac32b713e7bbd80babbdf4ca59c97.bindTooltip(
+            circle_marker_21aa84910ef8ffb2ede60cdbceebba85.bindTooltip(
                 `<div>
-                     Aday #1 | #1 09010500 | puan=84
+                     Aday #1 | #1 09010500 | puan=85
                  </div>`,
                 {
   "sticky": true,
@@ -197,14 +197,14 @@
             );
         
     
-            var marker_41b8ca8de48648dbec59610baa8df842 = L.marker(
+            var marker_882d8f70198ea3baacf901ba391e3a41 = L.marker(
                 [40.325833, -105.856111],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_c59248b319369e111d6722ee22fe952c = L.divIcon({
+            var div_icon_689deb79d1867e4a96a491063e7a7911 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e1\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -212,35 +212,35 @@
 });
         
     
-                marker_41b8ca8de48648dbec59610baa8df842.setIcon(div_icon_c59248b319369e111d6722ee22fe952c);
+                marker_882d8f70198ea3baacf901ba391e3a41.setIcon(div_icon_689deb79d1867e4a96a491063e7a7911);
             
     
-            var circle_marker_b75e744c2fa64a7cb56f3f9a2f1729a2 = L.circleMarker(
+            var circle_marker_40714bf8f299e63bba6df5f2aef3d196 = L.circleMarker(
                 [40.120833, -105.9],
-                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+                {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_0e45b9527664060ef802aadc72d35bf2 = L.popup({
+        var popup_f52743e7da9aeec83d0ae5fba60491bd = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_6c866e918013c4da00d2a2fdeb6de394 = $(`<div id="html_6c866e918013c4da00d2a2fdeb6de394" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #2 — 09019500</b><br>COLORADO RIVER NEAR GRANBY, CO<br><br><b>Puan:</b> 55<br><b>Havza Alanı:</b> 323 mi²<br><b>Enlem:</b> 40.1208<br><b>Parametreler:</b> 00010,00060,00065,00095</div>`)[0];
-                popup_0e45b9527664060ef802aadc72d35bf2.setContent(html_6c866e918013c4da00d2a2fdeb6de394);
+                var html_6ddc80b9cbe2a4f7459a5217ba14e6cc = $(`<div id="html_6ddc80b9cbe2a4f7459a5217ba14e6cc" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #2 — 09019500</b><br>COLORADO RIVER NEAR GRANBY, CO<br><br><b>Puan:</b> 66<br><b>Havza Alanı:</b> 323 mi²<br><b>Enlem:</b> 40.1208<br><b>Parametreler:</b> 00010,00060,00065,00095</div>`)[0];
+                popup_f52743e7da9aeec83d0ae5fba60491bd.setContent(html_6ddc80b9cbe2a4f7459a5217ba14e6cc);
             
         
 
-        circle_marker_b75e744c2fa64a7cb56f3f9a2f1729a2.bindPopup(popup_0e45b9527664060ef802aadc72d35bf2)
+        circle_marker_40714bf8f299e63bba6df5f2aef3d196.bindPopup(popup_f52743e7da9aeec83d0ae5fba60491bd)
         ;
 
         
     
     
-            circle_marker_b75e744c2fa64a7cb56f3f9a2f1729a2.bindTooltip(
+            circle_marker_40714bf8f299e63bba6df5f2aef3d196.bindTooltip(
                 `<div>
-                     Aday #1 | #2 09019500 | puan=55
+                     Aday #1 | #2 09019500 | puan=66
                  </div>`,
                 {
   "sticky": true,
@@ -248,14 +248,14 @@
             );
         
     
-            var marker_c77081f8fd770085ebd8bf637b43f283 = L.marker(
+            var marker_e209a866a1aafe907593377a732051b0 = L.marker(
                 [40.120833, -105.9],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_484ffb07fce180b4e9eac0455ecd8b88 = L.divIcon({
+            var div_icon_1f988a9d31797f2d6c2e4e89e5cd874a = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e2\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -263,35 +263,35 @@
 });
         
     
-                marker_c77081f8fd770085ebd8bf637b43f283.setIcon(div_icon_484ffb07fce180b4e9eac0455ecd8b88);
+                marker_e209a866a1aafe907593377a732051b0.setIcon(div_icon_1f988a9d31797f2d6c2e4e89e5cd874a);
             
     
-            var circle_marker_aa9ead6453e4f17418b92ae499cf327f = L.circleMarker(
+            var circle_marker_04ca2a087de70c2560922b2eb6e69405 = L.circleMarker(
                 [40.108319, -106.0041847],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_50a5240d17b8c8d6f86a14bb6ba211da = L.popup({
+        var popup_e3c505ebd0e5ffe4a8b8a69585378695 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_caf07be42e62e64a9431faafc5e24332 = $(`<div id="html_caf07be42e62e64a9431faafc5e24332" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #3 — 09034250</b><br>COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.<br><br><b>Puan:</b> 85<br><b>Havza Alanı:</b> 788 mi²<br><b>Enlem:</b> 40.1083<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
-                popup_50a5240d17b8c8d6f86a14bb6ba211da.setContent(html_caf07be42e62e64a9431faafc5e24332);
+                var html_28f7ae6cd8c6d85a5944074194ebc65e = $(`<div id="html_28f7ae6cd8c6d85a5944074194ebc65e" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #3 — 09034250</b><br>COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.<br><br><b>Puan:</b> 86<br><b>Havza Alanı:</b> 788 mi²<br><b>Enlem:</b> 40.1083<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
+                popup_e3c505ebd0e5ffe4a8b8a69585378695.setContent(html_28f7ae6cd8c6d85a5944074194ebc65e);
             
         
 
-        circle_marker_aa9ead6453e4f17418b92ae499cf327f.bindPopup(popup_50a5240d17b8c8d6f86a14bb6ba211da)
+        circle_marker_04ca2a087de70c2560922b2eb6e69405.bindPopup(popup_e3c505ebd0e5ffe4a8b8a69585378695)
         ;
 
         
     
     
-            circle_marker_aa9ead6453e4f17418b92ae499cf327f.bindTooltip(
+            circle_marker_04ca2a087de70c2560922b2eb6e69405.bindTooltip(
                 `<div>
-                     Aday #1 | #3 09034250 | puan=85
+                     Aday #1 | #3 09034250 | puan=86
                  </div>`,
                 {
   "sticky": true,
@@ -299,14 +299,14 @@
             );
         
     
-            var marker_c7df9d5c7110114eb1b7e5b3f5a0f2a4 = L.marker(
+            var marker_b79b7c440f86fe53019e42d2faec20f3 = L.marker(
                 [40.108319, -106.0041847],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_3bedb5c15801432eb9fd22d8afbf0842 = L.divIcon({
+            var div_icon_5fc979b07dfa0d485127497bafdd838a = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e3\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -314,33 +314,33 @@
 });
         
     
-                marker_c7df9d5c7110114eb1b7e5b3f5a0f2a4.setIcon(div_icon_3bedb5c15801432eb9fd22d8afbf0842);
+                marker_b79b7c440f86fe53019e42d2faec20f3.setIcon(div_icon_5fc979b07dfa0d485127497bafdd838a);
             
     
-            var circle_marker_f25204897dfc900d110f1a504076b17a = L.circleMarker(
-                [40.03665248, -106.4400324],
+            var circle_marker_42766cf509286fc2abb29fe2b3d5ec7e = L.circleMarker(
+                [40.036667, -106.439444],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_e3caf7f1062db40d34c0fe44e4a6d922 = L.popup({
+        var popup_7bd064d44fff19b3d981244d9d920ed2 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_cbf831aaac5e6261958a28ccb6a4a0a8 = $(`<div id="html_cbf831aaac5e6261958a28ccb6a4a0a8" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #4 — 09058000</b><br>COLORADO RIVER NEAR KREMMLING, CO<br><br><b>Puan:</b> 86<br><b>Havza Alanı:</b> 2379 mi²<br><b>Enlem:</b> 40.0367<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
-                popup_e3caf7f1062db40d34c0fe44e4a6d922.setContent(html_cbf831aaac5e6261958a28ccb6a4a0a8);
+                var html_c7919c9b428e05ec8648a79e19b3be87 = $(`<div id="html_c7919c9b428e05ec8648a79e19b3be87" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #4 — 09058000</b><br>COLORADO RIVER NEAR KREMMLING, CO<br><br><b>Puan:</b> 86<br><b>Havza Alanı:</b> 2379 mi²<br><b>Enlem:</b> 40.0367<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
+                popup_7bd064d44fff19b3d981244d9d920ed2.setContent(html_c7919c9b428e05ec8648a79e19b3be87);
             
         
 
-        circle_marker_f25204897dfc900d110f1a504076b17a.bindPopup(popup_e3caf7f1062db40d34c0fe44e4a6d922)
+        circle_marker_42766cf509286fc2abb29fe2b3d5ec7e.bindPopup(popup_7bd064d44fff19b3d981244d9d920ed2)
         ;
 
         
     
     
-            circle_marker_f25204897dfc900d110f1a504076b17a.bindTooltip(
+            circle_marker_42766cf509286fc2abb29fe2b3d5ec7e.bindTooltip(
                 `<div>
                      Aday #1 | #4 09058000 | puan=86
                  </div>`,
@@ -350,14 +350,14 @@
             );
         
     
-            var marker_28d56c9aa562c30b5c98cf102ce311fc = L.marker(
-                [40.03665248, -106.4400324],
+            var marker_d58978ff402649f98a289b988709654f = L.marker(
+                [40.036667, -106.439444],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_1dce4cbd85e8e7e6677346b4144d740a = L.divIcon({
+            var div_icon_7d072b394584e83bbbb2d15fdb77b35a = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e4\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -365,33 +365,33 @@
 });
         
     
-                marker_28d56c9aa562c30b5c98cf102ce311fc.setIcon(div_icon_1dce4cbd85e8e7e6677346b4144d740a);
+                marker_d58978ff402649f98a289b988709654f.setIcon(div_icon_7d072b394584e83bbbb2d15fdb77b35a);
             
     
-            var circle_marker_c646a49ce167d0d9cf99f1eec604d21b = L.circleMarker(
+            var circle_marker_a8c9bc76e145a72cf31542bfe75e17c0 = L.circleMarker(
                 [39.8911, -106.8316944],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_4f402ce05c1fc90774cf729e2f250ee1 = L.popup({
+        var popup_e31d2c123b9cdf58e4ecc8017241c55f = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_aa813a3c2303fae85be66941a54d59d0 = $(`<div id="html_aa813a3c2303fae85be66941a54d59d0" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #5 — 09060799</b><br>COLORADO RIVER AT CATAMOUNT BRIDGE, CO<br><br><b>Puan:</b> 85<br><b>Havza Alanı:</b> 2930 mi²<br><b>Enlem:</b> 39.8911<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
-                popup_4f402ce05c1fc90774cf729e2f250ee1.setContent(html_aa813a3c2303fae85be66941a54d59d0);
+                var html_1a08e4bf06c0d6d9a05b1174575b0305 = $(`<div id="html_1a08e4bf06c0d6d9a05b1174575b0305" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #5 — 09060799</b><br>COLORADO RIVER AT CATAMOUNT BRIDGE, CO<br><br><b>Puan:</b> 85<br><b>Havza Alanı:</b> 2930 mi²<br><b>Enlem:</b> 39.8911<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
+                popup_e31d2c123b9cdf58e4ecc8017241c55f.setContent(html_1a08e4bf06c0d6d9a05b1174575b0305);
             
         
 
-        circle_marker_c646a49ce167d0d9cf99f1eec604d21b.bindPopup(popup_4f402ce05c1fc90774cf729e2f250ee1)
+        circle_marker_a8c9bc76e145a72cf31542bfe75e17c0.bindPopup(popup_e31d2c123b9cdf58e4ecc8017241c55f)
         ;
 
         
     
     
-            circle_marker_c646a49ce167d0d9cf99f1eec604d21b.bindTooltip(
+            circle_marker_a8c9bc76e145a72cf31542bfe75e17c0.bindTooltip(
                 `<div>
                      Aday #1 | #5 09060799 | puan=85
                  </div>`,
@@ -401,14 +401,14 @@
             );
         
     
-            var marker_e17a1bfc06874e5e2fcd7907d19dede8 = L.marker(
+            var marker_6c2988932c6da6bc3d5420f4f620b2ce = L.marker(
                 [39.8911, -106.8316944],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_b3328e09b1c2de059011572de6fee7ec = L.divIcon({
+            var div_icon_6ec8fe1c5b18fb6d49588185bb003620 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e5\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -416,33 +416,33 @@
 });
         
     
-                marker_e17a1bfc06874e5e2fcd7907d19dede8.setIcon(div_icon_b3328e09b1c2de059011572de6fee7ec);
+                marker_6c2988932c6da6bc3d5420f4f620b2ce.setIcon(div_icon_6ec8fe1c5b18fb6d49588185bb003620);
             
     
-            var circle_marker_5cefb0337e3b710b54ef6b7ee280702b = L.circleMarker(
+            var circle_marker_a099062f7bc42abc22f4589b1d018b24 = L.circleMarker(
                 [39.6446111, -107.0780139],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_7d1145830b4126792951795a63f62600 = L.popup({
+        var popup_c52af71325373c1fa6306b7653f49332 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_c14c019dc00dd5a713c097d3a0d0f99f = $(`<div id="html_c14c019dc00dd5a713c097d3a0d0f99f" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #6 — 09070500</b><br>COLORADO RIVER NEAR DOTSERO, CO<br><br><b>Puan:</b> 87<br><b>Havza Alanı:</b> 4390 mi²<br><b>Enlem:</b> 39.6446<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
-                popup_7d1145830b4126792951795a63f62600.setContent(html_c14c019dc00dd5a713c097d3a0d0f99f);
+                var html_b60ebbd76a65a087c7081174eeee023b = $(`<div id="html_b60ebbd76a65a087c7081174eeee023b" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #6 — 09070500</b><br>COLORADO RIVER NEAR DOTSERO, CO<br><br><b>Puan:</b> 87<br><b>Havza Alanı:</b> 4390 mi²<br><b>Enlem:</b> 39.6446<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,63680</div>`)[0];
+                popup_c52af71325373c1fa6306b7653f49332.setContent(html_b60ebbd76a65a087c7081174eeee023b);
             
         
 
-        circle_marker_5cefb0337e3b710b54ef6b7ee280702b.bindPopup(popup_7d1145830b4126792951795a63f62600)
+        circle_marker_a099062f7bc42abc22f4589b1d018b24.bindPopup(popup_c52af71325373c1fa6306b7653f49332)
         ;
 
         
     
     
-            circle_marker_5cefb0337e3b710b54ef6b7ee280702b.bindTooltip(
+            circle_marker_a099062f7bc42abc22f4589b1d018b24.bindTooltip(
                 `<div>
                      Aday #1 | #6 09070500 | puan=87
                  </div>`,
@@ -452,14 +452,14 @@
             );
         
     
-            var marker_2ae10570a9e5db388dae189cf59b5681 = L.marker(
+            var marker_eaa5bade8a4f987ddabf2f8c6c9bee90 = L.marker(
                 [39.6446111, -107.0780139],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_c4381c3a1e1653342e4f2677ab95b01f = L.divIcon({
+            var div_icon_10eacbcc689c8ff5fe407f48bd9e9b06 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e6\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -467,33 +467,33 @@
 });
         
     
-                marker_2ae10570a9e5db388dae189cf59b5681.setIcon(div_icon_c4381c3a1e1653342e4f2677ab95b01f);
+                marker_eaa5bade8a4f987ddabf2f8c6c9bee90.setIcon(div_icon_10eacbcc689c8ff5fe407f48bd9e9b06);
             
     
-            var circle_marker_5547e767673cd0d7b157fa83544d29e6 = L.circleMarker(
+            var circle_marker_c441622d303f58f46db3ad03d890be13 = L.circleMarker(
                 [39.5588711, -107.2908874],
                 {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#2ca02c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-        var popup_af32fc7d11ce84411bb3715e32ed71df = L.popup({
+        var popup_ec77aad0f99905b1d4a3766d1f8a2cb9 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_41a63be42816a81d723dc66f364e8265 = $(`<div id="html_41a63be42816a81d723dc66f364e8265" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #7 — 09071750</b><br>COLORADO RIVER ABOVE GLENWOOD SPRINGS, CO<br><br><b>Puan:</b> 68<br><b>Havza Alanı:</b> 4556 mi²<br><b>Enlem:</b> 39.5589<br><b>Parametreler:</b> 00010,00095,00300,00400,63680</div>`)[0];
-                popup_af32fc7d11ce84411bb3715e32ed71df.setContent(html_41a63be42816a81d723dc66f364e8265);
+                var html_d45fc48fad2b2623e66a1314e495f04a = $(`<div id="html_d45fc48fad2b2623e66a1314e495f04a" style="width: 100.0%; height: 100.0%;"><b>Aday #1 — #7 — 09071750</b><br>COLORADO RIVER ABOVE GLENWOOD SPRINGS, CO<br><br><b>Puan:</b> 68<br><b>Havza Alanı:</b> 4556 mi²<br><b>Enlem:</b> 39.5589<br><b>Parametreler:</b> 00010,00095,00300,00400,63680</div>`)[0];
+                popup_ec77aad0f99905b1d4a3766d1f8a2cb9.setContent(html_d45fc48fad2b2623e66a1314e495f04a);
             
         
 
-        circle_marker_5547e767673cd0d7b157fa83544d29e6.bindPopup(popup_af32fc7d11ce84411bb3715e32ed71df)
+        circle_marker_c441622d303f58f46db3ad03d890be13.bindPopup(popup_ec77aad0f99905b1d4a3766d1f8a2cb9)
         ;
 
         
     
     
-            circle_marker_5547e767673cd0d7b157fa83544d29e6.bindTooltip(
+            circle_marker_c441622d303f58f46db3ad03d890be13.bindTooltip(
                 `<div>
                      Aday #1 | #7 09071750 | puan=68
                  </div>`,
@@ -503,14 +503,14 @@
             );
         
     
-            var marker_dfa44416f54fdf5ea37c1448c7c5bf4f = L.marker(
+            var marker_058ba177115e375f58d0201d2c8fe68e = L.marker(
                 [39.5588711, -107.2908874],
                 {
 }
-            ).addTo(feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd);
+            ).addTo(feature_group_155e4fb469901c4210ee227ed6bfbb30);
         
     
-            var div_icon_cb338203922ca6d05ee9762eb916b50f = L.divIcon({
+            var div_icon_56fd64a2d60f7036d66c16c5e2ecfe4c = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#2ca02c;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e7\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -518,25 +518,25 @@
 });
         
     
-                marker_dfa44416f54fdf5ea37c1448c7c5bf4f.setIcon(div_icon_cb338203922ca6d05ee9762eb916b50f);
+                marker_058ba177115e375f58d0201d2c8fe68e.setIcon(div_icon_56fd64a2d60f7036d66c16c5e2ecfe4c);
             
     
-            feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd.addTo(map_043ecab72aae47e33d4dfe198f4c6855);
+            feature_group_155e4fb469901c4210ee227ed6bfbb30.addTo(map_1b353e89974ad834ecd0c290815f53a4);
         
     
-            var feature_group_a992d72153f0bcdee1d7c558bdc60f75 = L.featureGroup(
+            var feature_group_996353cb5bd636a28a7db5a16d45271d = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_36c66122f8d7464b1acf535b74435852 = L.polyline(
+            var poly_line_6f964d23d6c45be55a2bf809531a4c02 = L.polyline(
                 [[42.4893861, -87.9259167], [42.34388889, -87.9411111], [42.20055556, -87.9186111], [42.0872222, -87.8872222], [41.82149167, -87.8220361], [41.67238889, -88.0285278], [41.5364722, -88.0836944], [41.505, -88.0997222]],
                 {"bubblingMouseEvents": true, "color": "#1f77b4", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#1f77b4", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            poly_line_36c66122f8d7464b1acf535b74435852.bindTooltip(
+            poly_line_6f964d23d6c45be55a2bf809531a4c02.bindTooltip(
                 `<div>
                      Aday #2 — DES PLAINES RIVER | 8 istasyon | 9 parametre
                  </div>`,
@@ -546,14 +546,14 @@
             );
         
     
-            var marker_5e3064707888fce3362a4b428315e70e = L.marker(
+            var marker_efd4c7bd16c31cb8689ba45409fd1a5c = L.marker(
                 [41.82149167, -87.8220361],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_03e54acdb9e1d5477e29d653a7ea759d = L.divIcon({
+            var div_icon_b5af78e7126b7e07416b1c47f06ba651 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:20px;color:#1f77b4;font-weight:bold;\"\u003e\u2193\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -561,33 +561,33 @@
 });
         
     
-                marker_5e3064707888fce3362a4b428315e70e.setIcon(div_icon_03e54acdb9e1d5477e29d653a7ea759d);
+                marker_efd4c7bd16c31cb8689ba45409fd1a5c.setIcon(div_icon_b5af78e7126b7e07416b1c47f06ba651);
             
     
-            var circle_marker_1f34475a3060f35d240a07ba3a22ccde = L.circleMarker(
+            var circle_marker_2535ca0a10e6439f5a05f14c592bc80f = L.circleMarker(
                 [42.4893861, -87.9259167],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_7cf5a09606edca169c7106d8311332e3 = L.popup({
+        var popup_895c829f4b186e6990f735b31bbced36 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_1eb067b40fd82c0dfd4cabb4868db7cc = $(`<div id="html_1eb067b40fd82c0dfd4cabb4868db7cc" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #1 — 05527800</b><br>DES PLAINES RIVER AT RUSSELL, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 123 mi²<br><b>Enlem:</b> 42.4894<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_7cf5a09606edca169c7106d8311332e3.setContent(html_1eb067b40fd82c0dfd4cabb4868db7cc);
+                var html_b600279d8bbc100b8407c1db44e98be8 = $(`<div id="html_b600279d8bbc100b8407c1db44e98be8" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #1 — 05527800</b><br>DES PLAINES RIVER AT RUSSELL, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 123 mi²<br><b>Enlem:</b> 42.4894<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_895c829f4b186e6990f735b31bbced36.setContent(html_b600279d8bbc100b8407c1db44e98be8);
             
         
 
-        circle_marker_1f34475a3060f35d240a07ba3a22ccde.bindPopup(popup_7cf5a09606edca169c7106d8311332e3)
+        circle_marker_2535ca0a10e6439f5a05f14c592bc80f.bindPopup(popup_895c829f4b186e6990f735b31bbced36)
         ;
 
         
     
     
-            circle_marker_1f34475a3060f35d240a07ba3a22ccde.bindTooltip(
+            circle_marker_2535ca0a10e6439f5a05f14c592bc80f.bindTooltip(
                 `<div>
                      Aday #2 | #1 05527800 | puan=50
                  </div>`,
@@ -597,14 +597,14 @@
             );
         
     
-            var marker_957ee7226af39023d1a767e00b2f86ea = L.marker(
+            var marker_7a28b0c0aec023d9f9e48d29b845f8bb = L.marker(
                 [42.4893861, -87.9259167],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_44ed580a3ca1ebed541b7bbbce824a5e = L.divIcon({
+            var div_icon_38aa1be59aa5bcb1d1c05eff7652b379 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e1\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -612,33 +612,33 @@
 });
         
     
-                marker_957ee7226af39023d1a767e00b2f86ea.setIcon(div_icon_44ed580a3ca1ebed541b7bbbce824a5e);
+                marker_7a28b0c0aec023d9f9e48d29b845f8bb.setIcon(div_icon_38aa1be59aa5bcb1d1c05eff7652b379);
             
     
-            var circle_marker_093adad25f5ff12f27a2ebbfbc3b9928 = L.circleMarker(
+            var circle_marker_34ac3da8c36f9fbd7846f31dd19c8f3e = L.circleMarker(
                 [42.34388889, -87.9411111],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_91e346bdccf77d654e406264dcce7267 = L.popup({
+        var popup_5de807940dfbe425f906bfd73b29b16f = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_6bb1b24c279e09b814e24fe5b1acd2de = $(`<div id="html_6bb1b24c279e09b814e24fe5b1acd2de" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #2 — 05528000</b><br>DES PLAINES RIVER NEAR GURNEE, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 232 mi²<br><b>Enlem:</b> 42.3439<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_91e346bdccf77d654e406264dcce7267.setContent(html_6bb1b24c279e09b814e24fe5b1acd2de);
+                var html_4a041869bacaf48000443493622f02f5 = $(`<div id="html_4a041869bacaf48000443493622f02f5" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #2 — 05528000</b><br>DES PLAINES RIVER NEAR GURNEE, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 232 mi²<br><b>Enlem:</b> 42.3439<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_5de807940dfbe425f906bfd73b29b16f.setContent(html_4a041869bacaf48000443493622f02f5);
             
         
 
-        circle_marker_093adad25f5ff12f27a2ebbfbc3b9928.bindPopup(popup_91e346bdccf77d654e406264dcce7267)
+        circle_marker_34ac3da8c36f9fbd7846f31dd19c8f3e.bindPopup(popup_5de807940dfbe425f906bfd73b29b16f)
         ;
 
         
     
     
-            circle_marker_093adad25f5ff12f27a2ebbfbc3b9928.bindTooltip(
+            circle_marker_34ac3da8c36f9fbd7846f31dd19c8f3e.bindTooltip(
                 `<div>
                      Aday #2 | #2 05528000 | puan=50
                  </div>`,
@@ -648,14 +648,14 @@
             );
         
     
-            var marker_acc95023d69ff76b29af6bd30124481f = L.marker(
+            var marker_ff580774b859c991fdf1c525754cf78f = L.marker(
                 [42.34388889, -87.9411111],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_f1cad2e5c23a122fce7e79126b540dac = L.divIcon({
+            var div_icon_a4e28e64fbbc9f475ac662c7ea189411 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e2\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -663,33 +663,33 @@
 });
         
     
-                marker_acc95023d69ff76b29af6bd30124481f.setIcon(div_icon_f1cad2e5c23a122fce7e79126b540dac);
+                marker_ff580774b859c991fdf1c525754cf78f.setIcon(div_icon_a4e28e64fbbc9f475ac662c7ea189411);
             
     
-            var circle_marker_da87a2d9f957fee89e2d8697113144a0 = L.circleMarker(
+            var circle_marker_e832e962c406998a890beecbe9309bc3 = L.circleMarker(
                 [42.20055556, -87.9186111],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_b4133ab9c956d7af8fe1401256ebd9c5 = L.popup({
+        var popup_fcaeeed881a8d6aa99f5c056f9bbda7b = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_8696d94e02dbc9997564d6db4f475e6d = $(`<div id="html_8696d94e02dbc9997564d6db4f475e6d" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #3 — 05528100</b><br>DES PLAINES RIVER AT LINCOLNSHIRE, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 273 mi²<br><b>Enlem:</b> 42.2006<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_b4133ab9c956d7af8fe1401256ebd9c5.setContent(html_8696d94e02dbc9997564d6db4f475e6d);
+                var html_9c24b83f726cde0198b6e099d9f2fd2f = $(`<div id="html_9c24b83f726cde0198b6e099d9f2fd2f" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #3 — 05528100</b><br>DES PLAINES RIVER AT LINCOLNSHIRE, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 273 mi²<br><b>Enlem:</b> 42.2006<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_fcaeeed881a8d6aa99f5c056f9bbda7b.setContent(html_9c24b83f726cde0198b6e099d9f2fd2f);
             
         
 
-        circle_marker_da87a2d9f957fee89e2d8697113144a0.bindPopup(popup_b4133ab9c956d7af8fe1401256ebd9c5)
+        circle_marker_e832e962c406998a890beecbe9309bc3.bindPopup(popup_fcaeeed881a8d6aa99f5c056f9bbda7b)
         ;
 
         
     
     
-            circle_marker_da87a2d9f957fee89e2d8697113144a0.bindTooltip(
+            circle_marker_e832e962c406998a890beecbe9309bc3.bindTooltip(
                 `<div>
                      Aday #2 | #3 05528100 | puan=50
                  </div>`,
@@ -699,14 +699,14 @@
             );
         
     
-            var marker_d16d9b678075f375f1093f18ee28ae53 = L.marker(
+            var marker_9632ece546176c03d16e07ad6d0c1a73 = L.marker(
                 [42.20055556, -87.9186111],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_0701eb814821f6b935b84857710060e2 = L.divIcon({
+            var div_icon_49a490aff1ec801d415a5a86dce9c185 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e3\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -714,33 +714,33 @@
 });
         
     
-                marker_d16d9b678075f375f1093f18ee28ae53.setIcon(div_icon_0701eb814821f6b935b84857710060e2);
+                marker_9632ece546176c03d16e07ad6d0c1a73.setIcon(div_icon_49a490aff1ec801d415a5a86dce9c185);
             
     
-            var circle_marker_baecf96898ecb3ccaece7d8241d3bfb8 = L.circleMarker(
+            var circle_marker_b78d4d33e14d7c251b64cd74436d3ec5 = L.circleMarker(
                 [42.0872222, -87.8872222],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_ff3c7bd866b4bf5faf1457093fb33df4 = L.popup({
+        var popup_317d46993322f0d74bd38ef042ee46be = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_2a8507a1919080060d5322f33966aac6 = $(`<div id="html_2a8507a1919080060d5322f33966aac6" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #4 — 05529000</b><br>DES PLAINES RIVER NEAR DES PLAINES, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 360 mi²<br><b>Enlem:</b> 42.0872<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_ff3c7bd866b4bf5faf1457093fb33df4.setContent(html_2a8507a1919080060d5322f33966aac6);
+                var html_08ca949fed6ce704e38ede1388f0d793 = $(`<div id="html_08ca949fed6ce704e38ede1388f0d793" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #4 — 05529000</b><br>DES PLAINES RIVER NEAR DES PLAINES, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 360 mi²<br><b>Enlem:</b> 42.0872<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_317d46993322f0d74bd38ef042ee46be.setContent(html_08ca949fed6ce704e38ede1388f0d793);
             
         
 
-        circle_marker_baecf96898ecb3ccaece7d8241d3bfb8.bindPopup(popup_ff3c7bd866b4bf5faf1457093fb33df4)
+        circle_marker_b78d4d33e14d7c251b64cd74436d3ec5.bindPopup(popup_317d46993322f0d74bd38ef042ee46be)
         ;
 
         
     
     
-            circle_marker_baecf96898ecb3ccaece7d8241d3bfb8.bindTooltip(
+            circle_marker_b78d4d33e14d7c251b64cd74436d3ec5.bindTooltip(
                 `<div>
                      Aday #2 | #4 05529000 | puan=50
                  </div>`,
@@ -750,14 +750,14 @@
             );
         
     
-            var marker_9f7eeacda04371ff17ac7e2584fa6be7 = L.marker(
+            var marker_46d9ca283022fa9ec87d02c29cd3fa08 = L.marker(
                 [42.0872222, -87.8872222],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_ec0358d6dbb94964a7185a087923440f = L.divIcon({
+            var div_icon_7e76fc78e49c7f9640d972589b2eebbd = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e4\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -765,33 +765,33 @@
 });
         
     
-                marker_9f7eeacda04371ff17ac7e2584fa6be7.setIcon(div_icon_ec0358d6dbb94964a7185a087923440f);
+                marker_46d9ca283022fa9ec87d02c29cd3fa08.setIcon(div_icon_7e76fc78e49c7f9640d972589b2eebbd);
             
     
-            var circle_marker_2562a49a68789e31f7e9dfb87c351dd2 = L.circleMarker(
+            var circle_marker_5fb820996a8e87fb8843a67abc0e19b2 = L.circleMarker(
                 [41.82149167, -87.8220361],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_59a0ddbf9237af2196343897155b39b2 = L.popup({
+        var popup_4178df73f10acc007f1dfc526bf92e68 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_405a0290ae5e89949142998acac4dbbc = $(`<div id="html_405a0290ae5e89949142998acac4dbbc" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #5 — 05532500</b><br>DES PLAINES RIVER AT RIVERSIDE, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 630 mi²<br><b>Enlem:</b> 41.8215<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_59a0ddbf9237af2196343897155b39b2.setContent(html_405a0290ae5e89949142998acac4dbbc);
+                var html_fc7f21b41cbc84a1a2ed6c318c4e9875 = $(`<div id="html_fc7f21b41cbc84a1a2ed6c318c4e9875" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #5 — 05532500</b><br>DES PLAINES RIVER AT RIVERSIDE, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 630 mi²<br><b>Enlem:</b> 41.8215<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_4178df73f10acc007f1dfc526bf92e68.setContent(html_fc7f21b41cbc84a1a2ed6c318c4e9875);
             
         
 
-        circle_marker_2562a49a68789e31f7e9dfb87c351dd2.bindPopup(popup_59a0ddbf9237af2196343897155b39b2)
+        circle_marker_5fb820996a8e87fb8843a67abc0e19b2.bindPopup(popup_4178df73f10acc007f1dfc526bf92e68)
         ;
 
         
     
     
-            circle_marker_2562a49a68789e31f7e9dfb87c351dd2.bindTooltip(
+            circle_marker_5fb820996a8e87fb8843a67abc0e19b2.bindTooltip(
                 `<div>
                      Aday #2 | #5 05532500 | puan=50
                  </div>`,
@@ -801,14 +801,14 @@
             );
         
     
-            var marker_998533e2ba6f09d262b678dcb48b02bc = L.marker(
+            var marker_21a1fea8684a3b4d5a90a1c77a1fc1a5 = L.marker(
                 [41.82149167, -87.8220361],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_22b8a483fe41ea32b1dce0e84170e18b = L.divIcon({
+            var div_icon_ad2fbf6722019ed8df11710eb000c0d9 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e5\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -816,33 +816,33 @@
 });
         
     
-                marker_998533e2ba6f09d262b678dcb48b02bc.setIcon(div_icon_22b8a483fe41ea32b1dce0e84170e18b);
+                marker_21a1fea8684a3b4d5a90a1c77a1fc1a5.setIcon(div_icon_ad2fbf6722019ed8df11710eb000c0d9);
             
     
-            var circle_marker_a07bf817a43c8913978b7adde715f0c5 = L.circleMarker(
+            var circle_marker_04fab9dd45b1ab10982b80462dfacdf1 = L.circleMarker(
                 [41.67238889, -88.0285278],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_768233e4c544972bacedbb982aae1fe5 = L.popup({
+        var popup_11e1360b82204dd96362bac33ce4e422 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_009734175ec520e9078745393622d683 = $(`<div id="html_009734175ec520e9078745393622d683" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #6 — 05533600</b><br>DES PLAINES RIVER NEAR LEMONT, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 690 mi²<br><b>Enlem:</b> 41.6724<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_768233e4c544972bacedbb982aae1fe5.setContent(html_009734175ec520e9078745393622d683);
+                var html_3a4007a0247a92420b20a4e00e34c852 = $(`<div id="html_3a4007a0247a92420b20a4e00e34c852" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #6 — 05533600</b><br>DES PLAINES RIVER NEAR LEMONT, IL<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 690 mi²<br><b>Enlem:</b> 41.6724<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_11e1360b82204dd96362bac33ce4e422.setContent(html_3a4007a0247a92420b20a4e00e34c852);
             
         
 
-        circle_marker_a07bf817a43c8913978b7adde715f0c5.bindPopup(popup_768233e4c544972bacedbb982aae1fe5)
+        circle_marker_04fab9dd45b1ab10982b80462dfacdf1.bindPopup(popup_11e1360b82204dd96362bac33ce4e422)
         ;
 
         
     
     
-            circle_marker_a07bf817a43c8913978b7adde715f0c5.bindTooltip(
+            circle_marker_04fab9dd45b1ab10982b80462dfacdf1.bindTooltip(
                 `<div>
                      Aday #2 | #6 05533600 | puan=50
                  </div>`,
@@ -852,14 +852,14 @@
             );
         
     
-            var marker_fc846b0f916952e554e5715ca55d1127 = L.marker(
+            var marker_908118a4f501ac3e7baba12b0b347060 = L.marker(
                 [41.67238889, -88.0285278],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_05b2d02b52e5cde4a05696fc00a63a59 = L.divIcon({
+            var div_icon_793de926794192d6485bed754e8e83fa = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e6\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -867,33 +867,33 @@
 });
         
     
-                marker_fc846b0f916952e554e5715ca55d1127.setIcon(div_icon_05b2d02b52e5cde4a05696fc00a63a59);
+                marker_908118a4f501ac3e7baba12b0b347060.setIcon(div_icon_793de926794192d6485bed754e8e83fa);
             
     
-            var circle_marker_10b22b6d5a7c117c53b8ce14076f2dd9 = L.circleMarker(
+            var circle_marker_80825a43b5458d2b2ee9143bdf0396f4 = L.circleMarker(
                 [41.5364722, -88.0836944],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_68baebe641db9b2b5e8908b20d2e451b = L.popup({
+        var popup_4a87374c88a24a46a24f17ed9bdf9904 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_8e45aa639c89a5958ecfc408795f714e = $(`<div id="html_8e45aa639c89a5958ecfc408795f714e" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #7 — 05537980</b><br>DES PLAINES RIVER AT ROUTE 53 AT JOLIET, IL<br><br><b>Puan:</b> 89<br><b>Havza Alanı:</b> 1502 mi²<br><b>Enlem:</b> 41.5365<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,32316,63680,99133</div>`)[0];
-                popup_68baebe641db9b2b5e8908b20d2e451b.setContent(html_8e45aa639c89a5958ecfc408795f714e);
+                var html_ea2b78a63e0b87a87945f180d490ae7d = $(`<div id="html_ea2b78a63e0b87a87945f180d490ae7d" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #7 — 05537980</b><br>DES PLAINES RIVER AT ROUTE 53 AT JOLIET, IL<br><br><b>Puan:</b> 89<br><b>Havza Alanı:</b> 1502 mi²<br><b>Enlem:</b> 41.5365<br><b>Parametreler:</b> 00010,00060,00065,00095,00300,00400,32316,63680,99133</div>`)[0];
+                popup_4a87374c88a24a46a24f17ed9bdf9904.setContent(html_ea2b78a63e0b87a87945f180d490ae7d);
             
         
 
-        circle_marker_10b22b6d5a7c117c53b8ce14076f2dd9.bindPopup(popup_68baebe641db9b2b5e8908b20d2e451b)
+        circle_marker_80825a43b5458d2b2ee9143bdf0396f4.bindPopup(popup_4a87374c88a24a46a24f17ed9bdf9904)
         ;
 
         
     
     
-            circle_marker_10b22b6d5a7c117c53b8ce14076f2dd9.bindTooltip(
+            circle_marker_80825a43b5458d2b2ee9143bdf0396f4.bindTooltip(
                 `<div>
                      Aday #2 | #7 05537980 | puan=89
                  </div>`,
@@ -903,14 +903,14 @@
             );
         
     
-            var marker_ff5205c92141bfe9e7e766b0937e7cfb = L.marker(
+            var marker_0fc04052e832ba593672dd900e38f1fa = L.marker(
                 [41.5364722, -88.0836944],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_1387e91d48663aafdd2beb0d020758c6 = L.divIcon({
+            var div_icon_a6f9b683a3b0c1370a89740bfac9a6db = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e7\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -918,33 +918,33 @@
 });
         
     
-                marker_ff5205c92141bfe9e7e766b0937e7cfb.setIcon(div_icon_1387e91d48663aafdd2beb0d020758c6);
+                marker_0fc04052e832ba593672dd900e38f1fa.setIcon(div_icon_a6f9b683a3b0c1370a89740bfac9a6db);
             
     
-            var circle_marker_69b99d191f99c3a61c0707c7f909caef = L.circleMarker(
+            var circle_marker_6d84d0bad4ea0f5dedada8612a511a04 = L.circleMarker(
                 [41.505, -88.0997222],
                 {"bubblingMouseEvents": true, "color": "orange", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#1f77b4", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-        var popup_7971e14fe2ab8ae1e589cd96156010a0 = L.popup({
+        var popup_c9e3be80177d9838415ad1168938bfca = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_036549aa6c29e074b70bbd9ba47404d3 = $(`<div id="html_036549aa6c29e074b70bbd9ba47404d3" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #8 — 05538010</b><br>DES PLAINES RIVER AT ROCKDALE, IL<br><br><b>Puan:</b> 60<br><b>Havza Alanı:</b> 1506 mi²<br><b>Enlem:</b> 41.5050<br><b>Parametreler:</b> 00010,00095,00300,63680</div>`)[0];
-                popup_7971e14fe2ab8ae1e589cd96156010a0.setContent(html_036549aa6c29e074b70bbd9ba47404d3);
+                var html_defb53b5e69cc32b0577c3dc6cb0a47b = $(`<div id="html_defb53b5e69cc32b0577c3dc6cb0a47b" style="width: 100.0%; height: 100.0%;"><b>Aday #2 — #8 — 05538010</b><br>DES PLAINES RIVER AT ROCKDALE, IL<br><br><b>Puan:</b> 60<br><b>Havza Alanı:</b> 1506 mi²<br><b>Enlem:</b> 41.5050<br><b>Parametreler:</b> 00010,00095,00300,63680</div>`)[0];
+                popup_c9e3be80177d9838415ad1168938bfca.setContent(html_defb53b5e69cc32b0577c3dc6cb0a47b);
             
         
 
-        circle_marker_69b99d191f99c3a61c0707c7f909caef.bindPopup(popup_7971e14fe2ab8ae1e589cd96156010a0)
+        circle_marker_6d84d0bad4ea0f5dedada8612a511a04.bindPopup(popup_c9e3be80177d9838415ad1168938bfca)
         ;
 
         
     
     
-            circle_marker_69b99d191f99c3a61c0707c7f909caef.bindTooltip(
+            circle_marker_6d84d0bad4ea0f5dedada8612a511a04.bindTooltip(
                 `<div>
                      Aday #2 | #8 05538010 | puan=60
                  </div>`,
@@ -954,14 +954,14 @@
             );
         
     
-            var marker_842e89244d7847195ad7e5d34251692e = L.marker(
+            var marker_063a4fb8096f01163266e00d8e9d1b2e = L.marker(
                 [41.505, -88.0997222],
                 {
 }
-            ).addTo(feature_group_a992d72153f0bcdee1d7c558bdc60f75);
+            ).addTo(feature_group_996353cb5bd636a28a7db5a16d45271d);
         
     
-            var div_icon_9afaf8b55ab6767a0afb213c87ace8f0 = L.divIcon({
+            var div_icon_0e22211107f41ce24db7ab12d83a3e0f = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#1f77b4;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e8\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -969,25 +969,25 @@
 });
         
     
-                marker_842e89244d7847195ad7e5d34251692e.setIcon(div_icon_9afaf8b55ab6767a0afb213c87ace8f0);
+                marker_063a4fb8096f01163266e00d8e9d1b2e.setIcon(div_icon_0e22211107f41ce24db7ab12d83a3e0f);
             
     
-            feature_group_a992d72153f0bcdee1d7c558bdc60f75.addTo(map_043ecab72aae47e33d4dfe198f4c6855);
+            feature_group_996353cb5bd636a28a7db5a16d45271d.addTo(map_1b353e89974ad834ecd0c290815f53a4);
         
     
-            var feature_group_5ffa84b60989626a684aec6afafdedb3 = L.featureGroup(
+            var feature_group_d637841c7dae30eaacd1cd96c879ce41 = L.featureGroup(
                 {
 }
             );
         
     
-            var poly_line_b8a05db1bfa609e1e7266f3972fc1bc5 = L.polyline(
+            var poly_line_71818dfc9a37608ef71a967a81e68520 = L.polyline(
                 [[40.89638889, -74.26916667], [40.89444444, -74.26611111], [40.88583333, -74.12833333], [40.88472222, -74.22611111], [40.8625, -74.3216667], [40.7261111, -74.3897222], [40.68, -74.52888889]],
                 {"bubblingMouseEvents": true, "color": "#d62728", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "#d62728", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            poly_line_b8a05db1bfa609e1e7266f3972fc1bc5.bindTooltip(
+            poly_line_71818dfc9a37608ef71a967a81e68520.bindTooltip(
                 `<div>
                      Aday #3 — PASSAIC RIVER | 7 istasyon | 9 parametre
                  </div>`,
@@ -997,14 +997,14 @@
             );
         
     
-            var marker_c063204652c8c390f3a99df90cf6fa63 = L.marker(
+            var marker_d66d137393893c8bd1047cc199c65612 = L.marker(
                 [40.88472222, -74.22611111],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_6aea26619f22633cc368d422112c4b72 = L.divIcon({
+            var div_icon_bfe668d18ec28c5c0dab4df2cff479d2 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:20px;color:#d62728;font-weight:bold;\"\u003e\u2193\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1012,33 +1012,33 @@
 });
         
     
-                marker_c063204652c8c390f3a99df90cf6fa63.setIcon(div_icon_6aea26619f22633cc368d422112c4b72);
+                marker_d66d137393893c8bd1047cc199c65612.setIcon(div_icon_bfe668d18ec28c5c0dab4df2cff479d2);
             
     
-            var circle_marker_87beda818aad5713f08dce21bb84639a = L.circleMarker(
+            var circle_marker_72c5b8aa3152cb002e551cca8e17f977 = L.circleMarker(
                 [40.89638889, -74.26916667],
                 {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_a7f0b2ab9bd74d528bf3aa07308f7c2f = L.popup({
+        var popup_bc88651baee40f53bb56cc8121ff0ea4 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_cb9ac30681abdd5a56baba4297bb2024 = $(`<div id="html_cb9ac30681abdd5a56baba4297bb2024" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #1 — 01389005</b><br>Passaic River below Pompton Riv at Two Bridges NJ<br><br><b>Puan:</b> 80<br><b>Havza Alanı:</b> 740 mi²<br><b>Enlem:</b> 40.8964<br><b>Parametreler:</b> 00010,00065,00095,00300,00301,00400,63680,99133</div>`)[0];
-                popup_a7f0b2ab9bd74d528bf3aa07308f7c2f.setContent(html_cb9ac30681abdd5a56baba4297bb2024);
+                var html_7acc1dd706d2f9d164863012ec01f0f1 = $(`<div id="html_7acc1dd706d2f9d164863012ec01f0f1" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #1 — 01389005</b><br>Passaic River below Pompton Riv at Two Bridges NJ<br><br><b>Puan:</b> 80<br><b>Havza Alanı:</b> 740 mi²<br><b>Enlem:</b> 40.8964<br><b>Parametreler:</b> 00010,00065,00095,00300,00301,00400,63680,99133</div>`)[0];
+                popup_bc88651baee40f53bb56cc8121ff0ea4.setContent(html_7acc1dd706d2f9d164863012ec01f0f1);
             
         
 
-        circle_marker_87beda818aad5713f08dce21bb84639a.bindPopup(popup_a7f0b2ab9bd74d528bf3aa07308f7c2f)
+        circle_marker_72c5b8aa3152cb002e551cca8e17f977.bindPopup(popup_bc88651baee40f53bb56cc8121ff0ea4)
         ;
 
         
     
     
-            circle_marker_87beda818aad5713f08dce21bb84639a.bindTooltip(
+            circle_marker_72c5b8aa3152cb002e551cca8e17f977.bindTooltip(
                 `<div>
                      Aday #3 | #1 01389005 | puan=80
                  </div>`,
@@ -1048,14 +1048,14 @@
             );
         
     
-            var marker_c2e98a244e5c82bbf721e91b89a4cf2d = L.marker(
+            var marker_b81b807198c028180ebcd5037148cbf9 = L.marker(
                 [40.89638889, -74.26916667],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_3b0ec860153c1a14e2d2ee764eb4456e = L.divIcon({
+            var div_icon_cd34cc9caae21ae14072c0d74579ab35 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e1\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1063,33 +1063,33 @@
 });
         
     
-                marker_c2e98a244e5c82bbf721e91b89a4cf2d.setIcon(div_icon_3b0ec860153c1a14e2d2ee764eb4456e);
+                marker_b81b807198c028180ebcd5037148cbf9.setIcon(div_icon_cd34cc9caae21ae14072c0d74579ab35);
             
     
-            var circle_marker_c2a77dc36a0a03141f9bc366c1aa9373 = L.circleMarker(
+            var circle_marker_82984f7947d3c0c48ba6a7d7b471c658 = L.circleMarker(
                 [40.89444444, -74.26611111],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_86add87f94672b47fbac1e43eecb2643 = L.popup({
+        var popup_66a0f76f470f9037853e04af49d28889 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_20ce03e6fda1a2e26b9b0507b42aaaab = $(`<div id="html_20ce03e6fda1a2e26b9b0507b42aaaab" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #2 — 01389010</b><br>Passaic River at I-80 at Singac NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 740 mi²<br><b>Enlem:</b> 40.8944<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_86add87f94672b47fbac1e43eecb2643.setContent(html_20ce03e6fda1a2e26b9b0507b42aaaab);
+                var html_f45c63ddedcfa2883832cf49c5ba2cc6 = $(`<div id="html_f45c63ddedcfa2883832cf49c5ba2cc6" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #2 — 01389010</b><br>Passaic River at I-80 at Singac NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 740 mi²<br><b>Enlem:</b> 40.8944<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_66a0f76f470f9037853e04af49d28889.setContent(html_f45c63ddedcfa2883832cf49c5ba2cc6);
             
         
 
-        circle_marker_c2a77dc36a0a03141f9bc366c1aa9373.bindPopup(popup_86add87f94672b47fbac1e43eecb2643)
+        circle_marker_82984f7947d3c0c48ba6a7d7b471c658.bindPopup(popup_66a0f76f470f9037853e04af49d28889)
         ;
 
         
     
     
-            circle_marker_c2a77dc36a0a03141f9bc366c1aa9373.bindTooltip(
+            circle_marker_82984f7947d3c0c48ba6a7d7b471c658.bindTooltip(
                 `<div>
                      Aday #3 | #2 01389010 | puan=50
                  </div>`,
@@ -1099,14 +1099,14 @@
             );
         
     
-            var marker_d841fb39c849be83c0cb2f02990c29c1 = L.marker(
+            var marker_ae51ccea0f1020a0477b10d194ee7591 = L.marker(
                 [40.89444444, -74.26611111],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_082532aa2d4af5dcaeafde2478e7400a = L.divIcon({
+            var div_icon_aef9cdd374db8ec9c71b73bed3b655b8 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e2\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1114,33 +1114,33 @@
 });
         
     
-                marker_d841fb39c849be83c0cb2f02990c29c1.setIcon(div_icon_082532aa2d4af5dcaeafde2478e7400a);
+                marker_ae51ccea0f1020a0477b10d194ee7591.setIcon(div_icon_aef9cdd374db8ec9c71b73bed3b655b8);
             
     
-            var circle_marker_b4802385e10fa144fc52c9276833e935 = L.circleMarker(
+            var circle_marker_00688f198dc614633a021dfe95f315ad = L.circleMarker(
                 [40.88583333, -74.12833333],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_ba29d3f7175c9a43566eb79b1903227b = L.popup({
+        var popup_bbf860786209e103035874042bda9750 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_2c9671799dd51984efced5a79faa38b6 = $(`<div id="html_2c9671799dd51984efced5a79faa38b6" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #3 — 01389890</b><br>Passaic River at Dundee Dam at Clifton NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 805 mi²<br><b>Enlem:</b> 40.8858<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_ba29d3f7175c9a43566eb79b1903227b.setContent(html_2c9671799dd51984efced5a79faa38b6);
+                var html_290685c033513af6272c5bf082066b80 = $(`<div id="html_290685c033513af6272c5bf082066b80" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #3 — 01389890</b><br>Passaic River at Dundee Dam at Clifton NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 805 mi²<br><b>Enlem:</b> 40.8858<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_bbf860786209e103035874042bda9750.setContent(html_290685c033513af6272c5bf082066b80);
             
         
 
-        circle_marker_b4802385e10fa144fc52c9276833e935.bindPopup(popup_ba29d3f7175c9a43566eb79b1903227b)
+        circle_marker_00688f198dc614633a021dfe95f315ad.bindPopup(popup_bbf860786209e103035874042bda9750)
         ;
 
         
     
     
-            circle_marker_b4802385e10fa144fc52c9276833e935.bindTooltip(
+            circle_marker_00688f198dc614633a021dfe95f315ad.bindTooltip(
                 `<div>
                      Aday #3 | #3 01389890 | puan=50
                  </div>`,
@@ -1150,14 +1150,14 @@
             );
         
     
-            var marker_f40ed80982b3081784b94e9765f2829a = L.marker(
+            var marker_b87029e185cdc0c85bab45e141ca3414 = L.marker(
                 [40.88583333, -74.12833333],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_c31d4983eea06cb8fd33af1dcce7d7cf = L.divIcon({
+            var div_icon_e92ad6f8092cdbb9b0836197ad440d0f = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e3\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1165,33 +1165,33 @@
 });
         
     
-                marker_f40ed80982b3081784b94e9765f2829a.setIcon(div_icon_c31d4983eea06cb8fd33af1dcce7d7cf);
+                marker_b87029e185cdc0c85bab45e141ca3414.setIcon(div_icon_e92ad6f8092cdbb9b0836197ad440d0f);
             
     
-            var circle_marker_bdb99b967f05b70bc1ff4fb60d239708 = L.circleMarker(
+            var circle_marker_4ccc0c38e5d2d42380784659dd21d32f = L.circleMarker(
                 [40.88472222, -74.22611111],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_103954d2f73c9f2559df270d8aeccaa7 = L.popup({
+        var popup_31889239e12644efe6193b06653146aa = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_230177f390eb59373d0cfa31467f55fe = $(`<div id="html_230177f390eb59373d0cfa31467f55fe" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #4 — 01389500</b><br>Passaic River at Little Falls NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 762 mi²<br><b>Enlem:</b> 40.8847<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_103954d2f73c9f2559df270d8aeccaa7.setContent(html_230177f390eb59373d0cfa31467f55fe);
+                var html_da3ecb134c988031a0fabcfdb0e9eb33 = $(`<div id="html_da3ecb134c988031a0fabcfdb0e9eb33" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #4 — 01389500</b><br>Passaic River at Little Falls NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 762 mi²<br><b>Enlem:</b> 40.8847<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_31889239e12644efe6193b06653146aa.setContent(html_da3ecb134c988031a0fabcfdb0e9eb33);
             
         
 
-        circle_marker_bdb99b967f05b70bc1ff4fb60d239708.bindPopup(popup_103954d2f73c9f2559df270d8aeccaa7)
+        circle_marker_4ccc0c38e5d2d42380784659dd21d32f.bindPopup(popup_31889239e12644efe6193b06653146aa)
         ;
 
         
     
     
-            circle_marker_bdb99b967f05b70bc1ff4fb60d239708.bindTooltip(
+            circle_marker_4ccc0c38e5d2d42380784659dd21d32f.bindTooltip(
                 `<div>
                      Aday #3 | #4 01389500 | puan=50
                  </div>`,
@@ -1201,14 +1201,14 @@
             );
         
     
-            var marker_16add444dadbe1253544dd0a53f03b1c = L.marker(
+            var marker_f36614dce98af46167ebfda8dae6efde = L.marker(
                 [40.88472222, -74.22611111],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_0a055217dd389a9a3847f57080f0b5f2 = L.divIcon({
+            var div_icon_b590dc26ac016b75552dfd4457111723 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e4\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1216,33 +1216,33 @@
 });
         
     
-                marker_16add444dadbe1253544dd0a53f03b1c.setIcon(div_icon_0a055217dd389a9a3847f57080f0b5f2);
+                marker_f36614dce98af46167ebfda8dae6efde.setIcon(div_icon_b590dc26ac016b75552dfd4457111723);
             
     
-            var circle_marker_4ebef9cff3bfc039aea8233504200c49 = L.circleMarker(
+            var circle_marker_092d7c5660ab32a1a95ed4f4fbdd80ba = L.circleMarker(
                 [40.8625, -74.3216667],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_9d8b8c30cd2bcbb77e511441a23c50aa = L.popup({
+        var popup_70307b7d69cb02c565291a46591f7370 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_e0eb3aacd9dece240857e71bd82b60b2 = $(`<div id="html_e0eb3aacd9dece240857e71bd82b60b2" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #5 — 01381900</b><br>Passaic River at Pine Brook NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 349 mi²<br><b>Enlem:</b> 40.8625<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_9d8b8c30cd2bcbb77e511441a23c50aa.setContent(html_e0eb3aacd9dece240857e71bd82b60b2);
+                var html_7843b90337cddbbc42b6baa06a300f72 = $(`<div id="html_7843b90337cddbbc42b6baa06a300f72" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #5 — 01381900</b><br>Passaic River at Pine Brook NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 349 mi²<br><b>Enlem:</b> 40.8625<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_70307b7d69cb02c565291a46591f7370.setContent(html_7843b90337cddbbc42b6baa06a300f72);
             
         
 
-        circle_marker_4ebef9cff3bfc039aea8233504200c49.bindPopup(popup_9d8b8c30cd2bcbb77e511441a23c50aa)
+        circle_marker_092d7c5660ab32a1a95ed4f4fbdd80ba.bindPopup(popup_70307b7d69cb02c565291a46591f7370)
         ;
 
         
     
     
-            circle_marker_4ebef9cff3bfc039aea8233504200c49.bindTooltip(
+            circle_marker_092d7c5660ab32a1a95ed4f4fbdd80ba.bindTooltip(
                 `<div>
                      Aday #3 | #5 01381900 | puan=50
                  </div>`,
@@ -1252,14 +1252,14 @@
             );
         
     
-            var marker_01e3e37f213fd144fec9dd6b0c253c1e = L.marker(
+            var marker_0325707c32763739f4203bde2a69290f = L.marker(
                 [40.8625, -74.3216667],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_61bb6097a9ce87373d7ab47348d4204f = L.divIcon({
+            var div_icon_03406dd767ae5710a88ed14841407448 = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e5\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1267,33 +1267,33 @@
 });
         
     
-                marker_01e3e37f213fd144fec9dd6b0c253c1e.setIcon(div_icon_61bb6097a9ce87373d7ab47348d4204f);
+                marker_0325707c32763739f4203bde2a69290f.setIcon(div_icon_03406dd767ae5710a88ed14841407448);
             
     
-            var circle_marker_f01bf7fa52f0dcd27ee174e8ffd41172 = L.circleMarker(
+            var circle_marker_653b080d83fdf67f068dfe1796d58310 = L.circleMarker(
                 [40.7261111, -74.3897222],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_db42424bc288f6e83520ed413f042577 = L.popup({
+        var popup_282e1611898ee2b573addd3c51804055 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_b5e69ef253d5b06cdec1b7e70b9bf82f = $(`<div id="html_b5e69ef253d5b06cdec1b7e70b9bf82f" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #6 — 01379500</b><br>Passaic River near Chatham NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 100 mi²<br><b>Enlem:</b> 40.7261<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_db42424bc288f6e83520ed413f042577.setContent(html_b5e69ef253d5b06cdec1b7e70b9bf82f);
+                var html_0c16205f7f8788914a2983ac335f101f = $(`<div id="html_0c16205f7f8788914a2983ac335f101f" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #6 — 01379500</b><br>Passaic River near Chatham NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 100 mi²<br><b>Enlem:</b> 40.7261<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_282e1611898ee2b573addd3c51804055.setContent(html_0c16205f7f8788914a2983ac335f101f);
             
         
 
-        circle_marker_f01bf7fa52f0dcd27ee174e8ffd41172.bindPopup(popup_db42424bc288f6e83520ed413f042577)
+        circle_marker_653b080d83fdf67f068dfe1796d58310.bindPopup(popup_282e1611898ee2b573addd3c51804055)
         ;
 
         
     
     
-            circle_marker_f01bf7fa52f0dcd27ee174e8ffd41172.bindTooltip(
+            circle_marker_653b080d83fdf67f068dfe1796d58310.bindTooltip(
                 `<div>
                      Aday #3 | #6 01379500 | puan=50
                  </div>`,
@@ -1303,14 +1303,14 @@
             );
         
     
-            var marker_a07f0b27187ea82d14543e3a1e97e805 = L.marker(
+            var marker_22f37ccc90baa7abd053609696edb3ce = L.marker(
                 [40.7261111, -74.3897222],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_85d4a733154a3373072ee7738092102a = L.divIcon({
+            var div_icon_f77a0dc45321ca3d437ce20f3611526f = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e6\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1318,33 +1318,33 @@
 });
         
     
-                marker_a07f0b27187ea82d14543e3a1e97e805.setIcon(div_icon_85d4a733154a3373072ee7738092102a);
+                marker_22f37ccc90baa7abd053609696edb3ce.setIcon(div_icon_f77a0dc45321ca3d437ce20f3611526f);
             
     
-            var circle_marker_c073173ab95e8acfc5daac1b32b1092b = L.circleMarker(
+            var circle_marker_84fecec038181e31a07fcfc3569f0eb2 = L.circleMarker(
                 [40.68, -74.52888889],
                 {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#d62728", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 2}
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-        var popup_d23cb39e5eaed7f6f537b613fe59dcb5 = L.popup({
+        var popup_e0f07a4247975e6eae44a2a9b801d856 = L.popup({
   "maxWidth": 300,
 });
 
         
             
-                var html_927cfd8a33995fffd571fc12868fba1c = $(`<div id="html_927cfd8a33995fffd571fc12868fba1c" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #7 — 01379000</b><br>Passaic River near Millington NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 55 mi²<br><b>Enlem:</b> 40.6800<br><b>Parametreler:</b> 00060,00065</div>`)[0];
-                popup_d23cb39e5eaed7f6f537b613fe59dcb5.setContent(html_927cfd8a33995fffd571fc12868fba1c);
+                var html_5ec02fe71d3c51d0b9a42f7ea06dc8cc = $(`<div id="html_5ec02fe71d3c51d0b9a42f7ea06dc8cc" style="width: 100.0%; height: 100.0%;"><b>Aday #3 — #7 — 01379000</b><br>Passaic River near Millington NJ<br><br><b>Puan:</b> 50<br><b>Havza Alanı:</b> 55 mi²<br><b>Enlem:</b> 40.6800<br><b>Parametreler:</b> 00060,00065</div>`)[0];
+                popup_e0f07a4247975e6eae44a2a9b801d856.setContent(html_5ec02fe71d3c51d0b9a42f7ea06dc8cc);
             
         
 
-        circle_marker_c073173ab95e8acfc5daac1b32b1092b.bindPopup(popup_d23cb39e5eaed7f6f537b613fe59dcb5)
+        circle_marker_84fecec038181e31a07fcfc3569f0eb2.bindPopup(popup_e0f07a4247975e6eae44a2a9b801d856)
         ;
 
         
     
     
-            circle_marker_c073173ab95e8acfc5daac1b32b1092b.bindTooltip(
+            circle_marker_84fecec038181e31a07fcfc3569f0eb2.bindTooltip(
                 `<div>
                      Aday #3 | #7 01379000 | puan=50
                  </div>`,
@@ -1354,14 +1354,14 @@
             );
         
     
-            var marker_1fa9e8198c9c3b86df72073ac1474277 = L.marker(
+            var marker_9c0268578ff7f0c6fe70e256c06fb41b = L.marker(
                 [40.68, -74.52888889],
                 {
 }
-            ).addTo(feature_group_5ffa84b60989626a684aec6afafdedb3);
+            ).addTo(feature_group_d637841c7dae30eaacd1cd96c879ce41);
         
     
-            var div_icon_9cf91671e4bf6fbb9bb8f82b8a13cd57 = L.divIcon({
+            var div_icon_7f77b03ecd9e2da0d3a8e74867b9cbba = L.divIcon({
   "html": "\u003cdiv style=\"font-size:11px;font-weight:bold;color:white;background:#d62728;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;margin-top:-10px;margin-left:-10px;\"\u003e7\u003c/div\u003e",
   "iconSize": [20, 20],
   "iconAnchor": [10, 10],
@@ -1369,31 +1369,31 @@
 });
         
     
-                marker_1fa9e8198c9c3b86df72073ac1474277.setIcon(div_icon_9cf91671e4bf6fbb9bb8f82b8a13cd57);
+                marker_9c0268578ff7f0c6fe70e256c06fb41b.setIcon(div_icon_7f77b03ecd9e2da0d3a8e74867b9cbba);
             
     
-            feature_group_5ffa84b60989626a684aec6afafdedb3.addTo(map_043ecab72aae47e33d4dfe198f4c6855);
+            feature_group_d637841c7dae30eaacd1cd96c879ce41.addTo(map_1b353e89974ad834ecd0c290815f53a4);
         
     
-            var layer_control_6bad534475b81ec24eb951f9c74a8e96_layers = {
+            var layer_control_1fff199af00868c4297bf4d87a8dbc0e_layers = {
                 base_layers : {
-                    "cartodbpositron" : tile_layer_48f5bfe62bfc87fcf21358bd471e08e7,
+                    "cartodbpositron" : tile_layer_ef0e2ee318f809c23f915ebed042896b,
                 },
                 overlays :  {
-                    "Aday #1: COLORADO RIVER | HUC-8 14010001 | 7 ist. | ort.puan 79" : feature_group_d0b3bc5d39fa79eac6ad061e9f69f3fd,
-                    "Aday #2: DES PLAINES RIVER | HUC-8 07120004 | 8 ist. | ort.puan 56" : feature_group_a992d72153f0bcdee1d7c558bdc60f75,
-                    "Aday #3: PASSAIC RIVER | HUC-8 02030103 | 7 ist. | ort.puan 54" : feature_group_5ffa84b60989626a684aec6afafdedb3,
+                    "Aday #1: COLORADO RIVER | HUC-8 14010001 | 7 ist. | ort.puan 80" : feature_group_155e4fb469901c4210ee227ed6bfbb30,
+                    "Aday #2: DES PLAINES RIVER | HUC-8 07120004 | 8 ist. | ort.puan 56" : feature_group_996353cb5bd636a28a7db5a16d45271d,
+                    "Aday #3: PASSAIC RIVER | HUC-8 02030103 | 7 ist. | ort.puan 54" : feature_group_d637841c7dae30eaacd1cd96c879ce41,
                 },
             };
-            let layer_control_6bad534475b81ec24eb951f9c74a8e96 = L.control.layers(
-                layer_control_6bad534475b81ec24eb951f9c74a8e96_layers.base_layers,
-                layer_control_6bad534475b81ec24eb951f9c74a8e96_layers.overlays,
+            let layer_control_1fff199af00868c4297bf4d87a8dbc0e = L.control.layers(
+                layer_control_1fff199af00868c4297bf4d87a8dbc0e_layers.base_layers,
+                layer_control_1fff199af00868c4297bf4d87a8dbc0e_layers.overlays,
                 {
   "position": "topright",
   "collapsed": false,
   "autoZIndex": true,
 }
-            ).addTo(map_043ecab72aae47e33d4dfe198f4c6855);
+            ).addTo(map_1b353e89974ad834ecd0c290815f53a4);
 
         
 </script>

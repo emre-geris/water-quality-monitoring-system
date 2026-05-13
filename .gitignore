@@ -21,6 +21,11 @@ __pycache__/
 .claude/
 CLAUDE.md
 
+# ── Kişisel IDE ayarları ──────────────────────────────────────────────────────
+# .vscode/settings.json gibi geliştiriciye özel ayarlar repoda tutulmaz.
+# Tip-check ayarları paylaşılan pyrightconfig.json dosyasında bulunur.
+.vscode/
+
 # ── OS artifacts ──────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

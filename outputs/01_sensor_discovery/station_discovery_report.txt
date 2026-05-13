@@ -1,15 +1,27 @@
+╔══════════════════════════════════════════════════════════════════╗
+║ ANCHOR TARİHİ: 2026-05-05 (proje başlangıcı, zincir seçim günü)  ║
+║ SNAPSHOT TARİHİ: bu raporun üretildiği gün (her re-run yenilenir)║
+║                                                                  ║
+║ NOT: USGS metadata sıralaması zamanla değişir — katalog her gün  ║
+║ güncellenir (istasyon begin_dt/end_dt kayması). Bu rapor güncel  ║
+║ snapshot durumunu yansıtır. Animas zinciri 2026-05-05 anchor     ║
+║ tarihindeki metadata top-3 listesinden seçmiş ve seçim 10-yıllık ║
+║ GERÇEK IV verisi karşılaştırmasına dayandırılmıştır (metadata    ║
+║ sıralamasına değil) — sıralamadaki değişim seçimi etkilemez.     ║
+╚══════════════════════════════════════════════════════════════════╝
+
 USGS Su Kalitesi İstasyon Keşfi Raporu
-Oluşturulma tarihi: 2026-04-26 11:50
+Oluşturulma tarihi: 2026-05-12 20:24
 =================================================================
-Bulunan aktif USGS akarsu istasyonu     : 11,572
-Puan >= 80 (yüksek kalite)              : 572
-Puan >= 60 (iyi)                        : 1,616
-Puan >= 40 (kullanılabilir)             : 8,905
-Aynı nehirde 3+ istasyonlu zincir sayısı: 397
+Bulunan aktif USGS akarsu istasyonu     : 11,582
+Puan >= 80 (yüksek kalite)              : 576
+Puan >= 60 (iyi)                        : 1,625
+Puan >= 40 (kullanılabilir)             : 8,914
+Aynı nehirde 3+ istasyonlu zincir sayısı: 398
 
 EN İYİ 10 ZİNCİR ADAYI (aynı nehir üzerindeki istasyonlar)
 -----------------------------------------------------------------
-  # 1  COLORADO RIVER                  HUC-8=14010001  ist=7  param=7  ort_puan=78.6  yayilim=1.627deg  sira=413.1
+  # 1  COLORADO RIVER                  HUC-8=14010001  ist=7  param=7  ort_puan=80.4  yayilim=1.627deg  sira=418.5
   # 2  DES PLAINES RIVER               HUC-8=07120004  ist=8  param=9  ort_puan=56.1  yayilim=1.023deg  sira=408.4
   # 3  PASSAIC RIVER                   HUC-8=02030103  ist=7  param=9  ort_puan=54.3  yayilim=0.455deg  sira=407.8
   # 4  WACCAMAW RIVER                  HUC-8=03040206  ist=6  param=8  ort_puan=70.0  yayilim=0.825deg  sira=403.3
@@ -24,10 +36,10 @@ METADATA SIRALAMASINDA #1 — COLORADO RIVER (HUC-8 14010001)
 NOT: Bu aday henüz seçilmemiştir. Gerçek IV verisiyle karşılaştırma
      02_candidate_fetch/02_compare_select.ipynb tarafından yapılır.
 -----------------------------------------------------------------
-  09010500  COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO  puan=84  enlem=40.3258  boylam=-105.8561
-  09019500  COLORADO RIVER NEAR GRANBY, CO                      puan=55  enlem=40.1208  boylam=-105.9000
-  09034250  COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.       puan=85  enlem=40.1083  boylam=-106.0042
-  09058000  COLORADO RIVER NEAR KREMMLING, CO                   puan=86  enlem=40.0367  boylam=-106.4400
+  09010500  COLORADO RIVER BELOW BAKER GULCH NR GRAND LAKE, CO  puan=85  enlem=40.3258  boylam=-105.8561
+  09019500  COLORADO RIVER NEAR GRANBY, CO                      puan=66  enlem=40.1208  boylam=-105.9000
+  09034250  COLORADO RIVER AT WINDY GAP, NEAR GRANBY, CO.       puan=86  enlem=40.1083  boylam=-106.0042
+  09058000  COLORADO RIVER NEAR KREMMLING, CO                   puan=86  enlem=40.0367  boylam=-106.4394
   09060799  COLORADO RIVER AT CATAMOUNT BRIDGE, CO              puan=85  enlem=39.8911  boylam=-106.8317
   09070500  COLORADO RIVER NEAR DOTSERO, CO                     puan=87  enlem=39.6446  boylam=-107.0780
   09071750  COLORADO RIVER ABOVE GLENWOOD SPRINGS, CO           puan=68  enlem=39.5589  boylam=-107.2909

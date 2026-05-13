@@ -1,5 +1,17 @@
 Zincir Karşılaştırma Raporu — USGS Su Kalitesi İzleme Projesi
-Oluşturulma: 2026-04-26 11:38
+╔══════════════════════════════════════════════════════════════════╗
+║ ANCHOR TARİHİ: 2026-05-05 (proje başlangıcı, zincir seçim günü)  ║
+║ SNAPSHOT TARİHİ: bu raporun üretildiği gün (her re-run yenilenir)║
+║                                                                  ║
+║ NOT: USGS metadata sıralaması zamanla değişir — katalog her gün  ║
+║ güncellenir (istasyon begin_dt/end_dt kayması). Bu rapor güncel  ║
+║ snapshot durumunu yansıtır. Animas zinciri 2026-05-05 anchor     ║
+║ tarihindeki metadata top-3 listesinden seçmiş ve seçim 10-yıllık ║
+║ GERÇEK IV verisi karşılaştırmasına dayandırılmıştır (metadata    ║
+║ sıralamasına değil) — sıralamadaki değişim seçimi etkilemez.     ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Oluşturulma: 2026-05-12 20:24
 Karşılaştırma yöntemi: 10 yıllık gerçek IV verisi (2014-01-01 → bugün)
 ======================================================================
 
@@ -14,7 +26,7 @@ Seçim gerekçe:
   2. pH, Cond_uScm, Turbidity_FNU her biri 5/9 istasyonda solid --
      Des Plaines pH yalnizca 1/9, Turbidity 2/9 istasyonda solid.
      Zincir genelinde anomali tespiti bu core parametrelerin surekli olmasini gerektirir.
-  3. Des Plaines veri yogunlugu daha yuksek (%72.3 vs %59.6); ancak
+  3. Des Plaines veri yogunlugu daha yuksek (%73.5 vs %60.0); ancak
      WQ sensor kapsaminin bu kadar dar olmasi (pH 1/9 istasyon) kirlilik
      yayilimi analizini imkansiz kilar -- yalnizca akis (Flow/Gage) izlenir.
   4. Colorado WQ kapsami kabul edilebilir ancak ortalama doluluk %38.2 ile
@@ -24,20 +36,18 @@ Seçim gerekçe:
      akti, pH ani dustu, metal konsantrasyonlari (Cu, Pb, Zn) zirve yapti.
      Bu belgelenmis olay anomali tespit modellerinin egitimi icin
      gercek etiketli referans vaka saglar.
-  6. Sıralama notu: 01_sensor_discovery/02_chain_candidate_review metadata
-     skoruna gore Des Plaines (453.6) listede #1, Animas (446.7) #2'dir;
-     final secim metadata puani DEGIL 10 yillik gercek WQ kapsami uzerinden
-     yapilmistir. Bu nedenle Animas, metadata sirasinda 2. olmasina ragmen
-     secilmistir.
+  6. Siralama notu: metadata skoruna gore Colorado (454.7) listede #1, Des Plaines
+     (453.6) #2, Animas (446.7) #3'tur; final secim metadata puani DEGIL
+     10 yillik gercek WQ kapsami uzerinden yapilmistir.
 
 ZİNCİR METRİKLERİ (10 yıllık gerçek veri):
-Metrik                                 Des Plaines River         Animas River              Colorado River          
+Metrik                                 Colorado River            Des Plaines River         Animas River            
 --------------------------------------------------------------------------------------------------------------
-  Metadata skor                        453.6                     446.7                     446.0                   
-  Toplam istasyon                      9                         9                         8                       
-  Solid istasyon (≥2 param)            9                         9                         8                       
-  Toplam solid param                   27                        39                        30                      
-  Ort. veri yoğunluğu (%)              72.3                      59.6                      38.2                    
+  Metadata skor                        454.7                     453.6                     446.7                   
+  Toplam istasyon                      8                         9                         9                       
+  Solid istasyon (≥2 param)            8                         9                         9                       
+  Toplam solid param                   30                        27                        39                      
+  Ort. veri yoğunluğu (%)              38.2                      73.5                      60.0                    
 
 SEÇİLEN İSTASYONLAR (9 adet):
   1. 09358000  solid=['Flow_cfs', 'Temp_C', 'pH', 'Cond_uScm', 'Turbidity_FNU', 'Gage_ft']

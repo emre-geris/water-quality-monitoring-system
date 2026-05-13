@@ -1,0 +1,15 @@
+{
+  "typeCheckingMode": "basic",
+
+  "reportAttributeAccessIssue": "none",
+  "reportArgumentType": "none",
+  "reportOperatorIssue": "none",
+  "reportGeneralTypeIssues": "none",
+  "reportIndexIssue": "none",
+  "reportCallIssue": "none",
+
+  "reportUnusedImport": "none",
+  "reportUnusedVariable": "none",
+  "reportUnreachable": "none",
+  "reportMissingModuleSource": "none"
+}
