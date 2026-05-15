@@ -11,7 +11,7 @@ Zincir Karşılaştırma Raporu — USGS Su Kalitesi İzleme Projesi
 ║ sıralamasına değil) — sıralamadaki değişim seçimi etkilemez.     ║
 ╚══════════════════════════════════════════════════════════════════╝
 
-Oluşturulma: 2026-05-12 20:24
+Oluşturulma: 2026-05-13 20:02
 Karşılaştırma yöntemi: 10 yıllık gerçek IV verisi (2014-01-01 → bugün)
 ======================================================================
 

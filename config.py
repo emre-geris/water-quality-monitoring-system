@@ -300,7 +300,12 @@ WQI_STANDARDS = {
     },
     "Cond_uScm": {
         "ideal": 0.0,
-        "std":   1500.0,     # EPA freshwater salinity criterion (aquatic life)
+        # Havza-spesifik: 700 µS/cm — Animas River mining-impacted streams referansı.
+        # EPA freshwater 1500 µS/cm bu havzada hiç tetiklenmiyor (headwater 282 median,
+        # downstream 09364010 max 1310). Animas headwater 09358000 95p = 386 × 1.8 = ~700
+        # ve USGS literatür "mining-impacted streams impairment" eşiği 500-1000 µS/cm.
+        # 1500 değeri downstream maden drenajını WQI'da yansıtmıyordu (Qi katkısı düşük).
+        "std":   700.0,
     },
     "Turbidity_FNU": {
         "ideal": 0.0,

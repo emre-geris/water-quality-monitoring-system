@@ -11,7 +11,7 @@
 ╚══════════════════════════════════════════════════════════════════╝
 
 Metadata Tabanlı Ön Değerlendirme — USGS Su Kalitesi İzleme Projesi
-Oluşturulma tarihi: 2026-05-12 20:24
+Oluşturulma tarihi: 2026-05-13 20:02
 ----------------------------------------------------------------------
 Nehir    : COLORADO RIVER  (metadata sıralamasında #1 — FİNAL SEÇİM DEĞİL)
 HUC-8    : 14010001
