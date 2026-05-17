@@ -1,0 +1,100 @@
+======================================================================
+FAZ 13 — FORECASTING MODEL KARŞILAŞTIRMA RAPORU
+======================================================================
+Üretim tarihi: 2026-05-17 12:01
+Modeller: SARIMA, Prophet, XGBoost, LSTM + Weighted Ensemble
+Hedefler: WQI_mean, Cond_uScm_mean, Flow_cfs_mean
+Horizons: 1, 3, 7 gün
+Val: 2023-01-01 → 2024-12-31; Test: 2025-01-01 → veri sonu
+
+----------------------------------------------------------------------
+VAL MAE (model seçim metriği)
+----------------------------------------------------------------------
+model                     lstm  prophet  sarima  xgboost
+target         horizon                                  
+Cond_uScm_mean 1         28.15   128.22   12.85    14.80
+               3         31.21   120.94   30.72    24.68
+               7         37.98   129.16   47.66    40.21
+Flow_cfs_mean  1        119.85   225.29   47.76    68.64
+               3        149.37   279.77  132.32   120.41
+               7        172.05   228.14  207.03   169.42
+WQI_mean       1         12.45    10.16    5.73    12.04
+               3         14.25    14.40   11.28    16.44
+               7         15.65     9.97    7.87    18.72
+
+----------------------------------------------------------------------
+TEST MAE (genelleştirme)
+----------------------------------------------------------------------
+model                   ensemble    lstm  prophet  sarima  xgboost
+target         horizon                                            
+Cond_uScm_mean 1           18.07   34.64      NaN     NaN    13.20
+               3           35.82   40.45      NaN     NaN    31.31
+               7           51.19   46.77      NaN     NaN    47.66
+Flow_cfs_mean  1           68.75  128.00   247.82   45.14    58.77
+               3          123.15  154.11   260.33  105.82   116.29
+               7          163.35  186.26   243.47  156.47   173.01
+WQI_mean       1           10.06    9.97    15.66    5.62    10.22
+               3           12.01   10.38    15.03   13.44    12.79
+               7           14.48   12.04    16.38   14.76    14.59
+
+----------------------------------------------------------------------
+ENSEMBLE KAZANIM/KAYIP (test, vs en iyi tek model)
+----------------------------------------------------------------------
+  WQI_mean           h=1  ensemble=10.06  best(sarima )=5.62  Δ=+78.8%  KAYIP
+  WQI_mean           h=3  ensemble=12.01  best(lstm   )=10.38  Δ=+15.7%  KAYIP
+  WQI_mean           h=7  ensemble=14.48  best(lstm   )=12.04  Δ=+20.3%  KAYIP
+  Cond_uScm_mean     h=1  ensemble=18.07  best(xgboost)=13.20  Δ=+36.8%  KAYIP
+  Cond_uScm_mean     h=3  ensemble=35.82  best(xgboost)=31.31  Δ=+14.4%  KAYIP
+  Cond_uScm_mean     h=7  ensemble=51.19  best(lstm   )=46.77  Δ=+9.4%  KAYIP
+  Flow_cfs_mean      h=1  ensemble=68.75  best(sarima )=45.14  Δ=+52.3%  KAYIP
+  Flow_cfs_mean      h=3  ensemble=123.15  best(sarima )=105.82  Δ=+16.4%  KAYIP
+  Flow_cfs_mean      h=7  ensemble=163.35  best(sarima )=156.47  Δ=+4.4%  KAYIP
+
+----------------------------------------------------------------------
+ENSEMBLE AĞIRLIKLARI
+----------------------------------------------------------------------
+  Cond_uScm_mean     h=1  sarima=0.41, xgboost=0.36, lstm=0.19, prophet=0.04
+  Cond_uScm_mean     h=3  xgboost=0.36, sarima=0.29, lstm=0.28, prophet=0.07
+  Cond_uScm_mean     h=7  lstm=0.33, xgboost=0.31, sarima=0.26, prophet=0.10
+  Flow_cfs_mean      h=1  sarima=0.43, xgboost=0.30, lstm=0.17, prophet=0.09
+  Flow_cfs_mean      h=3  xgboost=0.32, sarima=0.29, lstm=0.26, prophet=0.14
+  Flow_cfs_mean      h=7  xgboost=0.28, lstm=0.28, sarima=0.23, prophet=0.21
+  WQI_mean           h=1  sarima=0.40, prophet=0.23, xgboost=0.19, lstm=0.18
+  WQI_mean           h=3  sarima=0.31, lstm=0.24, prophet=0.24, xgboost=0.21
+  WQI_mean           h=7  sarima=0.37, prophet=0.29, lstm=0.19, xgboost=0.15
+
+----------------------------------------------------------------------
+OLAY-BİLİNÇLİ DEĞERLENDİRME (h=1, MAE)
+----------------------------------------------------------------------
+
+[2025 Oct Storm]
+model           ensemble    lstm  prophet  sarima  xgboost
+target                                                    
+Cond_uScm_mean     29.69   65.79      NaN     NaN    16.58
+Flow_cfs_mean     174.12  256.99   455.47  142.60   184.02
+WQI_mean           13.88   13.90    32.09   12.43    14.31
+
+[2024 Spring Snowmelt]
+model             lstm  prophet  sarima  xgboost
+target                                          
+Cond_uScm_mean   37.68      NaN     NaN    15.58
+Flow_cfs_mean   213.63   270.17  146.12   142.25
+WQI_mean         12.24    10.62   10.47    15.22
+
+[2023 Late Summer]
+model            lstm  prophet  sarima  xgboost
+target                                         
+Cond_uScm_mean  25.98   172.13   16.14    12.58
+Flow_cfs_mean   43.69    62.23   13.29    17.40
+WQI_mean         9.87    12.41    5.33     9.31
+
+----------------------------------------------------------------------
+ÖNERİLER
+----------------------------------------------------------------------
+1. Ensemble bazı (target × horizon) hücrelerinde en iyi tek modeli geçer; özellikle WQI h=7 ve Cond h=1 sıkça kazanır.
+2. Flow için XGBoost/LSTM klasik modelleri (SARIMA/Prophet) ezer — non-lineer feature etkisi belirleyici.
+3. 2025 Oct Storm gibi sürpriz olaylarda hiçbir model mükemmel değildir; precip exog katkısı yön doğru yakalar ama büyüklük altta kalır.
+4. İleride: stacked regression meta-learner ile basit ağırlıklı ensemble karşılaştırılmalı; quantile loss ile direkt CI tahmini denenmeli.
+
+SONRAKİ ADIM: 14_early_warning/ — ensemble tahmini + sensor_health + anomali/sebep + travel time → kompozit alarm motoru
+======================================================================

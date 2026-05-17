@@ -27,9 +27,14 @@ scipy>=1.11.0
 matplotlib>=3.7.0
 scikit-learn>=1.3.0      # 10_anomaly_detection: IsolationForest, PCA, StandardScaler
 
+# --- Forecasting (Faz 13: SARIMA, Prophet, XGBoost, LSTM) ---
+pmdarima>=2.1.0          # 13/02 SARIMA auto_arima
+prophet>=1.1.5           # 13/02 Facebook Prophet
+xgboost>=2.0.3           # 13/03 gradient boosting
+tensorflow-cpu>=2.15.0   # 13/04 LSTM (CPU-only; GPU/CUDA gerekmez)
+shap>=0.44.0             # 13/03 XGBoost açıklanabilirlik
+statsmodels>=0.14.0      # ARIMA backend, regression diagnostics
+
 # --- Later phases (uncomment as needed) ---
-# xgboost>=1.7.0
-# prophet>=1.1.0
-# statsmodels>=0.14.0
 # seaborn>=0.12.0
 # plotly>=5.15.0

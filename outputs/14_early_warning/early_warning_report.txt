@@ -1,0 +1,67 @@
+========================================================================
+FAZ 14 — ERKEN UYARI MOTORU RAPORU
+========================================================================
+Üretim tarihi: 2026-05-17 13:27
+Veri aralığı: 2014-01-01 → 2026-05-02
+İstasyon sayısı: 9 (Animas River zinciri)
+Toplam günlük kayıt: 37,230
+
+YAPILAN İŞ:
+  - Faz 10 anomali (RZ + IF + Mahalanobis) → çoklu yöntem oylama
+  - Faz 11 sebep atribüsyonu → cause_boost (lab+20, storm+10 vb.)
+  - Faz 12 sensor health → sensor_health_weight gating (Failed = 0)
+  - Faz 13 forecasting → per-horizon best model preemptive alarms
+  - Faz 5 travel time → kaskad alarm pencereleri (0.2–20.4h)
+
+------------------------------------------------------------------------
+ALARM SEVİYESİ DAĞILIMI
+------------------------------------------------------------------------
+  Yok         : 35,506 satır (95.37%)
+  Gözlem      :  1,474 satır ( 3.96%)
+  Uyarı       :    223 satır ( 0.60%)
+  Alarm       :     26 satır ( 0.07%)
+  Acil Durum  :      1 satır ( 0.00%)
+
+------------------------------------------------------------------------
+10 GROUND-TRUTH OLAY VALIDATION (başarı: 5/10)
+------------------------------------------------------------------------
+  ✗ 2014 Sonbahar Storm            beklenen=Uyarı      tetiklenen=Gözlem     lead=-2d
+  ✗ 2015 Muson olayları            beklenen=Uyarı      tetiklenen=Gözlem     lead=-2d
+  ✗ Gold King Mine spill           beklenen=Acil Durum tetiklenen=Yok        lead=N/A
+  ✓ 2016 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Gözlem     lead=-19d
+  ✓ 2017 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Gözlem     lead=-32d
+  ✓ 2018 Kuraklık dönemi           beklenen=Uyarı      tetiklenen=Alarm      lead=-39d
+  ✓ 2019 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Uyarı      lead=-15d
+  ✗ 2019 Storm                     beklenen=Uyarı      tetiklenen=Gözlem     lead=-7d
+  ✓ 2022 Monsoon                   beklenen=Uyarı      tetiklenen=Uyarı      lead=-11d
+  ✗ 2025 Ekim Storm                beklenen=Alarm      tetiklenen=Gözlem     lead=+0d
+
+------------------------------------------------------------------------
+PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
+------------------------------------------------------------------------
+  Optimum F1 eşiği: 36 (P=0.13, R=0.16, F1=0.14)
+  Default Gözlem eşiği (30): P=0.11, R=0.19, F1=0.14
+
+------------------------------------------------------------------------
+FINAL ALARM TİMELİNE ÖZETİ
+------------------------------------------------------------------------
+  preemptive  : 2,092 alarm
+  current     : 1,724 alarm
+  cascade     : 1,122 alarm
+  TOPLAM:      4,938 alarm (3 tür birleşik)
+
+------------------------------------------------------------------------
+ÖNERİLER
+------------------------------------------------------------------------
+1. Gold King 2015: yapısal sensör boşluğu (lab_confirmed tetiklenmiyor)
+   — beklenen davranış, framework hatası değil.
+2. 2019 Storm: Robust-Z 30g penceresinde 1-2 gün flag → tüm detection katmanı problem.
+   Faz 10 iyileştirmesi (sustained storm detector) gerekli.
+3. Preemptive alarm threshold (WQI<40, Cond>800) konservatif. Daha agresif (50, 600)
+   recall arttırır ama false positive de yükselir — operasyonel tradeoff.
+4. Kaskad alarm büyük operasyonel değer: alt akış için 0.2-20h önceden uyarı.
+   Anomali yayılım dinamiklerini modelleyen alarm öncülü, jüri için anlatılabilir.
+5. Naif ensemble yerine per-(target, horizon) best model lookup uygulandı (Faz 13 bulgusu).
+
+SONRAKİ FAZ: 15_dashboard/ — FastAPI + React + Leaflet.js demo (proje son fazı)
+========================================================================

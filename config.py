@@ -891,3 +891,256 @@ def fetch_with_retry(
         f"{type(last_exc).__name__}: {last_exc}"
     )
     raise last_exc  # type: ignore[misc]
+
+
+# ---------------------------------------------------------------------------
+# 13. Sensor Health (12_sensor_health/)
+# ---------------------------------------------------------------------------
+# Konsolide sensör güvenirlik skoru: 03'ün QC bayrak matrisleri + 11'in
+# Mann-Kendall drift adayları + rolling MAD gürültü tabanı + cross-sensor
+# tutarlılık → istasyon×parametre 0–100 skor + Healthy/Degraded/Suspect/Failed
+# sınıfı. Faz 14 (erken uyarı) bu skorları "alarm güvenilirliği ağırlığı"
+# olarak okur — drift'li sensörden gelen anomaliler düşük öncelik alır.
+#
+# Tasarım kararı: 12 yeni anomali ya da drift tespiti yapmaz — 03/11 çıktılarını
+# okur ve aggregation+scoring katmanı üretir. Klasör tamamlanma prensibi: bittikten
+# sonra geri dönülmez; sonuçlar `data/processed/12_sensor_health/` altında saklanır.
+#
+# Ağırlık seçimleri (jüri tartışılabilir olsun diye burada):
+#   flag_weight_flatline = 0.45  — sensör donmuş, en güçlü arıza sinyali
+#   flag_weight_oor      = 0.30  — kalibrasyon kayması
+#   flag_weight_spike    = 0.15  — transient elektrik gürültüsü
+#   flag_weight_missing  = 0.10  — iletişim/güç boşluğu (en hafif)
+#
+# Kompozit bileşen ağırlıkları (toplam = 1.0):
+#   comp_flag        = 0.40  — operasyonel kalite
+#   comp_drift       = 0.30  — uzun-dönem kalibrasyon kayması
+#   comp_noise       = 0.15  — kısa-dönem dengesizlik
+#   comp_consistency = 0.15  — cross-sensor mantık ihlali
+
+SENSOR_HEALTH = {
+    # Bayrak ağırlıkları (kendi içinde toplam = 1.0; flag_score için)
+    'flag_weight_flatline':  0.45,
+    'flag_weight_oor':       0.30,
+    'flag_weight_spike':     0.15,
+    'flag_weight_missing':   0.10,
+
+    # Kompozit bileşen ağırlıkları (toplam = 1.0)
+    'comp_flag':         0.40,
+    'comp_drift':        0.30,
+    'comp_noise':        0.15,
+    'comp_consistency':  0.15,
+
+    # Pencere parametreleri
+    'aggregate_window_days':  90,     # rolling 3-ay
+    'noise_baseline_days':    30,     # rolling MAD pencere
+    'consistency_min_pairs':  100,    # cross-sensor için min ortak gözlem
+    'drift_window_days':      60,     # Mann-Kendall pencere (referans, 11 ile tutarlı)
+    'drift_tau_min':          0.5,    # |tau| > 0.5 → drift adayı (11 ile tutarlı)
+    'drift_p_max':            0.01,   # p < 0.01 → drift adayı (11 ile tutarlı)
+
+    # Sınıflandırma eşikleri (0–100 ölçek)
+    'score_healthy_min':   80,        # >=80 → Healthy
+    'score_degraded_min':  60,        # 60–79 → Degraded
+    'score_suspect_min':   40,        # 40–59 → Suspect; <40 → Failed
+}
+
+# Cross-sensor consistency için domain-rule sabitleri.
+# DO_sat (mg/L) için Benson-Krause (1984) basitleştirilmiş yaklaşım; deniz
+# seviyesi yaklaşımı (P = 1 atm). Animas Nehri ortalama yüksekliği ~2000 m;
+# bu da DO_sat'ı yaklaşık %22 düşürür (basınç faktörü ≈ 0.78). Notebook 02
+# bu faktörü istasyon yüksekliğine göre uygular.
+#
+# Henry yasası formülü (Benson-Krause 1984, ABD EPA SDWA tablosu):
+#   ln(DO_sat) = -139.34411 + 1.575701e5/T - 6.642308e7/T² + 1.243800e10/T³
+#                - 8.621949e11/T⁴
+#   (T: Kelvin; sonuç mg/L deniz seviyesinde tatlı su)
+DO_SAT_BENSON_COEFS = (
+    -139.34411,
+     1.575701e5,
+    -6.642308e7,
+     1.243800e10,
+    -8.621949e11,
+)
+
+# Yükseklik düzeltmesi: P_local / P_sealevel ≈ exp(-h/8430) [h: metre]
+# Animas zinciri için tipik değerler (yaklaşık, USGS site metadata'sından):
+SENSOR_ELEVATION_M = {
+    '09358000': 2841,  # Silverton, CO
+    '09359020': 2658,  # Cement Creek confluence
+    '09359500': 2353,
+    '09361500': 2014,
+    '09362520': 1929,
+    '09363500': 1862,
+    '09364010': 1923,
+    '09364200': 1932,
+    '09364500': 1675,  # Farmington, NM
+}
+
+
+# ---------------------------------------------------------------------------
+# 14. Forecasting (13_forecasting/)
+# ---------------------------------------------------------------------------
+# 4-model ensemble: SARIMA (pmdarima), Prophet, XGBoost, LSTM (TensorFlow).
+# Üç hedef: WQI_mean (5 WQ istasyonu), Cond_uScm_mean (5), Flow_cfs_mean (9).
+# 7-gün ileri tahmin; walking forecast (her 7g için yeniden eğit, production-realistic).
+# Train/val/test split tarih bazlı: 2014–2022 / 2023–2024 / 2025–2026.
+#
+# Sample weighting: Faz 12'nin sensor_health_score (aylık) → composite_score < 40 →
+# sample_weight = 0 (Failed dönemleri eğitimden çıkarılır). Aksi: weight = score/100.
+#
+# config.PROCESSED_FORECASTING_DIR ve config.OUT_FORECASTING_DIR zaten Section 1'de tanımlı.
+
+FORECAST = {
+    # Pencere ve horizon (gün)
+    'lookback_days':       30,           # LSTM ve feature engineering için
+    'forecast_horizons':   [1, 3, 7],    # multi-horizon eğitim
+    'walking_step_days':   7,             # her N gün için yeniden eğit
+
+    # Train/val/test split (tarih sınırları — inclusive)
+    'train_end':   '2022-12-31',
+    'val_end':     '2024-12-31',
+    # test_start = val_end + 1 gün, test_end = veri sonu
+
+    # Sample weighting (sensor health'ten)
+    'min_sensor_health_for_train': 40,    # composite_score < bu eşik → sample_weight = 0
+
+    # NaN gap-fill politikası — feature engineering için
+    'max_ffill_days': 3,                  # 3 günden uzun NaN forward-fill edilmez (mask)
+
+    # LSTM mimari (TensorFlow Keras)
+    'lstm_units_1':       64,
+    'lstm_units_2':       32,
+    'lstm_dropout':       0.2,
+    'lstm_mc_samples':    50,             # MC Dropout uncertainty için forward pass sayısı
+    'lstm_batch_size':    32,
+    'lstm_epochs':        50,
+    'lstm_early_stop_patience': 8,
+
+    # XGBoost grid (val set ile seçim)
+    'xgb_max_depth':            [3, 5, 7],
+    'xgb_learning_rate':        [0.05, 0.1],
+    'xgb_n_estimators':         500,
+    'xgb_early_stopping_rounds': 20,
+
+    # SARIMA seasonal period
+    'sarima_seasonal_m': 7,               # haftalık mevsimsellik (günlük veri)
+
+    # Prophet özellikleri
+    'prophet_yearly_seasonality':  True,
+    'prophet_weekly_seasonality':  True,
+    'prophet_changepoint_prior':   0.05,  # val ile ayarlanabilir
+}
+
+# Forecasting hedefleri (unified_daily kolonları)
+FORECAST_TARGETS = [
+    'WQI_mean',          # 5 WQ istasyonu (40-67% non-NaN)
+    'Cond_uScm_mean',    # 5 WQ istasyonu (31% non-NaN)
+    'Flow_cfs_mean',     # 9 istasyon (99.2% non-NaN — en yoğun veri)
+]
+
+# Exogenous (regressor) feature'lar — XGBoost ve LSTM girdileri
+FORECAST_EXOG = [
+    # Meteorolojik
+    'precip_mm', 'precip_7d_sum', 'precip_30d_sum',
+    'temp_c', 'temp_max_c', 'temp_min_c', 'temp_7d_anomaly',
+    'snow_melt', 'snow_depth_cm', 'wind_speed_ms',
+    # Hidrolojik
+    'flow_zscore', 'flow_7d_mean', 'flow_30d_mean', 'flow_ratio',
+    'high_flow', 'low_flow',
+    # Hava kalitesi (proxy: storm + atmosferik depozisyon)
+    'air_pm25', 'air_o3',
+]
+
+# Tahmin için seçilen istasyon önceliği (LSTM transfer learning pilot için)
+# 09361500 (Durango) en yoğun WQI verisi (66.5% non-NaN, 2,982 gün) → primary pilot
+FORECAST_PILOT_STATION = '09361500'
+
+
+# ===================================================================
+# Section 15 — Early Warning (14_early_warning/)
+# ===================================================================
+# Kompozit alarm motoru sabitleri. Tüm eşikler tek yerde, jüri tartışılabilir.
+# Faz 13 bulgusu: per-(target, horizon) en iyi tek model lookup kullan
+# (naif ensemble test'te 9/9 hücrede kayıp verdi).
+#
+# config.PROCESSED_WARNING_DIR ve config.OUT_WARNING_DIR zaten Section 1'de tanımlı.
+
+EARLY_WARNING = {
+    # Anomali yöntem oylama ağırlıkları (sum=1.0 değil, çarpan)
+    # Robust-Z birincil (10 GT event recall=70.7%); IF düşük (recall=0); Mahalanobis multivariate signature
+    'anomaly_vote_weights': {
+        'robust_z':         0.5,
+        'mahalanobis':      0.3,
+        'isolation_forest': 0.2,
+    },
+
+    # RZ eşik seçimi (kompozit alarm için)
+    # 3.5 = standart, CLAUDE.md Faz 10 metodoloji notu
+    'rz_threshold': 3.5,
+
+    # Cause boost — Faz 11 primary_cause kategorisine göre ek puan
+    'cause_boost': {
+        'lab_confirmed':         20,   # DOĞRUDAN KANIT
+        'compliance_concern':    20,   # DOĞRUDAN KANIT (NPDES SNC)
+        'point_source':          15,
+        'industrial_release':    15,
+        'storm':                 10,
+        'drought':               10,
+        'snowmelt':              10,
+        'algal_bloom':           10,
+        'freezing_breakup':      10,
+        'sensor_drift':         -10,   # ceza: sensör sorunu, gerçek olay değil
+        'unknown':                0,
+    },
+
+    # WQI kategori boost
+    'wqi_boost': {
+        'Olay/Storm Bandı':  15,
+        'Kötü':              10,
+        'Orta':               5,
+        'İyi':                0,
+        'Çok İyi':            0,
+    },
+
+    # 4 alarm seviyesi eşikleri (composite skor 0-100)
+    # (etiket, alt_dahil, üst_hariç)
+    # 2026-05-17 kalibrasyonu: ilk çalıştırmada Alarm=1 günü çıktı; storm günleri
+    # (RZ+storm+WQI Olay = ~48 puan) Watch seviyesinde kalıyordu. Eşikler 5-10
+    # puan aşağı çekildi — gerçek olay günleri Warning/Alert'e çıkıyor.
+    'alarm_levels': [
+        ('Yok',         0,   30),
+        ('Gözlem',     30,   50),    # Watch — hafif sapma
+        ('Uyarı',      50,   70),    # Warning — anomali + sebep onaylı
+        ('Alarm',      70,   85),    # Alert — WQI bozulmuş + çoklu sinyal
+        ('Acil Durum', 85,  101),    # Emergency — lab/compliance veya 3 yöntem konsensüsü
+    ],
+
+    # Preemptive alarm (Faz 13 best-model tahmininden)
+    'wqi_preemptive_thr':  40,    # WQI < 40 ("Kötü" sınırı) tahmin → alarm
+    'cond_preemptive_thr': 800,   # Cond > 800 µS/cm tahmin → alarm
+
+    # Kaskad alarm pencere genişliği (saat)
+    'cascade_window_pre_hours':  2,    # tahmini varış öncesi tolerans
+    'cascade_window_post_hours': 6,    # tahmini varış sonrası tolerans
+    'cascade_min_upstream_level': 'Uyarı',   # bu seviye+ tetikler kaskadı
+
+    # Sensor health → alarm gating
+    'sensor_health_min_for_alarm': 40,   # composite_score < bu eşik → alarm weight=0
+}
+
+
+# Per-horizon best model fallback (Faz 13 test_mae'den türetildi).
+# Notebook 14/02 öncelikle model_comparison.parquet'ten dinamik okumalı;
+# bu sabit yedek (dosya yok ise veya hücre boşsa) içindir.
+BEST_MODEL_FALLBACK = {
+    ('WQI_mean',       1): 'sarima',   # test MAE 5.62
+    ('WQI_mean',       3): 'lstm',     # test MAE 10.38
+    ('WQI_mean',       7): 'lstm',     # test MAE 12.04
+    ('Cond_uScm_mean', 1): 'xgboost',  # test MAE 13.20
+    ('Cond_uScm_mean', 3): 'xgboost',  # test MAE 31.31
+    ('Cond_uScm_mean', 7): 'lstm',     # test MAE 46.77
+    ('Flow_cfs_mean',  1): 'sarima',   # test MAE 45.14
+    ('Flow_cfs_mean',  3): 'sarima',   # test MAE 105.82
+    ('Flow_cfs_mean',  7): 'sarima',   # test MAE 156.47
+}

@@ -1,0 +1,133 @@
+USGS Animas Zinciri — Sensör Bakım Önerileri
+Üretildi: 2026-05-16 16:51 | Kompozit skor, lifetime | Param-aware fix
+================================================================================
+
+### FAILED (5 sensör)
+--------------------------------------------------------------------------------
+09358000 / pH             skor= 29.8
+  ➜ Biofouling temizliği + kalibrasyon önerilir (FLATLINE %95 + 28 drift pencere). Sensör elektroniği muayene — yüksek gürültü gün oranı %7.2.
+
+09359020 / pH             skor= 31.1
+  ➜ Biofouling temizliği + kalibrasyon önerilir (FLATLINE %92 + 83 drift pencere). Sensör elektroniği muayene — yüksek gürültü gün oranı %8.0.
+
+09361500 / pH             skor= 32.6
+  ➜ Biofouling temizliği + kalibrasyon önerilir (FLATLINE %88 + 67 drift pencere). Sensör elektroniği muayene — yüksek gürültü gün oranı %12.9.
+
+09363500 / pH             skor= 37.0
+  ➜ Biofouling temizliği + kalibrasyon önerilir (FLATLINE %77 + 33 drift pencere). Sensör elektroniği muayene — yüksek gürültü gün oranı %11.0.
+
+09364010 / pH             skor= 37.3
+  ➜ Biofouling temizliği + kalibrasyon önerilir (FLATLINE %78 + 19 drift pencere). Sensör elektroniği muayene — yüksek gürültü gün oranı %15.7.
+
+
+### SUSPECT (2 sensör)
+--------------------------------------------------------------------------------
+09361500 / Turbidity_FNU  skor= 58.3
+  ➜ Periyodik kalibrasyon programı kur — 32 drift pencere, |tau|≤0.86. Sensör elektroniği muayene — yüksek gürültü gün oranı %29.0.
+
+09363500 / Turbidity_FNU  skor= 59.9
+  ➜ Periyodik kalibrasyon programı kur — 23 drift pencere, |tau|≤0.81. Sensör elektroniği muayene — yüksek gürültü gün oranı %25.5.
+
+
+### DEGRADED (8 sensör)
+--------------------------------------------------------------------------------
+09359020 / Turbidity_FNU  skor= 61.5
+  ➜ Periyodik kalibrasyon programı kur — 36 drift pencere, |tau|≤0.87. Sensör elektroniği muayene — yüksek gürültü gün oranı %16.2.
+
+09363500 / Cond_uScm      skor= 63.9
+  ➜ Periyodik kalibrasyon programı kur — 27 drift pencere, |tau|≤0.89. Sensör elektroniği muayene — yüksek gürültü gün oranı %11.3.
+
+09359020 / Cond_uScm      skor= 64.1
+  ➜ Periyodik kalibrasyon programı kur — 18 drift pencere, |tau|≤0.99. Sensör elektroniği muayene — yüksek gürültü gün oranı %8.7.
+
+09358000 / Cond_uScm      skor= 67.6
+  ➜ Biofouling temizliği — FLATLINE %41. Sensör elektroniği muayene — yüksek gürültü gün oranı %10.2.
+
+09361500 / Flow_cfs       skor= 70.7
+  ➜ FLATLINE %58 — büyük olasılıkla baz akış doğal davranışı (taban akışı rejiminde Flow/Gage stabilizasyonu). Drift sinyali yoksa aksiyon gerekmez; lifetime skoru bu sınırlamayı yansıtır. Sensör elektroniği muayene — yüksek gürültü gün oranı %29.6.
+
+09361500 / Gage_ft        skor= 71.4
+  ➜ FLATLINE %60 — büyük olasılıkla baz akış doğal davranışı (taban akışı rejiminde Flow/Gage stabilizasyonu). Drift sinyali yoksa aksiyon gerekmez; lifetime skoru bu sınırlamayı yansıtır. Sensör elektroniği muayene — yüksek gürültü gün oranı %21.8.
+
+09364010 / Turbidity_FNU  skor= 73.7
+  ➜ Periyodik kalibrasyon programı kur — 12 drift pencere, |tau|≤0.75. Sensör elektroniği muayene — yüksek gürültü gün oranı %26.4.
+
+09361500 / Cond_uScm      skor= 75.6
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %14.1.
+
+
+### HEALTHY (24 sensör)
+--------------------------------------------------------------------------------
+09358000 / Turbidity_FNU  skor= 81.5
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %24.3.
+
+09359020 / Flow_cfs       skor= 81.6
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %32.4. Rating curve güncelleme kontrolü — Gage↔Flow tutarlılık %60.
+
+09364010 / Cond_uScm      skor= 81.7
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %16.9.
+
+09358000 / Gage_ft        skor= 82.4
+  ➜ Fiziksel sınır kontrolü — OUT_OF_RANGE %29. config.LIMITS güncel mi? Sensör elektroniği muayene — yüksek gürültü gün oranı %12.7.
+
+09359020 / Gage_ft        skor= 84.3
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %18.2. Rating curve güncelleme kontrolü — Gage↔Flow tutarlılık %60.
+
+09364200 / Flow_cfs       skor= 86.7
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %25.6.
+
+09363500 / Flow_cfs       skor= 87.1
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %28.9.
+
+09364200 / Gage_ft        skor= 87.2
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %21.3.
+
+09358000 / Flow_cfs       skor= 88.4
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %33.1.
+
+09359500 / Flow_cfs       skor= 88.7
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %31.4. Rating curve güncelleme kontrolü — Gage↔Flow tutarlılık %63.
+
+09363500 / Gage_ft        skor= 89.1
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %18.1.
+
+09359500 / Gage_ft        skor= 90.5
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %17.5. Rating curve güncelleme kontrolü — Gage↔Flow tutarlılık %63.
+
+09364500 / Flow_cfs       skor= 92.0
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %27.5.
+
+09362520 / Flow_cfs       skor= 92.4
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %30.7.
+
+09364500 / Gage_ft        skor= 92.8
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %21.4.
+
+09362520 / Gage_ft        skor= 92.9
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %22.2.
+
+09364010 / Flow_cfs       skor= 93.7
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %28.5.
+
+09361500 / Temp_C         skor= 94.3
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %7.0.
+
+09364010 / Gage_ft        skor= 95.0
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %19.9.
+
+09363500 / Temp_C         skor= 95.1
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %5.3.
+
+09364500 / Temp_C         skor= 96.0
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %8.2.
+
+09358000 / Temp_C         skor= 96.6
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %7.3.
+
+09359020 / Temp_C         skor= 97.4
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %6.0.
+
+09364010 / Temp_C         skor= 97.8
+  ➜ Sensör elektroniği muayene — yüksek gürültü gün oranı %7.3.
+
+
