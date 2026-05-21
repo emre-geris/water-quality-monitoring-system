@@ -1094,23 +1094,31 @@ FORECAST_PILOT_STATION = '09361500'
 
 EARLY_WARNING = {
     # Anomali yöntem oylama ağırlıkları — DEFAULT (storm-mode değil günler)
-    # Robust-Z birincil (10 GT event recall=70.7%); IF düşük (recall=0); Mahalanobis multivariate signature
+    # Phase 2.2 (2026-05-21): STL residual 4. bileşen olarak eklendi.
+    # Robust-Z birincil (10 GT event recall=70.7%); IF düşük (recall=0); Mahalanobis multivariate;
+    # STL mevsim-arınmış kalıntı (Cleveland 1990) — kronik/mevsimsel baseline'a karışan olayları yakalar.
     'anomaly_vote_weights': {
-        'robust_z':         0.5,
-        'mahalanobis':      0.3,
-        'isolation_forest': 0.2,
+        'robust_z':         0.40,
+        'mahalanobis':      0.25,
+        'isolation_forest': 0.10,
+        'stl_residual':     0.25,
     },
 
     # Storm-mode ağırlıkları (precip_7d_nbh_max > storm_mode_precip_mm VEYA high_flow_nbh=1)
     # Driver-aware: storm joint imzası uni-dominant (Turbidity rise), Mahalanobis bu sinyale
     # yapısal olarak kör (Cond↑+pH↓ joint signature için kurgulu); IF storm-cluster'a
     # contamination=0.01 ile silent kalıyor. RZ-dominant ağırlık bilinen detector zayıflığını
-    # telafi eder. 2026-05-19 audit kararı; README "Gelecek Çalışma" maddesinde yazılıydı.
+    # telafi eder. 2026-05-19 audit kararı; STL mevsim-çıkartılmış sinyali güçlendirir.
     'anomaly_vote_weights_storm': {
-        'robust_z':         0.8,
-        'mahalanobis':      0.1,
-        'isolation_forest': 0.1,
+        'robust_z':         0.65,
+        'mahalanobis':      0.10,
+        'isolation_forest': 0.05,
+        'stl_residual':     0.20,
     },
+
+    # STL residual robust-Z eşiği (Phase 2.2):
+    # LOESS smoothing artefaktı residual MAD'i düşürür → 3.5 over-flag (%30) → 5.0 güvenli
+    'stl_residual_threshold': 5.0,
 
     # Storm-mode tetikleyicisi: 7g rolling max precip (mm) bu üstüyse storm-mode ağırlıkları
     'storm_mode_precip_mm': 50.0,

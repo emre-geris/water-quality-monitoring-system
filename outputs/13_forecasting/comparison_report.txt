@@ -1,7 +1,7 @@
 ======================================================================
 FAZ 13 — FORECASTING MODEL KARŞILAŞTIRMA RAPORU
 ======================================================================
-Üretim tarihi: 2026-05-17 12:01
+Üretim tarihi: 2026-05-22 00:23
 Modeller: SARIMA, Prophet, XGBoost, LSTM + Weighted Ensemble
 Hedefler: WQI_mean, Cond_uScm_mean, Flow_cfs_mean
 Horizons: 1, 3, 7 gün
@@ -15,9 +15,9 @@ target         horizon
 Cond_uScm_mean 1         28.15   128.22   12.85    14.80
                3         31.21   120.94   30.72    24.68
                7         37.98   129.16   47.66    40.21
-Flow_cfs_mean  1        119.85   225.29   47.76    68.64
-               3        149.37   279.77  132.32   120.41
-               7        172.05   228.14  207.03   169.42
+Flow_cfs_mean  1        119.85   225.29   47.76    68.11
+               3        149.37   279.77  132.32   119.49
+               7        172.05   228.14  207.03   168.45
 WQI_mean       1         12.45    10.16    5.73    12.04
                3         14.25    14.40   11.28    16.44
                7         15.65     9.97    7.87    18.72
@@ -30,9 +30,9 @@ target         horizon
 Cond_uScm_mean 1           18.07   34.64      NaN     NaN    13.20
                3           35.82   40.45      NaN     NaN    31.31
                7           51.19   46.77      NaN     NaN    47.66
-Flow_cfs_mean  1           68.75  128.00   247.82   45.14    58.77
-               3          123.15  154.11   260.33  105.82   116.29
-               7          163.35  186.26   243.47  156.47   173.01
+Flow_cfs_mean  1           72.59  128.00   247.82   45.14    60.59
+               3          119.99  154.11   260.33  105.82   111.34
+               7          159.96  186.26   243.47  156.47   163.61
 WQI_mean       1           10.06    9.97    15.66    5.62    10.22
                3           12.01   10.38    15.03   13.44    12.79
                7           14.48   12.04    16.38   14.76    14.59
@@ -46,9 +46,9 @@ ENSEMBLE KAZANIM/KAYIP (test, vs en iyi tek model)
   Cond_uScm_mean     h=1  ensemble=18.07  best(xgboost)=13.20  Δ=+36.8%  KAYIP
   Cond_uScm_mean     h=3  ensemble=35.82  best(xgboost)=31.31  Δ=+14.4%  KAYIP
   Cond_uScm_mean     h=7  ensemble=51.19  best(lstm   )=46.77  Δ=+9.4%  KAYIP
-  Flow_cfs_mean      h=1  ensemble=68.75  best(sarima )=45.14  Δ=+52.3%  KAYIP
-  Flow_cfs_mean      h=3  ensemble=123.15  best(sarima )=105.82  Δ=+16.4%  KAYIP
-  Flow_cfs_mean      h=7  ensemble=163.35  best(sarima )=156.47  Δ=+4.4%  KAYIP
+  Flow_cfs_mean      h=1  ensemble=72.59  best(sarima )=45.14  Δ=+60.8%  KAYIP
+  Flow_cfs_mean      h=3  ensemble=119.99  best(sarima )=105.82  Δ=+13.4%  KAYIP
+  Flow_cfs_mean      h=7  ensemble=159.96  best(sarima )=156.47  Δ=+2.2%  KAYIP
 
 ----------------------------------------------------------------------
 ENSEMBLE AĞIRLIKLARI
@@ -71,21 +71,21 @@ OLAY-BİLİNÇLİ DEĞERLENDİRME (h=1, MAE)
 model           ensemble    lstm  prophet  sarima  xgboost
 target                                                    
 Cond_uScm_mean     29.69   65.79      NaN     NaN    16.58
-Flow_cfs_mean     174.12  256.99   455.47  142.60   184.02
+Flow_cfs_mean     165.11  256.99   455.47  142.60   157.34
 WQI_mean           13.88   13.90    32.09   12.43    14.31
 
 [2024 Spring Snowmelt]
 model             lstm  prophet  sarima  xgboost
 target                                          
 Cond_uScm_mean   37.68      NaN     NaN    15.58
-Flow_cfs_mean   213.63   270.17  146.12   142.25
+Flow_cfs_mean   213.63   270.17  146.12   153.95
 WQI_mean         12.24    10.62   10.47    15.22
 
 [2023 Late Summer]
 model            lstm  prophet  sarima  xgboost
 target                                         
 Cond_uScm_mean  25.98   172.13   16.14    12.58
-Flow_cfs_mean   43.69    62.23   13.29    17.40
+Flow_cfs_mean   43.69    62.23   13.29    23.10
 WQI_mean         9.87    12.41    5.33     9.31
 
 ----------------------------------------------------------------------

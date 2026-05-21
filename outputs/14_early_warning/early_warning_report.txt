@@ -1,7 +1,7 @@
 ========================================================================
 FAZ 14 — ERKEN UYARI MOTORU RAPORU
 ========================================================================
-Üretim tarihi: 2026-05-21 19:02
+Üretim tarihi: 2026-05-22 00:19
 Veri aralığı: 2014-01-01 → 2026-05-02
 İstasyon sayısı: 9 (Animas River zinciri)
 Toplam günlük kayıt: 37,230
@@ -16,39 +16,39 @@ YAPILAN İŞ:
 ------------------------------------------------------------------------
 ALARM SEVİYESİ DAĞILIMI
 ------------------------------------------------------------------------
-  Yok         : 34,456 satır (92.55%)
-  Gözlem      :  1,413 satır ( 3.80%)
-  Uyarı       :  1,189 satır ( 3.19%)
-  Alarm       :    155 satır ( 0.42%)
-  Acil Durum  :     17 satır ( 0.05%)
+  Yok         : 34,291 satır (92.11%)
+  Gözlem      :  1,735 satır ( 4.66%)
+  Uyarı       :  1,078 satır ( 2.90%)
+  Alarm       :    119 satır ( 0.32%)
+  Acil Durum  :      7 satır ( 0.02%)
 
 ------------------------------------------------------------------------
 10 GROUND-TRUTH OLAY VALIDATION (başarı: 8/10)
 ------------------------------------------------------------------------
   ✓ 2014 Sonbahar Storm            beklenen=Uyarı      tetiklenen=Uyarı      lead=+7d
-  ✗ 2015 Muson olayları            beklenen=Uyarı      tetiklenen=Gözlem     lead=-2d
+  ✗ 2015 Muson olayları            beklenen=Uyarı      tetiklenen=Gözlem     lead=+7d
   ✗ Gold King Mine spill           beklenen=Acil Durum tetiklenen=Yok        lead=N/A
-  ✓ 2016 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Uyarı      lead=-19d
+  ✓ 2016 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Alarm      lead=-19d
   ✓ 2017 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Uyarı      lead=-32d
   ✓ 2018 Kuraklık dönemi           beklenen=Uyarı      tetiklenen=Alarm      lead=-39d
   ✓ 2019 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Alarm      lead=-15d
   ✓ 2019 Storm                     beklenen=Uyarı      tetiklenen=Uyarı      lead=-7d
-  ✓ 2022 Monsoon                   beklenen=Uyarı      tetiklenen=Alarm      lead=-11d
+  ✓ 2022 Monsoon                   beklenen=Uyarı      tetiklenen=Uyarı      lead=-11d
   ✓ 2025 Ekim Storm                beklenen=Alarm      tetiklenen=Alarm      lead=+0d
 
 ------------------------------------------------------------------------
 PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
 ------------------------------------------------------------------------
-  Optimum F1 eşiği: 58 (P=0.16, R=0.14, F1=0.15)
-  Default Gözlem eşiği (30): P=0.08, R=0.24, F1=0.13
+  Optimum F1 eşiği: 60 (P=0.21, R=0.11, F1=0.14)
+  Default Gözlem eşiği (30): P=0.08, R=0.24, F1=0.12
 
 ------------------------------------------------------------------------
 FINAL ALARM TİMELİNE ÖZETİ
 ------------------------------------------------------------------------
-  cascade     : 5,758 alarm
-  current     : 2,774 alarm
+  cascade     : 5,035 alarm
+  current     : 2,939 alarm
   preemptive  : 331 alarm
-  TOPLAM:      8,863 alarm (3 tür birleşik)
+  TOPLAM:      8,305 alarm (3 tür birleşik)
 
 ------------------------------------------------------------------------
 ÖNERİLER
