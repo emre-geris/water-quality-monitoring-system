@@ -1097,11 +1097,15 @@ EARLY_WARNING = {
     # Phase 2.2 (2026-05-21): STL residual 4. bileşen olarak eklendi.
     # Robust-Z birincil (10 GT event recall=70.7%); IF düşük (recall=0); Mahalanobis multivariate;
     # STL mevsim-arınmış kalıntı (Cleveland 1990) — kronik/mevsimsel baseline'a karışan olayları yakalar.
+    # Phase 3.2 (2026-05-22): Autoencoder 5. bileşen — multivariate non-lineer paternler.
+    # Sakurada & Yairi (2014) MLSDA. Reconstruction MAE val 95p threshold; bilinen olayları
+    # baseline'a sokup nadir joint sapmaları (4+ feature simultaneous deviation) yakalar.
     'anomaly_vote_weights': {
-        'robust_z':         0.40,
-        'mahalanobis':      0.25,
+        'robust_z':         0.35,
+        'mahalanobis':      0.20,
         'isolation_forest': 0.10,
-        'stl_residual':     0.25,
+        'stl_residual':     0.20,
+        'autoencoder':      0.15,
     },
 
     # Storm-mode ağırlıkları (precip_7d_nbh_max > storm_mode_precip_mm VEYA high_flow_nbh=1)
@@ -1109,11 +1113,14 @@ EARLY_WARNING = {
     # yapısal olarak kör (Cond↑+pH↓ joint signature için kurgulu); IF storm-cluster'a
     # contamination=0.01 ile silent kalıyor. RZ-dominant ağırlık bilinen detector zayıflığını
     # telafi eder. 2026-05-19 audit kararı; STL mevsim-çıkartılmış sinyali güçlendirir.
+    # Storm-mode'da autoencoder düşük ağırlık (0.10): storm complete-case satırlar training'de
+    # bol, AE storm'u baseline kabul eder, çoğunlukla flag etmez — RZ-dominant kalır.
     'anomaly_vote_weights_storm': {
-        'robust_z':         0.65,
+        'robust_z':         0.55,
         'mahalanobis':      0.10,
         'isolation_forest': 0.05,
         'stl_residual':     0.20,
+        'autoencoder':      0.10,
     },
 
     # STL residual robust-Z eşiği (Phase 2.2):
