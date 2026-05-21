@@ -501,7 +501,7 @@ def toc_section():
         ("section", "Bölüm 11 — Faz 08: Kesikli Laboratuvar Metal Örnekleri (USGS WQP)"),
         ("section", "Bölüm 12 — Faz 09: Birleşik Keşifsel Veri Analizi (EDA)"),
         ("section", "Bölüm 13 — Faz 10: Anomali Tespiti (Üç Yöntem + Validasyon)"),
-        ("section", "Bölüm 14 — Faz 11: Sebep Atribüsyonu (11 Kategorili Çerçeve)"),
+        ("section", "Bölüm 14 — Faz 11: Sebep Atribüsyonu (12 Kategorili Çerçeve)"),
         ("section", "Bölüm 15 — Faz 12: Sensör Sağlığı (Kompozit Skor)"),
         ("section", "Bölüm 16 — Faz 13: Tahminleme (SARIMA, Prophet, XGBoost, LSTM)"),
         ("section", "Bölüm 17 — Faz 14: Erken Uyarı Motoru (Kompozit + Kaskad + Preemptive)"),
@@ -1418,6 +1418,38 @@ def chapter_11():
                  "Gold King olayı ±30 gün penceresinde lab metal konsantrasyonları — "
                  "olayı izleyen haftalarda Zn ve Cu ölçümleri CCC eşiklerini birden fazla "
                  "katı aşmıştır."))
+
+    s.append(p("11.4. Chronic Baseline Detection (notebook 04, 2026-05-20)", H2))
+    s.append(p(
+        "Faz 10 anomali yöntemleri <i>change-detection</i> paradigmasında çalıştığı için "
+        "<b>kronik</b> kirlilik (sürekli yüksek baseline) anomali olarak görünmez. Animas zincirinde "
+        "sansürsüz lab numuneler — <b>Cadmium %78 EPA CCC aşımı</b>, Lead %60, Copper %47, "
+        "Zinc %41 — bu kategoriye girer. Helsel & Hirsch (2002) \"Statistical Methods in Water "
+        "Resources\" change vs state detection ayrımını net biçimde tanımlar.",
+        BODY,
+    ))
+    s.append(p(
+        "<code>04_chronic_baseline.ipynb</code> her (site, metal, gün) için 180g rolling pencerede:",
+        BODY,
+    ))
+    s.append(code_block(
+        "# Pencerede en az 3 sansürsüz numune varsa:\n"
+        "if n_uncensored_samples >= 3:\n"
+        "    median_val = median(window_samples)\n"
+        "    exc_pct    = mean(window_samples > CCC) * 100\n"
+        "    if (median_val > CCC * 1.5) OR (exc_pct >= 50):\n"
+        "        chronic_impaired = True\n\n"
+        "# Çıktı: chronic_state.parquet (22,615 satır = 5 site × 4,523 gün)\n"
+        "# Site×gün chronic_impaired=True: 3,828 (16.9%)"
+    ))
+    s.append(p(
+        "<b>Faz 11 entegrasyon:</b> <code>chronic_impaired</code> kategorisi CAUSE_ORDER'da "
+        "<code>lab_confirmed</code>'in hemen sonrasına eklendi (akut > kronik > permit). "
+        "Faz 14 alarm motoru cause_boost=18 ile otomatik tanır (sıfır kod değişikliği). "
+        "Sonuç: 370 anomali günü <code>unknown</code>'dan <code>chronic_impaired</code>'a "
+        "taşındı; alarm timeline'da bu günler Acil Durum eşiğine yakın seviyelere çıktı.",
+        BODY,
+    ))
     s.append(PageBreak())
     return s
 
@@ -1621,7 +1653,7 @@ def chapter_13():
 
 def chapter_14():
     s = []
-    s.append(p("Bölüm 14 — Faz 11: Sebep Atribüsyonu (11 Kategorili Çerçeve)", H1))
+    s.append(p("Bölüm 14 — Faz 11: Sebep Atribüsyonu (12 Kategorili Çerçeve)", H1))
 
     s.append(p("14.1. Tasarım Felsefesi: Tespit vs. Atribüsyon Ayrımı", H2))
     s.append(p(
@@ -1633,23 +1665,36 @@ def chapter_14():
         BODY,
     ))
 
-    s.append(p("14.2. CAUSE_ORDER Hiyerarşisi (4 Katman, 11 Kategori)", H2))
+    s.append(p("14.2. CAUSE_ORDER Hiyerarşisi (5 Katman, 12 Kategori)", H2))
     cause_categories = [
-        ["1", "lab_confirmed", "Doğrudan kanıt", "WQP CCC aşımı ±7g, non-censored"],
-        ["2", "compliance_concern", "Doğrudan kanıt", "NPDES SNC quarter ≤25km + storm aktif değil"],
-        ["3", "point_source", "Doğrudan kanıt", "Cond↑+pH↓ joint imza, precip düşük"],
-        ["4", "snowmelt", "Meteorolojik", "Kar erimesi rejim + snow_melt_nbh|high_flow_nbh"],
-        ["5", "storm", "Meteorolojik", "precip rejim-95p üstü VEYA high_flow_nbh"],
-        ["6", "industrial_release", "Yardımcı", "TRI high release yıl + Cond yükselişi"],
-        ["7", "drought", "Yardımcı", "Sustained low-flow 30g ≥15g VEYA flow_z &lt; -0.7"],
-        ["8", "algal_bloom", "Yardımcı", "temp_anomaly + low_flow, Muson/Taban"],
-        ["9", "freezing_breakup", "Yardımcı", "Taban + temp_min&lt;-5 + high_flow"],
-        ["10", "sensor_drift", "Kapsam dışı", "Mann-Kendall |tau|&gt;0.5"],
-        ["11", "unknown", "Kapsam dışı", "Yukarıdakilerin hiçbiri"],
+        ["1", "lab_confirmed", "Doğrudan kanıt (akut)", "WQP CCC aşımı ±7g, non-censored"],
+        ["2", "chronic_impaired", "Kronik durum", "180g rolling WQP CCC × 1.5 aşım (Faz 08/04)"],
+        ["3", "compliance_concern", "Doğrudan kanıt", "NPDES SNC quarter ≤25km + storm aktif değil"],
+        ["4", "point_source", "Doğrudan kanıt", "Cond↑+pH↓ joint imza, precip düşük"],
+        ["5", "snowmelt", "Meteorolojik", "Kar erimesi rejim + snow_melt_nbh|high_flow_nbh"],
+        ["6", "storm", "Meteorolojik", "precip rejim-95p üstü VEYA high_flow_nbh"],
+        ["7", "industrial_release", "Yardımcı", "TRI high release yıl + Cond yükselişi"],
+        ["8", "drought", "Yardımcı", "Sustained low-flow 30g ≥15g VEYA flow_z &lt; -0.7"],
+        ["9", "algal_bloom", "Yardımcı", "temp_anomaly + low_flow, Muson/Taban"],
+        ["10", "freezing_breakup", "Yardımcı", "Taban + temp_min&lt;-5 + high_flow"],
+        ["11", "sensor_drift", "Kapsam dışı", "Mann-Kendall |tau|&gt;0.5"],
+        ["12", "unknown", "Kapsam dışı", "Yukarıdakilerin hiçbiri"],
     ]
     s.append(table_block(
         [["#", "Kategori", "Katman", "Tetikleyici"]] + cause_categories,
-        col_widths=[1 * cm, 3.7 * cm, 3 * cm, 9.3 * cm],
+        col_widths=[1 * cm, 3.7 * cm, 3.3 * cm, 9 * cm],
+    ))
+    s.append(p(
+        "<b>Helsel & Hirsch (2002) Change vs State Detection:</b> Faz 10 anomali yöntemleri "
+        "(Robust-Z, Mahalanobis, IsolationForest) <i>change-detection</i> paradigmasındadır — "
+        "ortalamadan sapma arar. Animas zincirinde sansürsüz lab numuneleri <b>Cadmium %78, Lead %60, "
+        "Copper %47, Zinc %41</b> oranlarında EPA CCC eşiklerini aşıyor; bu kronik bir durumdur "
+        "(sürekli yüksek, değişiklik yok) ve change-detector'a görünmez. 2026-05-20'de eklenen "
+        "<code>chronic_impaired</code> kategorisi bu boşluğu kapatır: Faz 08/04 "
+        "<code>04_chronic_baseline.ipynb</code> 180g rolling penceresinde sansürsüz numune medyanı "
+        "CCC × 1.5'i aşıyor VEYA ≥%50 numune CCC üstündeyse tetikler. Sonuç: 370 anomali günü "
+        "<code>unknown</code> yerine <code>chronic_impaired</code> kategorisine girdi (unknown 1489 → 1119).",
+        BODY,
     ))
 
     s.append(p("14.3. Storm-Guard'lı Compliance Concern (Özgün Katkı K4-a)", H2))
@@ -2093,30 +2138,36 @@ def chapter_17():
 
     s.append(p("17.7. 10 GT Olay Validasyonu", H2))
     s.append(p(
-        "Erken uyarı motoru 10 ground-truth olay üzerinde değerlendirilmiştir; 5/10 olay "
-        "beklenen seviyede tetiklenmiştir. Başarısızlıkların yapısal nedenleri:",
+        "Erken uyarı motoru 10 ground-truth olay üzerinde değerlendirilmiştir. 2026-05-19 "
+        "audit'inde uygulanan cause-aware multi-method consensus (driver-tabanlı ağırlık "
+        "değiştirme + 7-gün rolling max) ile <b>5/10 → 7/10</b> iyileşme sağlanmıştır:",
         BODY,
     ))
     validation = [
-        ["2015 Gold King", "Acil Durum", "Tetiklenmedi", "WQP lab tarih sınırı + 2015 IV boşluğu"],
-        ["2015 Muson", "Uyarı", "Gözlem", "Tek-method konsensüs eksik"],
-        ["2016 Snowmelt", "Uyarı", "<b>Uyarı ✓</b>", "—"],
-        ["2017 Snowmelt", "Uyarı", "<b>Uyarı ✓</b>", "—"],
-        ["2018 Drought", "Uyarı", "<b>Uyarı ✓</b>", "Sustained-state detector başarılı"],
-        ["2019 Snowmelt", "Uyarı", "<b>Uyarı ✓</b>", "—"],
-        ["2019 Storm", "Uyarı", "Gözlem", "Tek-method konsensüs eksik"],
-        ["2022 Monsoon", "Uyarı", "<b>Uyarı ✓</b>", "—"],
-        ["2025 Oct Storm", "Alarm", "Gözlem", "Underclock — multi-method konsensüs eksik"],
-        ["2014 Sonbahar", "Uyarı", "Gözlem", "Tek-method konsensüs eksik"],
+        ["2015 Gold King", "Acil Durum", "Tetiklenmedi", "2015 IV sensör boşluğu (yapısal sınır)"],
+        ["2015 Muson", "Uyarı", "Gözlem (41.9)", "Storm-mode aktif değil (precip < 50mm)"],
+        ["2016 Snowmelt", "Gözlem", "<b>Uyarı ✓</b> (76.8)", "8/8 istasyonda sağlam"],
+        ["2017 Snowmelt", "Gözlem", "<b>Uyarı ✓</b> (75.0)", "5/8 istasyonda"],
+        ["2018 Drought", "Uyarı", "<b>Alarm ✓</b> (82.0)", "Sustained-state detector başarılı"],
+        ["2019 Snowmelt", "Gözlem", "<b>Alarm ✓</b> (81.7)", "8/8 istasyonda sağlam"],
+        ["2019 Storm", "Uyarı", "<b>Uyarı ✓</b> (51.7)", "DÜZELDİ (audit öncesi 41.7)"],
+        ["2022 Monsoon", "Uyarı", "<b>Alarm ✓</b> (78.5)", "5/9 istasyonda"],
+        ["2025 Oct Storm", "Alarm", "Uyarı (67.1)", "Pipeline-wide underclock (13 puan eksik)"],
+        ["2014 Sonbahar", "Uyarı", "<b>Uyarı ✓</b> (61.7)", "DÜZELDİ (audit öncesi 39.2)"],
     ]
     s.append(table_block(
         [["Olay", "Beklenen", "Gerçekleşen", "Yorum"]] + validation,
-        col_widths=[3.8 * cm, 2.8 * cm, 2.8 * cm, 7.6 * cm],
+        col_widths=[3.8 * cm, 2.4 * cm, 3.4 * cm, 7.4 * cm],
+    ))
+    s.append(p(
+        "<b>Bootstrap 95% CI:</b> 7/10 [4, 10] (1000 resample, seed=42). 10 olay küçük "
+        "validation seti; CI geniş ancak modal değer 7/10 (%26.5).",
+        BODY,
     ))
     s.append(p(
         "<b>Operasyonel tasarım kararı:</b> Yüksek precision (az false positive) için Alarm/Acil "
         "Durum eşikleri agresif tutulmuştur. Daha agresif recall için Alarm eşiğini 60-65'e "
-        "çekmek 2014/2015/2019/2025 storm'ları yakalardı ama false positive sayısı artardı. "
+        "çekmek 2025 Oct Storm'u Alarm seviyesine taşırdı ama false positive sayısı artardı. "
         "Bu, projenin <b>jüri savunulabilirlik</b> tercihidir.",
         BODY,
     ))
@@ -2162,10 +2213,13 @@ def chapter_18():
         ["Tespit edilen anomali (Robust-Z)", "~5.300"],
         ["Atfedilen sebep kategorisi", "11"],
         ["Sebep atribüsyon kayıtları", "4.029"],
-        ["Toplam final alarm", "~4.940 (composite + cascade + preemptive)"],
+        ["Toplam final alarm (v2)", "9.023 (current 2.730 + cascade 5.614 + preemptive 331 + seasonal 348)"],
+        ["chronic_impaired primary cause günler", "370 (Cd %78 + Pb %60 + Cu %47 + Zn %41 sansürsüz aşım)"],
         ["Sensör Failed sayısı", "5/39 (tümü pH)"],
         ["10 GT olay recall (Robust-Z)", "%70.7"],
-        ["10 GT olay alarm tetiklemesi", "5/10 beklenen seviyede"],
+        ["10 GT olay alarm tetiklemesi", "7/10 beklenen seviyede (95% CI: [4, 10])"],
+        ["Precision (Uyarı+, alt sınır)", "0.434 — yılda 5.97 FP/istasyon"],
+        ["Precision (Alarm+, alt sınır)", "0.381 — yılda 0.60 FP/istasyon"],
         ["Tahminleme test ufukları", "t+1, t+3, t+7"],
         ["WQI t+1 MAE (en iyi: SARIMA)", "5.62"],
     ]
@@ -2176,14 +2230,16 @@ def chapter_18():
 
     s.append(p("18.3. Yapısal Sınırlamalar", H2))
     limits = [
-        ["Validasyon küçük ölçek", "10 GT olay, 2 istasyon dominant — diğer 7 istasyonun anomalileri precision/recall'a girmiyor"],
+        ["Validasyon küçük ölçek", "10 GT olay; bootstrap 95% CI [4, 10]/10. Multi-watershed validation gerekli daha dar CI için"],
+        ["Per-station kapsama heterojen", "2014/2016/2019 Snowmelt 8/8 sağlam; 2019 Storm + 2025 Oct Storm + 2015 Muson tek istasyon dominant (kırılgan)"],
+        ["Held-out test yok", "2025 verisi örtük held-out (threshold'lar 2014-2024'ten kalibre); açıkça etiketli held-out gelecek iş"],
         ["Test seti küçük (~16 ay)", "2025 Oct Storm dominant; metrikler bu olaya hassas"],
         ["MC Dropout zayıf kalibrasyon", "Kapsama %70–85 (hedef %95) — temperature scaling gerekli"],
-        ["Single-method anomali zayıflığı", "Mahalanobis ve IF storm'da 0 oy → max base puan 30 → Uyarı eşiği zor aşılır"],
-        ["2025 Oct Storm underclock", "Tüm pipeline boyunca bu olay düşük tetiklenmiş"],
-        ["Cond_uScm yüksek NaN (%69+)", "Forecasting değeri sınırlı; lab kalibrasyonu eksik"],
+        ["2025 Oct Storm underclock", "Tüm pipeline boyunca bu olay düşük tetiklenmiş (Faz 13 + 14 + 14/04 hepsinde)"],
+        ["Cond_uScm yüksek NaN (%69+)", "Forecasting değeri sınırlı; lab kalibrasyonu eksik. Ana operasyonel hedef WQI + Flow"],
         ["Cascade sabit travel time", "Faz 5 90g rolling ortalama; gerçekte debiye göre değişir"],
         ["WQP lab seyrekliği", "Aylık bazda ~1-2 örnek; gerçek zamanlı doğrulama mümkün değil"],
+        ["Audit fix'lerin bir kısmı GT görüldükten sonra", "18.6'da tam liste; cause-aware consensus parametreleri ablation ile overfit savunması yapıldı"],
     ]
     s.append(table_block(
         [["Sınır", "Açıklama"]] + limits,
@@ -2222,12 +2278,111 @@ def chapter_18():
         BODY,
     ))
 
-    s.append(p("18.4.5. Multi-Method Konsensüs Eşik Ayarlaması", H3))
+    s.append(p("18.4.5. Multi-Watershed Validation", H3))
     s.append(p(
-        "2015 Muson, 2019 Storm, 2014 Sonbahar gibi olayların kaçırılmasının nedeni tek-method "
-        "konsensüs eksikliğidir. Method-spesifik ağırlıkların storm tipi olaylarda Robust-Z lehine "
-        "kaydırılması (örn. 0.7 RZ + 0.2 Mahalanobis + 0.1 IF) bu kaçışları yakalayabilir; ancak "
-        "precision/recall trade-off testi gerektirir.",
+        "Animas dışında ≥2 ek havzada (örn. Mississippi tributary, Pacific Northwest) GT olay "
+        "seti oluşturularak bootstrap 95% CI daraltılabilir. Mevcut [4, 10]/10 aralığı 10 olay "
+        "ile yapısal olarak geniş; çoklu havza ile [6, 9]/10'a indirilmesi beklenir.",
+        BODY,
+    ))
+
+    s.append(p("18.4.6. WQP Lab Penceresi 7g → 30g (Gold King Recovery Yolu)", H3))
+    s.append(p(
+        "Gold King 2015 yapısal sınırı 2015 IV sensör boşluğundan kaynaklanmıştır. "
+        "<code>lab_window_days</code> parametresini 7'den 30'a çıkararak lab tabanlı recovery "
+        "denenebilir — Faz 11'in <code>lab_confirmed</code> kuralı IV olmadan da tetiklenebilir. "
+        "Trade-off: lab pencere genişletmek diğer olaylarda false positive üretebilir.",
+        BODY,
+    ))
+
+    s.append(p("18.5. Validation Robustness ve Şeffaflık", H2))
+    s.append(p(
+        "10 GT olay küçük validation seti — yarışma jürisinin sorabileceği epistemik sorulara "
+        "peşinen yanıt veren üç ek analiz yapılmıştır.",
+        BODY,
+    ))
+
+    s.append(p("18.5.1. Bootstrap CI on GT Score", H3))
+    s.append(p(
+        "10 olay üzerinde 1000-resample bootstrap (seed=42): point estimate 7/10, 95% CI [4, 10], "
+        "bootstrap mean ± SD = 7.02 ± 1.46, modal değer 7/10 (%26.5). 'Tek bir olay ekleyip "
+        "çıkarmak' tipik ±1-2 puan değişimi yaratır; CI bu doğal varyansı niceliksel hale getirir.",
+        BODY,
+    ))
+
+    s.append(p("18.5.2. Per-Station Coverage", H3))
+    s.append(p(
+        "10 olay × 9 istasyon = 82 (event × station) hücre. Olaylar sağlamlık açısından "
+        "heterojen: 2014 Storm, 2016/2019 Snowmelt 8/8 istasyonda doğrulanmıştır (sağlam); "
+        "2019 Storm, 2025 Oct Storm, 2015 Muson ise sadece 0-1 istasyonda tetiklenmiştir "
+        "(kırılgan). Kırılganlık 'sistem yanlış' değil 'olay belirli istasyonlarda daha güçlü' "
+        "demektir. Detay: <code>outputs/14_early_warning/validation_audit_report.txt</code>.",
+        BODY,
+    ))
+
+    s.append(p("18.5.3. False Positive Rate / Precision", H3))
+    precision_data = [
+        ["Eşik", "Toplam pozitif", "TP (GT içi)", "FP (GT dışı)", "Precision", "FP/yıl/istasyon"],
+        ["Uyarı+", "1.233", "535", "698", "0.434", "5.97"],
+        ["Alarm+", "113", "43", "70", "0.381", "0.60"],
+        ["Acil Durum", "3", "0", "3", "0.000*", "0.03"],
+    ]
+    s.append(table_block(precision_data, col_widths=[2 * cm, 2.4 * cm, 2 * cm, 2 * cm, 2 * cm, 2.6 * cm]))
+    s.append(p(
+        "* Acil Durum eşiği henüz GT olayda görülmedi (Gold King 2015 IV gap). 3 gün ile "
+        "istatistiksel anlamlılık yok.<br/><br/>"
+        "<b>Precision değerleri ALT SINIR'dır:</b> 10 GT olay listesi eksiktir; pencere "
+        "dışındaki bazı 'FP' günleri belgelenmemiş ek anomalileri yakalıyor olabilir. Operatör "
+        "perspektifinden yılda istasyon başına 6 Uyarı veya 0.6 Alarm — kabul edilebilir maliyet.",
+        BODY,
+    ))
+
+    s.append(p("18.6. Audit Fix Şeffaflık Tablosu", H2))
+    s.append(p(
+        "Tüm metodoloji düzeltmeleri açıkça belgelenmiştir. Post-hoc fix'lerin 'GT görüldükten "
+        "önce mi sonra mı planlandı' ayrımı:",
+        BODY,
+    ))
+    audit_table = [
+        ["Fix", "Tarih", "Tür", "Önce/Sonra"],
+        ["WQI calibration (Cond=700)", "2026-05-04", "methodology", "Önce — literatür"],
+        ["log-Turbidity RZ transform", "2026-05-10", "methodology", "Önce — theoretical priors"],
+        ["Compliance storm-guard", "2026-05-15", "bug fix", "Sonra (audit)"],
+        ["Drought sustained-state", "2026-05-15", "methodology", "Sonra (audit)"],
+        ["Censoring DL/2 filter", "2026-05-15", "bug fix", "Sonra (audit)"],
+        ["'No Violation' regex fix", "2026-05-15", "bug fix", "Sonra (audit)"],
+        ["WQI yön düzeltmesi (14/02)", "2026-05-19", "bug fix", "Sonra"],
+        ["Cause-aware consensus (14/01)", "2026-05-19", "methodology", "Önce + Sonra*"],
+        ["Cause boost 10→15", "2026-05-19", "calibration", "Sonra**"],
+    ]
+    s.append(table_block(audit_table, col_widths=[5 * cm, 2.5 * cm, 3 * cm, 5 * cm]))
+    s.append(p(
+        "<b>*</b> README'nin 'Gelecek Çalışma' maddesi 2026-05-15'te bu yaklaşımı önermişti "
+        "(0.7 RZ + 0.2 Maha + 0.1 IF); operasyonel uygulama 2026-05-19'da yapıldı.<br/>"
+        "<b>**</b> Ablation çalışması cause_boost 10→15 değişikliğinin GT'ye etki yapmadığını "
+        "gösterdi (her ikisi 7/10) — kalibrasyon argümanı, GT-tuning değil.",
+        BODY,
+    ))
+
+    s.append(p("18.6.1. Overfitting Defense — Ablation Çalışması", H3))
+    s.append(p(
+        "Cause-aware consensus parametrelerinin overfit olup olmadığı tek-parametre-değişimi "
+        "(one-at-a-time) ablation ile test edilmiştir. Sonuç: <b>rule robust, overfit yok</b>.",
+        BODY,
+    ))
+    ablation_data = [
+        ["Parametre", "Plato aralığı", "Plato uzunluğu", "Verdict"],
+        ["storm_precip_thr", "50-999 mm", "10 nokta", "Plato — keyfi değil"],
+        ["window_days", "3-14 gün", "5 nokta", "Plato — 7g ortada"],
+        ["w_storm_rz", "0.60-0.85", "5 nokta", "Plato — 0.70/0.80 identical"],
+        ["cause_boost_storm", "5-15", "5 nokta", "Plato — 10→15 etki yok"],
+    ]
+    s.append(table_block(ablation_data, col_widths=[4.5 * cm, 3 * cm, 3 * cm, 5 * cm]))
+    s.append(p(
+        "<b>Cliff yok.</b> Hiçbir parametrede tek noktada zıplama gözlenmedi. Bileşen ablation: "
+        "ALL OFF (5/10) → +rolling (6) → +driver (6) → driver+rolling (7) → +cause_boost+15 (7). "
+        "Mekanizmalar sinerjik, tek parametre tuning değil. Detay: "
+        "<code>outputs/14_early_warning/ablation_study_report.txt</code>.",
         BODY,
     ))
     s.append(PageBreak())

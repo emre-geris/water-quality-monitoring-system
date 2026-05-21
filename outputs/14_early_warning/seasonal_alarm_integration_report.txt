@@ -1,0 +1,68 @@
+==============================================================================
+  USGS WQ Monitoring — Faz 14/04 Seasonal Preemptive Alarm Raporu
+==============================================================================
+
+1) ALARM SAYILARI
+------------------------------------------------------------
+  Uyarı          :    182
+  Gözlem         :    131
+  Acil Durum     :     24
+  Alarm          :     11
+  Toplam        :    348
+
+2) HORIZON × SEVİYE DAĞILIMI
+------------------------------------------------------------
+level    Acil Durum  Alarm  Gözlem  Uyarı
+horizon                                  
+30                3      0      43     50
+60                8     10      62     71
+90               13      1      26     61
+
+3) FİNAL TIMELINE v2 — ALARM TÜRÜ DAĞILIMI
+------------------------------------------------------------
+  cascade                  :  5,614
+  current                  :  2,730
+  seasonal_preemptive      :    348
+  preemptive               :    331
+  Toplam              :  9,023
+
+4) 10 GT EVENT VALIDATION
+------------------------------------------------------------
+  Event-bazlı tetik: 0/10 olay en az 1 horizon'da tetiklendi
+
+  2015 Muson olayları             t+30g  →  (tetiklemedi)
+  2015 Muson olayları             t+60g  →  (tetiklemedi)
+  2015 Muson olayları             t+90g  →  (tetiklemedi)
+  Gold King Mine spill            t+30g  →  (tetiklemedi)
+  Gold King Mine spill            t+60g  →  (tetiklemedi)
+  Gold King Mine spill            t+90g  →  (tetiklemedi)
+  2014 Sonbahar Storm             t+30g  →  (tetiklemedi)
+  2014 Sonbahar Storm             t+60g  →  (tetiklemedi)
+  2014 Sonbahar Storm             t+90g  →  (tetiklemedi)
+  2016 Bahar kar erimesi          t+30g  →  (tetiklemedi)
+  2016 Bahar kar erimesi          t+60g  →  (tetiklemedi)
+  2016 Bahar kar erimesi          t+90g  →  (tetiklemedi)
+  2017 Bahar kar erimesi          t+30g  →  (tetiklemedi)
+  2017 Bahar kar erimesi          t+60g  →  (tetiklemedi)
+  2017 Bahar kar erimesi          t+90g  →  (tetiklemedi)
+  2018 Kuraklık dönemi            t+30g  →  (tetiklemedi)
+  2018 Kuraklık dönemi            t+60g  →  (tetiklemedi)
+  2018 Kuraklık dönemi            t+90g  →  (tetiklemedi)
+  2019 Bahar kar erimesi          t+30g  →  (tetiklemedi)
+  2019 Bahar kar erimesi          t+60g  →  (tetiklemedi)
+  2019 Bahar kar erimesi          t+90g  →  (tetiklemedi)
+  2019 Storm                      t+30g  →  (tetiklemedi)
+  2019 Storm                      t+60g  →  (tetiklemedi)
+  2019 Storm                      t+90g  →  (tetiklemedi)
+  2022 Monsoon                    t+30g  →  (tetiklemedi)
+  2022 Monsoon                    t+60g  →  (tetiklemedi)
+  2022 Monsoon                    t+90g  →  (tetiklemedi)
+  2025 Ekim Storm                 t+30g  →  (tetiklemedi)
+  2025 Ekim Storm                 t+60g  →  (tetiklemedi)
+  2025 Ekim Storm                 t+90g  →  (tetiklemedi)
+
+==============================================================================
+NOT: Seasonal forecast 2025-01-01'den başlar; 2024 öncesi olaylarda
+     tetik yok (ileri tahmin penceresi içinde değil).
+NOT: Eşikler {'gozlem_q95': 75, 'gozlem_pkotu': 0.25, 'uyari_q50': 75, 'uyari_pkotu': 0.4, 'alarm_q50': 85, 'alarm_q95': 100, 'alarm_polay': 0.2, 'emerg_q50': 100, 'emerg_polay': 0.4}
+==============================================================================

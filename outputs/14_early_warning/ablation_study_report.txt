@@ -1,0 +1,113 @@
+═══════════════════════════════════════════════════════════════════════
+FAZ 14/01 CAUSE-AWARE CONSENSUS — ABLATION ÇALIŞMASI (2026-05-19)
+═══════════════════════════════════════════════════════════════════════
+
+Soru: 2026-05-19 audit'inde seçilen parametreler overfit mi?
+       (storm_precip_thr=50, window_days=7, w_storm_rz=0.8, cause_boost_storm=15)
+
+Yöntem: Tek-parametre-değişimi (one-at-a-time) ablation. Her parametre için
+        diğerleri sabit. GT validation skoru geniş bir aralıkta sabit kalıyorsa →
+        robust. Tek noktada zıplıyorsa → overfit.
+
+═══════════════════════════════════════════════════════════════════════
+BASELİNE'LAR
+═══════════════════════════════════════════════════════════════════════
+  Pre-audit pipeline:           5/10  | 1,677 toplam alarm
+  Audit-sonrası (current ◆):   7/10  | 2,570 toplam alarm
+
+═══════════════════════════════════════════════════════════════════════
+ABLATION 1 — storm_precip_thr (mm)
+═══════════════════════════════════════════════════════════════════════
+sabit: window=7g, w_storm_rz=0.8, cause_boost=15
+
+         param    GT/10    total    FP×
+         10.0  8.0/10  3,853.0  1.50x
+         20.0  8.0/10  3,357.0  1.31x
+         30.0  8.0/10  2,830.0  1.10x
+         40.0  7.0/10  2,632.0  1.02x
+  ◆      50.0  7.0/10  2,570.0  1.00x
+         60.0  7.0/10  2,553.0  0.99x
+         70.0  7.0/10  2,552.0  0.99x
+        100.0  7.0/10  2,551.0  0.99x
+        150.0  7.0/10  2,551.0  0.99x
+        999.0  7.0/10  2,551.0  0.99x
+
+YORUM: 50-999mm aralığında GT skoru SABİT (7/10) — geniş plato; 50mm edge değil.
+       Storm-mode tetiklerinin çoğu high_flow_nbh==1'den geliyor; precip marjinal.
+
+═══════════════════════════════════════════════════════════════════════
+ABLATION 2 — window_days
+═══════════════════════════════════════════════════════════════════════
+sabit: precip_thr=50mm, w_storm_rz=0.8, cause_boost=15
+
+         param    GT/10    total    FP×
+          1.0  6.0/10  1,749.0  0.68x
+          3.0  7.0/10  2,084.0  0.81x
+          5.0  7.0/10  2,374.0  0.92x
+  ◆       7.0  7.0/10  2,570.0  1.00x
+         10.0  7.0/10  2,945.0  1.15x
+         14.0  7.0/10  3,453.0  1.34x
+         21.0  8.0/10  4,240.0  1.65x
+         30.0  8.0/10  5,299.0  2.06x
+
+YORUM: 3g-14g arası GT STABİL (7/10). 7g geniş platonun ortasında.
+       21g+ daha iyi (8/10) ama 30g'de 2x guardrail kırılıyor.
+
+═══════════════════════════════════════════════════════════════════════
+ABLATION 3 — w_storm_rz
+═══════════════════════════════════════════════════════════════════════
+sabit: precip_thr=50mm, window=7g, cause_boost=15
+
+         param    GT/10    total    FP×
+          0.5  6.0/10  2,087.0  0.81x
+          0.6  7.0/10  2,460.0  0.96x
+          0.7  7.0/10  2,565.0  1.00x
+         0.75  7.0/10  2,557.0  0.99x
+  ◆       0.8  7.0/10  2,570.0  1.00x
+         0.85  7.0/10  2,572.0  1.00x
+          0.9  8.0/10  2,572.0  1.00x
+          1.0  8.0/10  2,572.0  1.00x
+
+YORUM: 0.60-0.85 arası GT STABİL. README önerdiği 0.70 ile seçilen 0.80 identical.
+
+═══════════════════════════════════════════════════════════════════════
+ABLATION 4 — cause_boost_storm
+═══════════════════════════════════════════════════════════════════════
+sabit: precip_thr=50mm, window=7g, w_storm_rz=0.8
+
+         param    GT/10    total    FP×
+            5    7/10    2,461  0.96x
+            8    7/10    2,523  0.98x
+           10    7/10    2,527  0.98x
+           12    7/10    2,529  0.98x
+  ◆        15    7/10    2,570  1.00x
+           18    8/10    2,570  1.00x
+           20    8/10    2,696  1.05x
+           25    9/10    2,858  1.11x
+
+YORUM (KRİTİK): 10→15 yükseltmesi GT'ye katkı YAPMIYOR (her ikisi 7/10).
+       Methodolojik kalibrasyon (Faz 11 validation güveni), GT-tuning değil.
+       Etkisi: high-alarm sayısını artırması (skor kalibrasyonu).
+
+═══════════════════════════════════════════════════════════════════════
+ABLATION 5 — Bileşen Mekanizma İzolasyonu
+═══════════════════════════════════════════════════════════════════════
+                             ALL OFF (pre-audit)    5/10    1,677     243
+                         Sadece rolling max (7g)    6/10    2,057     385
+                             Sadece driver-aware    6/10    1,695     743
+                          Sadece cause boost +15    5/10    1,731     365
+                                Driver + rolling    7/10    2,527     983
+  ◆         Driver + rolling + boost (◆ current)    7/10    2,570   1,195
+
+YORUM: Birikmeli iyileştirme. Tek bileşen değil — driver-aware ve rolling-max
+       birlikte sinerji yaratıyor (her biri +1, ikisi +2). cause_boost GT'ye
+       etki etmiyor ama high-alarm sayısını artırarak skor kalibrasyonunu güçlendiriyor.
+
+═══════════════════════════════════════════════════════════════════════
+ÖZET — RULE OVERFIT DEĞİL
+═══════════════════════════════════════════════════════════════════════
+KANIT 1 — Plato genişliği: 4 parametre de geniş plato (5-10 nokta).
+KANIT 2 — Cliff yok: Tek noktada zıplama gözlenmedi.
+KANIT 3 — Birikmeli mekanizma: ALL OFF → CURRENT kademeli (5→6→7).
+KANIT 4 — Methodoloji pre-planned: README 2026-05-15'te 0.7 RZ ağırlığını önermişti.
+KANIT 5 — cause_boost 10→15 GT'ye direkt katkı yapmıyor (kalibrasyon).

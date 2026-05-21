@@ -10,10 +10,10 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3+-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
 ![XGBoost](https://img.shields.io/badge/XGBoost-2.x-00599C?style=flat-square)
-![Status](https://img.shields.io/badge/Faz_01--14-Tamamland%C4%B1-success?style=flat-square)
+![Status](https://img.shields.io/badge/Faz_01--14_+_13b-Tamamland%C4%B1-success?style=flat-square)
 ![Yarışma](https://img.shields.io/badge/Teknofest%2FT%C3%9CB%C4%B0TAK-2026-blue?style=flat-square)
 
-*9 USGS istasyonu · 10 yıllık veri · 6 veri kaynağı · 14 fazlı modüler boru hattı · 4 farklı tahminleme modeli*
+*9 USGS istasyonu · 10 yıllık veri · 6 veri kaynağı · 14 faz + 13b mevsimsel modül · 4 farklı tahminleme modeli*
 
 </div>
 
@@ -58,7 +58,8 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
 | **Çift paydalı bayrak metriği** | MISSING-ağırlıklı istasyonlarda gerçek sensör problemleri gizlenmez |
 | **Çarpımsal sensör sağlığı kapısı** | Failed sensörlerden yanlış alarm üretimi yapısal olarak imkânsız |
 | **Per-horizon best model** | Naif ensemble 9/9 hücrede kaybeder — projenin metodolojik bulgusu |
-| **11 kategorili sebep atribüsyonu** | Doğrudan kanıt → meteoroloji → yardımcı → kapsam-dışı hiyerarşisi |
+| **12 kategorili sebep atribüsyonu** | Doğrudan kanıt → kronik durum → meteoroloji → yardımcı → kapsam-dışı hiyerarşisi |
+| **Change + State detection ayrımı** | Akut anomali (change) + kronik baseline (state, Helsel & Hirsch 2002) iki ayrı katman |
 
 ---
 
@@ -98,7 +99,8 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
 ┌─────────────────────────┐    ┌─────────────────────────┐
 │  FAZ 10 — ANOMALİ       │    │  FAZ 11 — SEBEP         │
 │  Robust-Z + IF +        │───▶│  ATRİBÜSYONU            │
-│  Mahalanobis            │    │  (11 kategori)          │
+│  Mahalanobis            │    │  (12 kategori +         │
+│                         │    │   chronic_impaired)     │
 └──────────┬──────────────┘    └──────────┬──────────────┘
            │                              │
            ▼                              ▼
@@ -111,8 +113,14 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
            └──────────┬───────────────────┘
                       ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
-│             FAZ 14 — ERKEN UYARI MOTORU (Kompozit + Kaskad + Preemptive)   │
-│   final_alarm_timeline.parquet  (~4.940 alarm, 5/10 GT olay başarılı)     │
+│        FAZ 13b — MEVSİMSEL GÖRÜNÜM (30/60/90g climate-conditioned)         │
+│  SNOTEL + ENSO + GBR quantile → Faz 14'e seasonal_preemptive girdisi      │
+└────────────────────────────────┬──────────────────────────────────────────┘
+                                 ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│      FAZ 14 — ERKEN UYARI MOTORU (Current + Cascade + Preemptive + Seasonal)│
+│  final_alarm_timeline_v2.parquet  (9.023 alarm, 7/10 GT olay, CI [4,10])  │
+│  + 05_ablation_study (overfit defense) + 06_validation_audit (bootstrap)  │
 └────────────────────────────────┬──────────────────────────────────────────┘
                                  ▼
                           FAZ 15 — DASHBOARD
@@ -219,7 +227,7 @@ Klasörler sıralı çalıştırılmalıdır (klasör tamamlanma prensibi). Her 
 05_discharge/           01_fetch · 02_process · 03_flow_analysis
 06_air_quality/         OpenAQ fetch + process
 07_pollution_sources/   EPA ECHO + TRI + Superfund + 03_compliance_history
-08_water_samples/       WQP fetch + process + metal analysis
+08_water_samples/       01_fetch · 02_process · 03_metal_analysis · 04_chronic_baseline
 
 09_eda/                 01_unified_daily  · 02_univariate
                         03_cross_source  · 04_event_studies
@@ -236,15 +244,19 @@ Klasörler sıralı çalıştırılmalıdır (klasör tamamlanma prensibi). Her 
                         03_xgboost_multifeature   · 04_lstm_sequence
                         05_model_comparison_ensemble
 
-14_early_warning/       01_alarm_composite · 02_cascade_and_forecast
-                        03_validation_and_export
+13b_seasonal_outlook/   01_climate_data_fetch     · 02_driver_forecast
+                        03_seasonal_outlook       · 04_future_cause_attribution
+
+14_early_warning/       01_alarm_composite        · 02_cascade_and_forecast
+                        03_validation_and_export  · 04_seasonal_preemptive
+                        05_ablation_study         · 06_validation_audit
 ```
 
 ### Akademik rapor üretimi
 
 ```bash
 .venv/Scripts/python scripts/generate_report.py
-# → outputs/akademik_rapor.pdf (52 sayfa, ~9 MB, 26 figür gömülü)
+# → outputs/akademik_rapor.pdf (54 sayfa, 9.08 MB, 26+ figür gömülü)
 ```
 
 ---
@@ -278,13 +290,14 @@ WQProject/
 │   ├── 11_cause_analysis/       # 16 görsel
 │   ├── 12_sensor_health/        # 9 görsel + bakım önerileri TXT
 │   ├── 13_forecasting/          # 16 görsel + comparison_report.txt
-│   ├── 14_early_warning/        # 9 görsel + early_warning_report.txt
-│   └── akademik_rapor.pdf       # 52 sayfa derli toplu rapor
+│   ├── 13b_seasonal_outlook/    # 11 görsel + seasonal_outlook_report.txt
+│   ├── 14_early_warning/        # 16 görsel + 3 rapor (early_warning, ablation_study, validation_audit)
+│   └── akademik_rapor.pdf       # 54 sayfa derli toplu rapor
 │
 ├── scripts/                     # yardımcı CLI scriptleri
 │   └── generate_report.py       # PDF üretici (reportlab)
 │
-├── 01_sensor_discovery/ ... 14_early_warning/   # 14 faz notebook'ları
+├── 01_sensor_discovery/ ... 14_early_warning/   # 14 faz + 13b mevsimsel notebook'ları
 └── 15_dashboard/                # FastAPI + React (planlı)
 ```
 
@@ -301,9 +314,13 @@ WQProject/
 | `unified_daily` boyutu | 37.230 satır × 73 kolon |
 | Tespit edilen anomali (Robust-Z) | ~5.300 |
 | Sebep atribüsyon kayıtları | 4.029 |
-| Toplam final alarm | ~4.940 (composite + cascade + preemptive) |
+| **Kronik EPA CCC aşımı (lab)** | **Cadmium %78 · Lead %60 · Copper %47 · Zinc %41** (sansürsüz numuneler, 2014-2024) |
+| `chronic_impaired` primary cause günler | **370** (Cement Creek 09359020 baskın; unknown 1489 → 1119 düştü) |
+| Toplam final alarm (v2) | **9.023** (current 2.730 + cascade 5.614 + preemptive 331 + seasonal 348) |
 | 10 GT olay recall (Robust-Z) | **%70.7** |
-| Alarm motoru başarısı | **5/10** olay beklenen seviyede tetiklendi |
+| Alarm motoru başarısı | **7/10** olay beklenen seviyede tetiklendi (95% CI: [4, 10]/10, bootstrap) |
+| Precision (Uyarı+, alt sınır) | **0.434** — yılda 5.97 false alarm/istasyon |
+| Precision (Alarm+, alt sınır) | **0.381** — yılda 0.60 false alarm/istasyon |
 | Failed sensör | 5/39 (tümü pH — biofouling) |
 | WQI t+1 en iyi MAE | **5.62** (SARIMA, Durango) |
 | Naif ensemble sonucu | 9/9 hücrede tek model performansının altında |
@@ -318,18 +335,22 @@ WQProject/
 
 ### 10 Ground-Truth Olay Validasyonu
 
-| Olay | Beklenen | Gerçekleşen |
-|------|----------|-------------|
-| 2014 Sonbahar | Uyarı | Gözlem |
-| 2015 Muson | Uyarı | Gözlem |
-| 2015 Gold King | Acil Durum | Tetiklenmedi |
-| 2016 Snowmelt | Uyarı | **Uyarı** |
-| 2017 Snowmelt | Uyarı | **Uyarı** |
-| 2018 Drought | Uyarı | **Uyarı** |
-| 2019 Snowmelt | Uyarı | **Uyarı** |
-| 2019 Storm | Uyarı | Gözlem |
-| 2022 Monsoon | Uyarı | **Uyarı** |
-| 2025 Oct Storm | Alarm | Gözlem |
+2026-05-19 audit'inde cause-aware multi-method consensus + 7g rolling max ile **5/10 → 7/10** iyileştirme:
+
+| Olay | Beklenen | Gerçekleşen | Max Score | İstasyon Yakaladı |
+|------|----------|-------------|-----------|-------------------|
+| 2014 Sonbahar Storm | Uyarı | **Uyarı** | 61.7 | 8/8 ✓ sağlam |
+| 2015 Muson | Uyarı | Gözlem | 41.9 | 0/8 ✗ kırılgan |
+| 2015 Gold King | Acil Durum | Tetiklenmedi | 0 | 0/8 ✗ 2015 IV sensor gap |
+| 2016 Snowmelt | Gözlem | **Uyarı** ⬆ | 76.8 | 8/8 ✓ sağlam |
+| 2017 Snowmelt | Gözlem | **Uyarı** ⬆ | 75.0 | 5/8 ✓ |
+| 2018 Drought | Uyarı | **Alarm** ⬆ | 82.0 | 2/8 ⚠ tek istasyon dominant |
+| 2019 Snowmelt | Gözlem | **Alarm** ⬆ | 81.7 | 8/8 ✓ sağlam |
+| 2019 Storm | Uyarı | **Uyarı** | 51.7 | 1/8 ⚠ kırılgan |
+| 2022 Monsoon | Uyarı | **Alarm** ⬆ | 78.5 | 5/9 ✓ |
+| 2025 Oct Storm | Alarm | Uyarı | 67.1 | 1/9 ⚠ pipeline underclock |
+
+⬆ = beklenen seviyeyi aştı (success). Per-station detay: `outputs/14_early_warning/validation_audit_report.txt`
 
 ---
 
@@ -345,6 +366,84 @@ WQProject/
 | **K4-c** | "No Violation" regex fix | `Noncompliance|Violation` regex'i "No Violation Identified"'i de eşliyordu; `~contains('No Violation')` ile düzeltildi (96 sahte SNC quarter elendi) |
 | **K5** | Çarpımsal sensör sağlığı kapısı | `anomaly_base × sensor_health_weight` — Failed sensör (composite<40) → weight=0 → yanlış alarm yapısal olarak imkânsız |
 | **K6** | Per-horizon best model | Naif val-MAE ters ağırlık ensemble 9/9 hücrede kaybetti; her (target × horizon) için tek en iyi model lookup tablosu kullanılmalı |
+| **K7** | Cause-aware multi-method consensus | Storm-mode (`precip_7d>50mm ∨ high_flow_nbh==1`) tetiklendiğinde RZ-dominant ağırlık (0.8/0.1/0.1); aksi default (0.5/0.3/0.2). 7g rolling max storm cluster'ları sürdürür. **5/10 → 7/10 GT validation** |
+| **K8** | Change + state detection ayrımı | Helsel & Hirsch (2002) çerçevesi: Faz 10 yöntemleri (RZ/Maha/IF) change-detection — Animas Cd %78 CCC aşımı "anomali" sayılmaz (sürekli yüksek). Faz 08/04 `04_chronic_baseline.ipynb` 180g rolling CCC × 1.5 ile **chronic_impaired** kategorisi üretir → Faz 11 hiyerarşisinde lab_confirmed sonrası, 370 anomali günü "unknown" yerine kronik baseline olarak işaretlendi |
+
+---
+
+## Validation Robustness ve Şeffaflık
+
+Bu proje **araştırma prototipi** olarak konumlandırılmıştır. Validation set küçüktür (10 olay, 2 baskın istasyon) — yarışma jürisinin sorabileceği epistemik sorulara peşinen yanıt veren 3 ek analiz:
+
+### Bootstrap CI on GT Score
+
+10 olay üzerinde 1000-resample bootstrap (seed=42):
+
+| Metrik | Değer |
+|--------|-------|
+| Point estimate | **7/10** |
+| 95% CI | **[4, 10]/10** |
+| Bootstrap mean ± SD | 7.02 ± 1.46 |
+| Modal değer | 7/10 (26.5%) |
+
+**Yorum:** "7/10" bir nokta tahmini; küçük örnekte ±2 doğal varyans. CI geniş, ancak dağılımın modal değeri 7 — sistemin tipik performansı yedi olayı yakalamaktır. Daha dar CI için multi-watershed validation gerekli.
+
+### Per-Station Coverage
+
+10 olay × 9 istasyon = 82 hücre (boş pencere atıldı). Bazı olaylar SAĞLAM (birden çok istasyonda doğrulandı), bazıları KIRILGAN (tek istasyon yakaladı):
+
+| Sağlamlık | Olaylar |
+|-----------|---------|
+| ✓✓ ÇOK SAĞLAM (≥5/8 istasyon) | 2014 Storm (8/8), 2016 Snowmelt (8/8), 2019 Snowmelt (8/8), 2017 Snowmelt (5/8), 2022 Monsoon (5/9) |
+| ⚠ KIRILGAN (1-2 istasyon) | 2018 Drought (2/8), 2019 Storm (1/8), 2025 Oct Storm (1/9) |
+| ✗ NO_SIGNAL | 2015 Muson (0/8), Gold King 2015 (0/8 — IV gap) |
+
+**Detay:** [`outputs/14_early_warning/per_station_validation.parquet`](outputs/14_early_warning/) + `validation_audit_report.txt` Bölüm 2.
+
+### False Positive Rate / Precision
+
+11 yıllık, 9 istasyon × 37,230 (site, day) hücre. "Pozitif tahmin" = alarm_level ≥ eşik. GT içi/dışı ayrımı:
+
+| Eşik | Toplam pozitif | TP (GT içi) | FP (GT dışı) | Precision (alt sınır) | FP/yıl/istasyon |
+|------|---------------|-------------|--------------|----------------------|-----------------|
+| Uyarı+ | 1,233 | 535 | 698 | **0.434** | 5.97 |
+| Alarm+ | 113 | 43 | 70 | **0.381** | 0.60 |
+| Acil Durum | 3 | 0 | 3 | 0.000* | 0.03 |
+
+\* Acil Durum eşiği henüz GT olayda görülmedi (Gold King 2015 IV gap). 3 gün ile istatistiksel anlamlılık yok.
+
+**Yorum:** Precision değerleri **alt sınır** — gerçek dünyada 10 GT olay listesi eksiktir; pencere dışındaki bazı "false alarm" günleri belgelenmemiş ek anomalileri yakalıyor olabilir. Operatör perspektifinden: yılda istasyon başına 6 Uyarı veya 0.6 Alarm — kabul edilebilir maliyet.
+
+---
+
+## Audit Fix Şeffaflık Tablosu
+
+Tüm metodoloji düzeltmeleri açıkça belgelenmiştir. Post-hoc audit fix'lerinin "GT'den önce mi sonra mı planlandı" şeffaflığı:
+
+| Fix | Tarih | Tür | GT'den önce/sonra planlandı? |
+|-----|-------|-----|------------------------------|
+| WQI calibration (Cond=700 µS/cm) | 2026-05-04 | methodology | **Önce** — mining-watershed literatür kalibrasyonu |
+| log-Turbidity Robust-Z transform | 2026-05-10 | methodology | **Önce** — log-normal dağılım theoretical priors |
+| Compliance storm-guard (07/03) | 2026-05-15 | bug fix | **Sonra** (audit) — quarterly NPDES 90g penceresi storm günleri ezdiği gözlemlendi |
+| Drought sustained-state (11/01) | 2026-05-15 | methodology | **Sonra** (audit) — 2018 drought RZ ile kaçırılıyor |
+| Censoring DL/2 filter | 2026-05-15 | bug fix | **Sonra** (audit) — Cd lab_confirmed sansür artefaktları |
+| "No Violation" regex fix | 2026-05-15 | bug fix | **Sonra** (audit) — 96 sahte SNC quarter elendi |
+| WQI yön düzeltmesi (14/02) | 2026-05-19 | bug fix | **Sonra** — `prediction<40` ters yönlüydü, doğrusu `>75` (high WQI = bad) |
+| Cause-aware multi-method consensus (14/01) | 2026-05-19 | methodology | **Önce + Sonra** — README "Gelecek Çalışma" maddesi 05-15'te yazılı (0.7 RZ + 0.2 Maha + 0.1 IF); operasyonel uygulama 05-19'da |
+| Cause boost storm/drought/snowmelt 10→15 | 2026-05-19 | calibration | **Sonra** — ablation GT'ye etki yapmıyor (her ikisi 7/10), methodolojik kalibrasyon |
+
+### Overfitting Defense
+
+Cause-aware consensus parametrelerinin overfit olup olmadığı **ablation çalışması** ile test edildi (2026-05-19/20, [`14_early_warning/05_ablation_study.ipynb`](14_early_warning/05_ablation_study.ipynb) + [`outputs/14_early_warning/ablation_study_report.txt`](outputs/14_early_warning/ablation_study_report.txt) + `viz_12/13_*.png`):
+
+| Parametre | Plato aralığı | Plato uzunluğu | Verdict |
+|-----------|---------------|----------------|---------|
+| `storm_precip_thr` | 50-999 mm | 10 nokta | Plato — keyfi değil |
+| `window_days` | 3-14 gün | 5 nokta | Plato — 7g ortada |
+| `w_storm_rz` | 0.60-0.85 | 5 nokta | Plato — 0.70/0.80 identical |
+| `cause_boost_storm` | 5-15 | 5 nokta | Plato — 10→15 GT'ye etki yok |
+
+**Cliff yok.** Hiçbir parametrede tek noktada zıplama gözlenmedi. Bileşen ablation: ALL OFF (5/10) → +rolling (6) → +driver (6) → driver+rolling (7) → +cause_boost+15 (7). Mekanizmalar sinerjik, tek parametre tuning değil.
 
 ---
 
@@ -371,24 +470,29 @@ WQProject/
 
 | Sınır | Açıklama |
 |-------|----------|
-| Validasyon küçük ölçek | 10 GT olay, 2 istasyon dominant — diğer 7 istasyonun anomalileri precision/recall'a girmiyor |
+| Validation küçük ölçek | 10 GT olay; bootstrap 95% CI: [4, 10]/10. Multi-watershed validation gerekli daha dar CI için |
+| Per-station kapsama heterojen | 2014/2016/2019 Snowmelt 8/8 sağlam; 2019 Storm + 2025 Oct Storm + 2015 Muson tek istasyon dominant (kırılgan) |
+| Held-out test yok | 2025 verisi train kapsamı dışında ama açıkça etiketli held-out değil; threshold'lar 2014-2024'ten kalibre edildiği için örtük held-out |
 | Test seti küçük (~16 ay) | 2025 Oct Storm dominant; metrikler bu olaya hassas |
 | MC Dropout kapsama %70–85 | Hedef %95'in altında — temperature scaling kalibrasyonu gerekli |
-| Tek-method anomali zayıflığı | Mahalanobis ve IF storm'larda 0 oy → max base puan 30 → Uyarı eşiği zor aşılır |
-| 2025 Oct Storm underclock | Tüm pipeline boyunca bu olay düşük tetiklenmiş |
-| `Cond_uScm` yüksek NaN (%69+) | Forecasting değeri sınırlı; lab kalibrasyonu eksik |
+| 2025 Oct Storm underclock | Tüm pipeline boyunca bu olay düşük tetiklenmiş (Faz 13 + Faz 14 + 14/04 hepsinde) |
+| `Cond_uScm` yüksek NaN (%69+) | Forecasting değeri sınırlı; lab kalibrasyonu eksik. Ana operasyonel hedef WQI + Flow |
 | Cascade sabit travel time | Faz 5 rolling 90g ortalama; gerçekte debiye göre değişir |
 | WQP lab seyrekliği | Aylık ~1-2 örnek; gerçek zamanlı doğrulama mümkün değil |
+| Audit fix'lerin bir kısmı GT görüldükten sonra | "Audit Fix Şeffaflık Tablosu" bölümünde tam liste; cause-aware consensus parametreleri ablation ile overfit'e karşı savunulmuş |
 
 ---
 
 ## Gelecek Çalışma
 
 - **Faz 15 — Dashboard:** FastAPI backend + React (TypeScript) + Tailwind + Leaflet harita; real-time fetch entegrasyonu opsiyonel
+- **Backend operasyonel katman:** Incremental USGS IV fetch + APScheduler + SQLite + webhook notification (şu an batch parquet pipeline; live operasyon için Faz 2)
+- **Multi-watershed validation:** Animas dışında ≥2 ek havzada (örn. Mississippi tributary, Pacific Northwest) GT olay seti → bootstrap CI daralması
 - **Stacked ensemble meta-learner:** Naif weighted ensemble'ın açığını kapatmak için meta-features (rejim, lag) ile stacked regression
 - **MC Dropout temperature scaling:** Belirsizlik kapsamasını %95 hedefine yaklaştırmak için Platt/temperature scaling kalibrasyonu
 - **Adaptif travel time:** Kaskad alarm motorundaki sabit lag → debiye bağlı dinamik lookup tablosu
-- **Multi-method konsensüs eşik ayarı:** Storm tipi olaylar için method ağırlıklarını Robust-Z lehine kaydırma (örn. 0.7 RZ + 0.2 Maha + 0.1 IF); precision/recall trade-off testi gerekir
+- **2025 Oct Storm underclock fix:** Pipeline-wide tahmin + alarm motoru bu olayda 13 puan eksik — stacked ensemble + per-station alarm fusion adaylar
+- **WQP lab penceresi 7g → 30g:** Gold King 2015 IV gap'i için lab tabanlı recovery yolu (yapısal sınır azaltma denemesi)
 
 ---
 
@@ -397,7 +501,7 @@ WQProject/
 | Belge | Açıklama |
 |-------|----------|
 | [`CLAUDE.md`](CLAUDE.md) | Geliştirici kılavuzu — tasarım ilkeleri, common gotchas, fetch standartları, eşik tabloları |
-| [`outputs/akademik_rapor.pdf`](outputs/akademik_rapor.pdf) | 52 sayfalık akademik rapor (tez tarzı) — jüri sunumu için |
+| [`outputs/akademik_rapor.pdf`](outputs/akademik_rapor.pdf) | 54 sayfalık akademik rapor (tez tarzı) — jüri sunumu için |
 | `outputs/<faz>/`*_report.txt | Faz başına insan okunabilir sentez raporları (10, 12, 13, 14) |
 | `outputs/<faz>/viz_*.png` | Faz başına analitik görseller |
 

@@ -64,6 +64,7 @@ RAW_CAUSE_DIR           = RAW_DIR / "11_cause_analysis"
 RAW_SENSOR_HEALTH_DIR   = RAW_DIR / "12_sensor_health"
 RAW_FORECASTING_DIR     = RAW_DIR / "13_forecasting"
 RAW_WARNING_DIR         = RAW_DIR / "14_early_warning"
+RAW_SEASONAL_DIR        = RAW_DIR / "13b_seasonal_outlook"
 
 # Phase-specific processed data subdirectories
 PROCESSED_CANDIDATE_DIR     = PROCESSED_DIR / "02_candidate_fetch"
@@ -79,6 +80,7 @@ PROCESSED_CAUSE_DIR           = PROCESSED_DIR / "11_cause_analysis"
 PROCESSED_SENSOR_HEALTH_DIR   = PROCESSED_DIR / "12_sensor_health"
 PROCESSED_FORECASTING_DIR     = PROCESSED_DIR / "13_forecasting"
 PROCESSED_WARNING_DIR         = PROCESSED_DIR / "14_early_warning"
+PROCESSED_SEASONAL_DIR        = PROCESSED_DIR / "13b_seasonal_outlook"
 
 # Phase-specific output subdirectories (mirrors notebook folder numbering)
 # Rule: created ONLY when a notebook in that phase runs (via ensure_dirs).
@@ -97,6 +99,7 @@ OUT_SENSOR_HEALTH_DIR   = OUTPUTS_DIR / "12_sensor_health"
 OUT_FORECASTING_DIR     = OUTPUTS_DIR / "13_forecasting"
 OUT_WARNING_DIR         = OUTPUTS_DIR / "14_early_warning"
 OUT_DASHBOARD_DIR       = OUTPUTS_DIR / "15_dashboard"
+OUT_SEASONAL_DIR        = OUTPUTS_DIR / "13b_seasonal_outlook"
 
 # ---------------------------------------------------------------------------
 # 2. Selected station chain
@@ -1067,7 +1070,7 @@ FORECAST_PILOT_STATION = '09361500'
 # config.PROCESSED_WARNING_DIR ve config.OUT_WARNING_DIR zaten Section 1'de tanımlı.
 
 EARLY_WARNING = {
-    # Anomali yöntem oylama ağırlıkları (sum=1.0 değil, çarpan)
+    # Anomali yöntem oylama ağırlıkları — DEFAULT (storm-mode değil günler)
     # Robust-Z birincil (10 GT event recall=70.7%); IF düşük (recall=0); Mahalanobis multivariate signature
     'anomaly_vote_weights': {
         'robust_z':         0.5,
@@ -1075,19 +1078,46 @@ EARLY_WARNING = {
         'isolation_forest': 0.2,
     },
 
+    # Storm-mode ağırlıkları (precip_7d_nbh_max > storm_mode_precip_mm VEYA high_flow_nbh=1)
+    # Driver-aware: storm joint imzası uni-dominant (Turbidity rise), Mahalanobis bu sinyale
+    # yapısal olarak kör (Cond↑+pH↓ joint signature için kurgulu); IF storm-cluster'a
+    # contamination=0.01 ile silent kalıyor. RZ-dominant ağırlık bilinen detector zayıflığını
+    # telafi eder. 2026-05-19 audit kararı; README "Gelecek Çalışma" maddesinde yazılıydı.
+    'anomaly_vote_weights_storm': {
+        'robust_z':         0.8,
+        'mahalanobis':      0.1,
+        'isolation_forest': 0.1,
+    },
+
+    # Storm-mode tetikleyicisi: 7g rolling max precip (mm) bu üstüyse storm-mode ağırlıkları
+    'storm_mode_precip_mm': 50.0,
+
+    # Anomaly vote rolling window (gün) — günlük voting yerine pencere-max
+    # Storm/drought 20-40g sürer; günlük RZ oscillation tek-tek günleri yakalar ama cluster
+    # boyunca düşen günler skoru zayıflatır. Pencere-max storm cluster'ı sürdürülebilir
+    # signal'e çevirir. 2026-05-19 audit kararı (5/10 GT detection bottleneck'i için).
+    'anomaly_vote_window_days': 7,
+
     # RZ eşik seçimi (kompozit alarm için)
     # 3.5 = standart, CLAUDE.md Faz 10 metodoloji notu
     'rz_threshold': 3.5,
 
     # Cause boost — Faz 11 primary_cause kategorisine göre ek puan
+    # 2026-05-19 audit: storm/drought/snowmelt 10→15 (Faz 11 validation 65-98% match,
+    # SNOTEL/precip-flow bağımsız doğrulama mevcut; point_source seviyesine hizalandı).
+    # 2026-05-20 chronic state detection eklemesi: chronic_impaired=18 (lab_confirmed
+    # akut olay > kronik baseline > nokta kaynak hiyerarşisi). Helsel & Hirsch (2002)
+    # change vs state detection ayrımı — Animas Cd %78 CCC aşımı change-detector
+    # paradigmasında "anomali" değildir (sürekli yüksek), ayrı bir kategori gerekir.
     'cause_boost': {
-        'lab_confirmed':         20,   # DOĞRUDAN KANIT
+        'lab_confirmed':         20,   # DOĞRUDAN KANIT — akut lab aşımı
         'compliance_concern':    20,   # DOĞRUDAN KANIT (NPDES SNC)
+        'chronic_impaired':      18,   # KRONİK DURUM — 180g WQP CCC aşım rolling
         'point_source':          15,
         'industrial_release':    15,
-        'storm':                 10,
-        'drought':               10,
-        'snowmelt':              10,
+        'storm':                 15,   # 10→15 audit 2026-05-19 (validation 65-98%)
+        'drought':               15,   # 10→15 audit 2026-05-19 (sustained-state detector güvenilir)
+        'snowmelt':              15,   # 10→15 audit 2026-05-19 (SNOTEL bağımsız doğrulama)
         'algal_bloom':           10,
         'freezing_breakup':      10,
         'sensor_drift':         -10,   # ceza: sensör sorunu, gerçek olay değil
@@ -1117,7 +1147,7 @@ EARLY_WARNING = {
     ],
 
     # Preemptive alarm (Faz 13 best-model tahmininden)
-    'wqi_preemptive_thr':  40,    # WQI < 40 ("Kötü" sınırı) tahmin → alarm
+    'wqi_preemptive_thr':  75,    # WQI > 75 ("Kötü" girişi) tahmin → alarm (yüksek WQI = bozulma)
     'cond_preemptive_thr': 800,   # Cond > 800 µS/cm tahmin → alarm
 
     # Kaskad alarm pencere genişliği (saat)
@@ -1143,4 +1173,78 @@ BEST_MODEL_FALLBACK = {
     ('Flow_cfs_mean',  1): 'sarima',   # test MAE 45.14
     ('Flow_cfs_mean',  3): 'sarima',   # test MAE 105.82
     ('Flow_cfs_mean',  7): 'sarima',   # test MAE 156.47
+}
+
+
+# ===================================================================
+# Section 16 — Mevsimsel Görünüm (13b_seasonal_outlook/)
+# ===================================================================
+# 30/60/90 gün ileri için olasılıksal kategori geçişi + nokta tahmini + sebep.
+# Faz 13 nokta forecast'i 7 günle sınırlı; bu modül climate state'lere
+# (kar paketi, ENSO, mevsimsellik) dayalı uzun ufuklu görünüm üretir.
+#
+# config.PROCESSED_SEASONAL_DIR, config.RAW_SEASONAL_DIR, config.OUT_SEASONAL_DIR
+# zaten Section 1'de tanımlı.
+
+SEASONAL_OUTLOOK = {
+    # Forecast ufukları (gün)
+    'horizons_days': [30, 60, 90],
+
+    # NRCS SNOTEL siteleri — Animas başlangıcı (Silverton + San Juan Dağları)
+    # Format: "<triplet>:<state>:<network>" (NRCS AWDB API kuralı)
+    # 632 Molas Lake (CO), 538 Mineral Creek (CO), 713 Red Mountain Pass (CO)
+    'snotel_sites': [
+        ('632:CO:SNTL', 'Molas Lake'),
+        ('538:CO:SNTL', 'Mineral Creek'),
+        ('713:CO:SNTL', 'Red Mountain Pass'),
+    ],
+
+    # NOAA CPC long-range outlook archive (30/60/90g temp + precip)
+    # 0.5° grid, monthly + seasonal issues; biz havza centroid noktasını çekeriz
+    'cpc_archive_url': 'https://ftp.cpc.ncep.noaa.gov/long/',
+
+    # NOAA PSL NIÑO 3.4 indeksi — aylık ENSO state
+    'enso_url': 'https://psl.noaa.gov/data/correlation/nina34.anom.data',
+
+    # Hedef değişkenler — Cond hariç (test setinde 1 istasyon, fizibilite altı)
+    'targets': ['WQI_mean', 'Flow_cfs_mean'],
+
+    # Climatology baseline penceresi (yıl) — son N yıl ortalaması
+    'climatology_window_years': 10,
+
+    # Skill score eşiği — bu değerin altındaki horizon "düşük güven" işaretli
+    # SS = 1 - BS_model / BS_climatology (>0 = climatology'den iyi)
+    'min_skill_score': 0.10,
+
+    # XGBoost quantile regression çıktıları (nokta + CI)
+    'category_quantiles': [0.05, 0.25, 0.5, 0.75, 0.95],
+
+    # Markov state binning
+    'snowpack_anomaly_bins': [-1.0, -0.3, 0.3, 1.0],  # SWE z-score: low/normal/high
+    'enso_state_bins':       [-0.5, 0.5],              # Niño3.4: La Niña / nötr / El Niño
+    'season_bins': {
+        'Winter':  [12, 1, 2],
+        'Spring':  [3, 4, 5],
+        'Summer':  [6, 7, 8],
+        'Fall':    [9, 10, 11],
+    },
+
+    # Dirichlet smoothing — sparse transition cells için
+    'dirichlet_alpha': 1.0,
+
+    # Cause monte carlo örnekleme (sebep dağılımı için)
+    'cause_mc_samples': 200,
+
+    # Future'da hesaplanamayan cause kategorileri (WQP/NPDES gelecekte yok)
+    'cause_disabled_future': ['lab_confirmed', 'compliance_concern'],
+
+    # Validation split — train/eval bölünmesi
+    'eval_year': 2024,             # hold-out yılı (2014-2023 train)
+    'forecast_issue_year': 2025,   # bu yıldan itibaren gerçek "ileri" forecast
+
+    # API ayarları
+    'fetch_timeout':  30,
+    'snotel_sleep':    0.5,
+    'cpc_sleep':       0.3,
+    'max_retries':     3,
 }
