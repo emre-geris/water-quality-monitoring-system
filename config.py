@@ -1196,6 +1196,18 @@ EARLY_WARNING = {
     'wqi_preemptive_thr':  75,    # WQI > 75 ("Kötü" girişi) tahmin → alarm (yüksek WQI = bozulma)
     'cond_preemptive_thr': 800,   # Cond > 800 µS/cm tahmin → alarm
 
+    # Lab event override — IV sensör yokken katastrofik lab değerleri için trump card
+    # 2026-05-22 Phase 3.1 (Bonita Peak entegrasyonu) sonrası eklendi.
+    # Gerekçe: Gold King 2015'te 09358000 Pb 71,600× CCC, Al 10,862× CCC ölçüldü ama IV
+    # sensör yoktu (anomaly_base=0). cause_boost +20 tek başına Watch (30+) eşiğine bile
+    # ulaşmıyor. CCC × N üstü lab değerleri kendi başına trump card → composite override.
+    # Akademik temel: EPA aquatic life criteria CCC = "chronic continuous concentration",
+    # >10× CCC akut tehlike, >5× CCC alarm. Sansürsüz (Detected=Y) zorunlu, DL/2 artefakt değil.
+    'lab_override_emergency_ratio': 10.0,   # CCC × 10+ → composite = max(score, 90) "Acil Durum"
+    'lab_override_alarm_ratio':      5.0,   # CCC × 5+ → composite = max(score, 75) "Alarm"
+    'lab_override_warning_ratio':    2.0,   # CCC × 2+ → composite = max(score, 55) "Uyarı"
+    'lab_override_window_days':      7,     # lab numune ± N gün için aktif (anomalinin etkisi geniş)
+
     # Kaskad alarm pencere genişliği (saat)
     'cascade_window_pre_hours':  2,    # tahmini varış öncesi tolerans
     'cascade_window_post_hours': 6,    # tahmini varış sonrası tolerans
