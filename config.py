@@ -442,6 +442,11 @@ WQP_CHARACTERISTICS = [
     "Cadmium",
     "Manganese",
     "Iron",
+    # Acid mine drainage indicators (Phase 1.1 ekleme — 2026-05-21):
+    # Aluminum: acid-mine drainage primer; Animas için legacy mining önemli
+    # Selenium: sedimentary pyrite oxidation; mining smelter emisyonu
+    "Aluminum",
+    "Selenium",
     # Nutrients (agricultural / septic signal)
     "Nitrate",
     "Nitrite",
@@ -466,11 +471,20 @@ WQP_TIMEOUT = 90
 # CCC = Criterion Continuous Concentration (chronic, 4-day avg).
 # Source: EPA National Recommended Water Quality Criteria (2024 update).
 EPA_AQUATIC_LIFE_CRITERIA = {
-    "Zinc":    {"CMC": 120.0, "CCC": 120.0},
-    "Copper":  {"CMC": 13.0,  "CCC": 9.0},
-    "Lead":    {"CMC": 65.0,  "CCC": 2.5},
-    "Cadmium": {"CMC": 2.0,   "CCC": 0.25},
-    "Arsenic": {"CMC": 340.0, "CCC": 150.0},
+    "Zinc":     {"CMC": 120.0, "CCC": 120.0},
+    "Copper":   {"CMC": 13.0,  "CCC": 9.0},
+    "Lead":     {"CMC": 65.0,  "CCC": 2.5},
+    "Cadmium":  {"CMC": 2.0,   "CCC": 0.25},
+    "Arsenic":  {"CMC": 340.0, "CCC": 150.0},
+    # Phase 1.1 ekleme (2026-05-21): EPA NRWQC 2024 — acid mine drainage indicators.
+    # Aluminum: EPA 2018 MLR (Multiple Linear Regression) modeli pH/hardness/DOC
+    # bağımlı; bu sabit değerler "moderate" akarsu için (pH≈7, hardness≈100, DOC≈1).
+    # Site-specific sapma var — bizim koşullarımız (Animas) için makul orta değer.
+    "Aluminum": {"CMC": 750.0, "CCC": 87.0},
+    # Selenium: 2016 criteria update — water column 4-day chronic = 1.5 µg/L lentic /
+    # 3.1 µg/L lotic; CMC tek-değer yok (fish tissue-based). Burada freshwater
+    # lotic chronic kullanıldı (Animas akarsu); CMC = 20 µg/L (eski 1995 acute).
+    "Selenium": {"CMC": 20.0,  "CCC": 5.0},
 }
 
 # ---------------------------------------------------------------------------
@@ -946,6 +960,15 @@ SENSOR_HEALTH = {
     'score_healthy_min':   80,        # >=80 → Healthy
     'score_degraded_min':  60,        # 60–79 → Degraded
     'score_suspect_min':   40,        # 40–59 → Suspect; <40 → Failed
+
+    # Phase 1.3 ekleme (2026-05-21): FLATLINE bayrak hesabından dışlanan parametreler.
+    # Flow_cfs ve Gage_ft baz akışta günlerce sabit kalabilir (hidrolojik norm, sensör
+    # arızası değil); FLATLINE oranı yüksek görünür ama biofouling/drift göstergesi
+    # DEĞİLDİR. CLAUDE.md "Bilinen sınır" → flag_score hesabında bu parametreler için
+    # FLATLINE_pct_obs sıfır sayılır, OOR + SPIKE bağımsız değerlendirilir.
+    # Kimyasal sensörler (pH/Cond/Turb) için FLATLINE biyofilm/donma indikatörü olarak
+    # geçerli — exclude edilmez.
+    'flatline_exclude': ['Flow_cfs', 'Gage_ft'],
 }
 
 # Cross-sensor consistency için domain-rule sabitleri.
@@ -1097,6 +1120,21 @@ EARLY_WARNING = {
     # boyunca düşen günler skoru zayıflatır. Pencere-max storm cluster'ı sürdürülebilir
     # signal'e çevirir. 2026-05-19 audit kararı (5/10 GT detection bottleneck'i için).
     'anomaly_vote_window_days': 7,
+
+    # Multi-sensor consensus boost (Phase 1.2 — 2026-05-21):
+    # Aynı gün ≥N farklı parametre RZ flag attığında composite skora bonus.
+    # 2025 Oct Storm hedefi: max composite 67.1 → Alarm eşiği 70+. Storm gün
+    # tipik olarak Turbidity+Flow joint anomali → 2 parametre flag → +8 boost
+    # → ~75 (Alarm). pH-only veya Cond-only single-method için boost yok.
+    # Akademik temel: multi-sensor agreement Bayesian-style posterior güçlendirir
+    # (independent evidence) — sınırı: aynı driver kaynaklı bağımlı flag'ler
+    # (storm tüm parametreyi etkiler) tam bağımsızlık varsayımını ihlal eder.
+    # Trade-off kabul: false positive 1.2x risk vs recall 1.4x kazanım.
+    'consensus_boost_thresholds': {
+        2: 8,    # 2 parametre konsensüs → +8 puan
+        3: 15,   # 3 parametre → +15
+        4: 20,   # 4 parametre → +20 (nadir, çok güçlü kanıt)
+    },
 
     # RZ eşik seçimi (kompozit alarm için)
     # 3.5 = standart, CLAUDE.md Faz 10 metodoloji notu

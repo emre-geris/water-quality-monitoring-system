@@ -1,7 +1,7 @@
 ========================================================================
 FAZ 14 — ERKEN UYARI MOTORU RAPORU
 ========================================================================
-Üretim tarihi: 2026-05-20 20:17
+Üretim tarihi: 2026-05-21 19:02
 Veri aralığı: 2014-01-01 → 2026-05-02
 İstasyon sayısı: 9 (Animas River zinciri)
 Toplam günlük kayıt: 37,230
@@ -16,14 +16,14 @@ YAPILAN İŞ:
 ------------------------------------------------------------------------
 ALARM SEVİYESİ DAĞILIMI
 ------------------------------------------------------------------------
-  Yok         : 34,500 satır (92.67%)
+  Yok         : 34,456 satır (92.55%)
   Gözlem      :  1,413 satır ( 3.80%)
-  Uyarı       :  1,177 satır ( 3.16%)
-  Alarm       :    131 satır ( 0.35%)
-  Acil Durum  :      9 satır ( 0.02%)
+  Uyarı       :  1,189 satır ( 3.19%)
+  Alarm       :    155 satır ( 0.42%)
+  Acil Durum  :     17 satır ( 0.05%)
 
 ------------------------------------------------------------------------
-10 GROUND-TRUTH OLAY VALIDATION (başarı: 7/10)
+10 GROUND-TRUTH OLAY VALIDATION (başarı: 8/10)
 ------------------------------------------------------------------------
   ✓ 2014 Sonbahar Storm            beklenen=Uyarı      tetiklenen=Uyarı      lead=+7d
   ✗ 2015 Muson olayları            beklenen=Uyarı      tetiklenen=Gözlem     lead=-2d
@@ -34,21 +34,21 @@ ALARM SEVİYESİ DAĞILIMI
   ✓ 2019 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Alarm      lead=-15d
   ✓ 2019 Storm                     beklenen=Uyarı      tetiklenen=Uyarı      lead=-7d
   ✓ 2022 Monsoon                   beklenen=Uyarı      tetiklenen=Alarm      lead=-11d
-  ✗ 2025 Ekim Storm                beklenen=Alarm      tetiklenen=Uyarı      lead=+0d
+  ✓ 2025 Ekim Storm                beklenen=Alarm      tetiklenen=Alarm      lead=+0d
 
 ------------------------------------------------------------------------
 PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
 ------------------------------------------------------------------------
-  Optimum F1 eşiği: 52 (P=0.13, R=0.17, F1=0.14)
+  Optimum F1 eşiği: 58 (P=0.16, R=0.14, F1=0.15)
   Default Gözlem eşiği (30): P=0.08, R=0.24, F1=0.13
 
 ------------------------------------------------------------------------
 FINAL ALARM TİMELİNE ÖZETİ
 ------------------------------------------------------------------------
-  cascade     : 5,614 alarm
-  current     : 2,730 alarm
+  cascade     : 5,758 alarm
+  current     : 2,774 alarm
   preemptive  : 331 alarm
-  TOPLAM:      8,675 alarm (3 tür birleşik)
+  TOPLAM:      8,863 alarm (3 tür birleşik)
 
 ------------------------------------------------------------------------
 ÖNERİLER
