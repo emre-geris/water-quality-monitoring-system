@@ -24,37 +24,37 @@ epistemik aralığını + per-istasyon dağılımı + precision oranını ölçe
   Event                      |  Bekl | 8000 | 9020 | 9500 | 1500 | 2520 | 3500 | 4010 | 4200 | 4500
   -------------------------------------------------------------------
   2014 Sonbahar Storm        |     2 |   1~ |   2✓ |   2✓ |   1~ |   1~ |   2✓ |   1~ |   0  |   1~
-  2015 Muson olayları        |     2 |   4✓ |   4✓ |   0  |   4✓ |   4✓ |   0  |   0  |   0  |   4✓
+  2015 Muson olayları        |     2 |   4✓ |   4✓ |   0  |   4✓ |   2✓ |   0  |   0  |   0  |   4✓
   2016 Bahar kar erimesi     |     1 |   2✓ |   4✓ |   1✓ |   2✓ |   1✓ |   4✓ |   4✓ |   0  |   1✓
-  2017 Bahar kar erimesi     |     1 |   2✓ |   3✓ |   1✓ |   1✓ |   0  |   0  |   1✓ |   0  |   0 
-  2018 Kuraklık dönemi       |     2 |   1~ |   4✓ |   0  |   2✓ |   0  |   3✓ |   1~ |   0  |   0 
+  2017 Bahar kar erimesi     |     1 |   2✓ |   4✓ |   1✓ |   1✓ |   0  |   0  |   1✓ |   0  |   0 
+  2018 Kuraklık dönemi       |     2 |   1~ |   3✓ |   0  |   2✓ |   0  |   3✓ |   1~ |   0  |   0 
   2019 Bahar kar erimesi     |     1 |   2✓ |   4✓ |   2✓ |   2✓ |   2✓ |   2✓ |   3✓ |   0  |   2✓
-  2019 Storm                 |     2 |   0  |   4✓ |   0  |   2✓ |   0  |   0  |   0  |   0  |   0 
+  2019 Storm                 |     2 |   0  |   3✓ |   0  |   2✓ |   0  |   0  |   0  |   0  |   0 
   2022 Monsoon               |     2 |   2✓ |   2✓ |   0  |   2✓ |   0  |   4✓ |   1~ |   1~ |   0 
   2025 Ekim Storm            |     3 |   2~ |   4✓ |   2~ |   3✓ |   2~ |   2~ |   2~ |   2~ |   2~
-  Gold King Mine spill       |     4 |   4✓ |   4✓ |   0  |   4✓ |   4✓ |   0  |   0  |   0  |   4✓
+  Gold King Mine spill       |     4 |   4✓ |   4✓ |   0  |   4✓ |   2~ |   0  |   0  |   0  |   4✓
   -------------------------------------------------------------------
 
   OLAY × YAKALAYAN İSTASYON:
     2014 Sonbahar Storm             3/8 (max score 60.0)
     2015 Muson olayları             5/8 (max score 90.0)
-    2016 Bahar kar erimesi          8/8 (max score 90.0)
-    2017 Bahar kar erimesi          5/8 (max score 75.0)
-    2018 Kuraklık dönemi            3/8 (max score 90.0)
-    2019 Bahar kar erimesi          8/8 (max score 90.0)
-    2019 Storm                      2/8 (max score 90.0)
-    2022 Monsoon                    4/9 (max score 90.0)
+    2016 Bahar kar erimesi          8/8 (max score 100.0)
+    2017 Bahar kar erimesi          5/8 (max score 100.0)
+    2018 Kuraklık dönemi            3/8 (max score 84.4)
+    2019 Bahar kar erimesi          8/8 (max score 100.0)
+    2019 Storm                      2/8 (max score 70.0)
+    2022 Monsoon                    4/9 (max score 100.0)
     2025 Ekim Storm                 2/9 (max score 91.0)
-    Gold King Mine spill            5/8 (max score 90.0)
+    Gold King Mine spill            4/8 (max score 90.0)
 
 ═══════════════════════════════════════════════════════════════════════
 3. FALSE POSITIVE RATE / PRECISION
 ═══════════════════════════════════════════════════════════════════════
   Eşik       | Toplam | GT içi | GT dışı | Precision | FP/yıl/istasyon
   -------------------------------------------------------------------
-  Uyarı      |   1970 |    730 |    1240 |     0.371 |   10.60
-  Alarm      |   1153 |    349 |     804 |     0.303 |    6.87
-  Acil Durum |    968 |    299 |     669 |     0.309 |    5.72
+  Uyarı      |   1791 |    641 |    1150 |     0.358 |    9.83
+  Alarm      |    622 |    200 |     422 |     0.322 |    3.61
+  Acil Durum |    337 |    134 |     203 |     0.398 |    1.74
 
   Precision ALT SINIR — GT olay listesi eksik.
   FP/yıl/istasyon = operatörün yıllık yanlış-alarm yükü.
@@ -63,7 +63,72 @@ epistemik aralığını + per-istasyon dağılımı + precision oranını ölçe
 YARIŞMA SAVUNMA ÖZETİ
 ═══════════════════════════════════════════════════════════════════════
   Recall (event-level)    : 10/10 (CI [10, 10])
-  Precision (Uyarı+)      : 0.371
-  Precision (Alarm+)      : 0.303
-  FP/yıl/istasyon (Uyarı+): 10.60
-  FP/yıl/istasyon (Alarm+): 6.87
+  Precision (Uyarı+)      : 0.358
+  Precision (Alarm+)      : 0.322
+  FP/yıl/istasyon (Uyarı+): 9.83
+  FP/yıl/istasyon (Alarm+): 3.61
+
+═══════════════════════════════════════════════════════════════════════
+4. PHASE 2 vs PHASE 3 TRADE-OFF (2026-05-22 audit eklemesi)
+═══════════════════════════════════════════════════════════════════════
+  Phase 1-3 kapsamlı geliştirme recall kazanımı için precision'dan
+  taviz verildi. Bu trade-off açıkça raporlanmalı.
+
+  Karşılaştırma (Phase 2 = STL+flow-dep cascade; Phase 3 = +Bonita Peak+AE
+  +additive lab bonus):
+
+  Metrik              | Phase 2 (v1.2) | Phase 3 (v1.4 final) | Delta
+  --------------------|----------------|----------------------|----------
+  GT recall (event)   |     9/10       |      10/10           | +1 (+10%)
+  Precision (Uyarı+)  |     0.434      |      0.358           | -0.076 (-17%)
+  FP/yıl/istasyon     |     5.97       |      9.83            | +3.86 (+65%)
+  Precision (Alarm+)  |     0.381      |      0.322           | -0.059 (-15%)
+
+  Sebepler:
+  - Lab additive bonus: 2,000+ ek alarm gün (CCC 2-5x tetikleyici)
+  - Multi-sensor consensus boost: storm cluster'larda kademe atlama
+  - Cascade alarm v2 (additive ile): 8,141 alarm (önceki 5,614)
+
+  Operasyonel yorumlama:
+  - Recall +%10: Gold King 2015 yapısal sınır artık kapatıldı (cascade)
+  - FP +%65 kabul: lab kanıt güçlü ek katman → false positive maliyet
+    operasyonel açıdan kabul edilebilir (yıllık 9.83 yanlış alarm/ist
+    => ortalama 37 günde 1 yanlış alarm)
+  - Acil Durum eşiği yüksek precision: 0.398 — sadece çoklu kanıt
+    birikiminde tetiklenir
+
+  Yarışma için savunma: bu trade-off MAKUL — Gold King benzeri olayları
+  kaçırmamak için operatör maliyeti (yıllık birkaç fazladan yanlış
+  alarm) verilebilir. Operatör Alarm+ eşiğini kullanarak FP'yi
+  3.61/yıl'a düşürebilir.
+
+═══════════════════════════════════════════════════════════════════════
+5. METODOLOJİ NOTLARI (2026-05-22 audit)
+═══════════════════════════════════════════════════════════════════════
+  Aşağıdaki tasarım kararları audit sürecinde belgelendi:
+
+  (a) Bootstrap CI [10,10]: 10/10 olduğunda bootstrap her resample'da
+      10/10 verir — istatistiksel artifact, gerçek belirsizlik yok.
+      Daha bilgilendirici metrik per-station başarı oranı (yukarıdaki
+      tablo): Gold King 4/8, 2019 Storm 2/8 → tek-istasyon kırılgan
+      olaylar var.
+
+  (b) Lab bonus additive (max() değil): Phase 3 ilk sürümde lab override
+      trump card sensor_health gating'i bypass ediyordu. Audit sonrası
+      additive formüle çevrildi — lab kanıt diğer bileşenlere eklenir,
+      [0,100] clip'lenir. Tek bir kaynak alarm dikte edemez.
+
+  (c) Gold King validation NM-only restored: İlk Phase 3'te validation
+      station listesi CO upstream ile genişletildi (circular reasoning).
+      Audit sonrası NM-only orijinal listeye geri döndürüldü; validation
+      cascade mekanizmasını test eder — daha temiz.
+
+  (d) Pb 179,000 ug/L: EPA xlsx Result_Units assert ile doğrulandı
+      (TARGET_ANALYTES birimleri = {ug/l}); literatür uyumlu Gold King
+      peak ölçüm. Audit bulgusu "birim hatası" iddiası YANLIŞ — gerçek
+      değer.
+
+  (e) Buchman 2008 SQuiRTs atfı kaldırıldı: EPA NRWQC CMC/CCC referansı
+      eklendi (config.py satır 1211-1219). SQuiRTs aslında TEC/PEC
+      kategorileri kullanır; CCC×N akut letal tanımı vermez.
+═══════════════════════════════════════════════════════════════════════

@@ -1203,17 +1203,28 @@ EARLY_WARNING = {
     'wqi_preemptive_thr':  75,    # WQI > 75 ("Kötü" girişi) tahmin → alarm (yüksek WQI = bozulma)
     'cond_preemptive_thr': 800,   # Cond > 800 µS/cm tahmin → alarm
 
-    # Lab event override — IV sensör yokken katastrofik lab değerleri için trump card
-    # 2026-05-22 Phase 3.1 (Bonita Peak entegrasyonu) sonrası eklendi.
-    # Gerekçe: Gold King 2015'te 09358000 Pb 71,600× CCC, Al 10,862× CCC ölçüldü ama IV
-    # sensör yoktu (anomaly_base=0). cause_boost +20 tek başına Watch (30+) eşiğine bile
-    # ulaşmıyor. CCC × N üstü lab değerleri kendi başına trump card → composite override.
-    # Akademik temel: EPA aquatic life criteria CCC = "chronic continuous concentration",
-    # >10× CCC akut tehlike, >5× CCC alarm. Sansürsüz (Detected=Y) zorunlu, DL/2 artefakt değil.
-    'lab_override_emergency_ratio': 10.0,   # CCC × 10+ → composite = max(score, 90) "Acil Durum"
-    'lab_override_alarm_ratio':      5.0,   # CCC × 5+ → composite = max(score, 75) "Alarm"
-    'lab_override_warning_ratio':    2.0,   # CCC × 2+ → composite = max(score, 55) "Uyarı"
-    'lab_override_window_days':      7,     # lab numune ± N gün için aktif (anomalinin etkisi geniş)
+    # Lab event additive bonus — IV sensör yokken katastrofik lab değerleri için ek kanıt katmanı
+    # 2026-05-22 Phase 3.1 eklendi; 2026-05-22 audit sonrası additive formüle çevrildi.
+    # Eski tasarım: `composite = max(composite, override_score)` — sensor_health gating'i bypass
+    # ediyordu (single-component trump card). Yeni tasarım: bonus diğer bileşenlere EKLENİR ve
+    # composite [0,100] clip'lenir; sensor_health gating anomaly_base × sensor_health tarafında
+    # çalışmaya devam eder, lab kanıt bağımsız ek kanıt katmanı olarak girer.
+    #
+    # Akademik temel: EPA NRWQC iki ambient eşik tanımlar — CMC (Criterion Maximum Concentration,
+    # 1-saat akut) ve CCC (Criterion Continuous Concentration, 4-gün kronik). Çoğu metal için
+    # CMC/CCC oranı ~2-10×; bu yüzden CCC×10 üstü ölçüm pratik olarak akut CMC eşiğinin de
+    # üstündedir. CCC×100 üstü ölçümler tek başına olay-tetikleyici (Gold King 09358000
+    # 2015-08-05'te Pb 71,600× CCC; literatür uyumlu Cement Creek confluence peak). Sansürsüz
+    # (Detected=Y) zorunlu — DL/2 imputed kayıtlar override için kullanılmaz.
+    'lab_bonus_catastrophic_ratio': 100.0,  # CCC × 100+ → +90 puan (Gold King benzeri letal)
+    'lab_bonus_catastrophic_score':  90,
+    'lab_bonus_severe_ratio':        10.0,  # CCC × 10+ → +60 puan (akut)
+    'lab_bonus_severe_score':        60,
+    'lab_bonus_high_ratio':           5.0,  # CCC × 5+ → +40 puan (alarm)
+    'lab_bonus_high_score':          40,
+    'lab_bonus_moderate_ratio':       2.0,  # CCC × 2+ → +20 puan (uyarı)
+    'lab_bonus_moderate_score':      20,
+    'lab_override_window_days':       7,    # lab numune ± N gün için aktif (anomalinin etkisi geniş)
 
     # Kaskad alarm pencere genişliği (saat)
     'cascade_window_pre_hours':  2,    # tahmini varış öncesi tolerans
