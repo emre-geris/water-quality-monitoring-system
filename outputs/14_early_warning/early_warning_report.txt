@@ -1,7 +1,7 @@
 ========================================================================
 FAZ 14 — ERKEN UYARI MOTORU RAPORU
 ========================================================================
-Üretim tarihi: 2026-05-22 13:33
+Üretim tarihi: 2026-05-22 21:47
 Veri aralığı: 2014-01-01 → 2026-05-02
 İstasyon sayısı: 9 (Animas River zinciri)
 Toplam günlük kayıt: 37,230
@@ -16,11 +16,11 @@ YAPILAN İŞ:
 ------------------------------------------------------------------------
 ALARM SEVİYESİ DAĞILIMI
 ------------------------------------------------------------------------
-  Yok         : 33,706 satır (90.53%)
-  Gözlem      :  1,733 satır ( 4.65%)
-  Uyarı       :  1,169 satır ( 3.14%)
-  Alarm       :    285 satır ( 0.77%)
-  Acil Durum  :    337 satır ( 0.91%)
+  Yok         : 33,621 satır (90.31%)
+  Gözlem      :  1,794 satır ( 4.82%)
+  Uyarı       :  1,174 satır ( 3.15%)
+  Alarm       :    298 satır ( 0.80%)
+  Acil Durum  :    343 satır ( 0.92%)
 
 ------------------------------------------------------------------------
 10 GROUND-TRUTH OLAY VALIDATION (başarı: 10/10)
@@ -40,15 +40,15 @@ ALARM SEVİYESİ DAĞILIMI
 PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
 ------------------------------------------------------------------------
   Optimum F1 eşiği: 20 (P=0.08, R=0.45, F1=0.14)
-  Default Gözlem eşiği (30): P=0.08, R=0.28, F1=0.12
+  Default Gözlem eşiği (30): P=0.08, R=0.29, F1=0.12
 
 ------------------------------------------------------------------------
 FINAL ALARM TİMELİNE ÖZETİ
 ------------------------------------------------------------------------
-  cascade     : 8,141 alarm
-  current     : 3,524 alarm
-  preemptive  : 331 alarm
-  TOPLAM:      11,996 alarm (3 tür birleşik)
+  cascade     : 8,095 alarm
+  current     : 3,609 alarm
+  preemptive  : 7 alarm
+  TOPLAM:      11,711 alarm (3 tür birleşik)
 
 ------------------------------------------------------------------------
 ÖNERİLER
