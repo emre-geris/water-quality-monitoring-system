@@ -1,17 +1,18 @@
 ========================================================================
 FAZ 14 — ERKEN UYARI MOTORU RAPORU
 ========================================================================
-Üretim tarihi: 2026-05-22 21:47
+Üretim tarihi: 2026-05-22 22:05
 Veri aralığı: 2014-01-01 → 2026-05-02
 İstasyon sayısı: 9 (Animas River zinciri)
 Toplam günlük kayıt: 37,230
 
 YAPILAN İŞ:
-  - Faz 10 anomali (RZ + IF + Mahalanobis) → çoklu yöntem oylama
-  - Faz 11 sebep atribüsyonu → cause_boost (lab+20, storm+10 vb.)
-  - Faz 12 sensor health → sensor_health_weight gating (Failed = 0)
-  - Faz 13 forecasting → per-horizon best model preemptive alarms
-  - Faz 5 travel time → kaskad alarm pencereleri (0.2–20.4h)
+  - Faz 10 anomali (RZ + IF + Mahalanobis + STL + Autoencoder) -> 5-method cause-aware vote
+  - Faz 11 sebep atribusyonu -> cause_boost (lab+20, storm+15 vb.); causal nbh (audit B3)
+  - Faz 12 sensor health -> sensor_health_weight gating (Failed = 0)
+  - Faz 13 forecasting -> per-(target,horizon) val-MAE best model (audit B1)
+  - Faz 5 travel time -> kaskad alarm pencereleri (0.2-20.4h)
+  - Faz 08/05 EPA Bonita Peak lab arsivi -> lab_bonus additive (Phase 3.1 + audit A4)
 
 ------------------------------------------------------------------------
 ALARM SEVİYESİ DAĞILIMI
@@ -23,18 +24,18 @@ ALARM SEVİYESİ DAĞILIMI
   Acil Durum  :    343 satır ( 0.92%)
 
 ------------------------------------------------------------------------
-10 GROUND-TRUTH OLAY VALIDATION (başarı: 10/10)
+10 GROUND-TRUTH VALIDATION (B4 disaggregated): 10/10 current+cascade, 9/10 current-only
 ------------------------------------------------------------------------
-  ✓ 2014 Sonbahar Storm            beklenen=Uyarı      tetiklenen=Uyarı      lead=+7d
-  ✓ 2015 Muson olayları            beklenen=Uyarı      tetiklenen=Acil Durum lead=+7d
-  ✓ Gold King Mine spill           beklenen=Acil Durum tetiklenen=Acil Durum lead=-7d
-  ✓ 2016 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Acil Durum lead=-3d
-  ✓ 2017 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Acil Durum lead=+7d
-  ✓ 2018 Kuraklık dönemi           beklenen=Uyarı      tetiklenen=Alarm      lead=-37d
-  ✓ 2019 Bahar kar erimesi         beklenen=Gözlem     tetiklenen=Acil Durum lead=-10d
-  ✓ 2019 Storm                     beklenen=Uyarı      tetiklenen=Alarm      lead=-7d
-  ✓ 2022 Monsoon                   beklenen=Uyarı      tetiklenen=Acil Durum lead=+2d
-  ✓ 2025 Ekim Storm                beklenen=Alarm      tetiklenen=Acil Durum lead=+0d
+  cur[+] cas[+] 2014 Sonbahar Storm            beklenen=Uyarı      max=Uyarı      lead=+7d
+  cur[+] cas[+] 2015 Muson olayları            beklenen=Uyarı      max=Acil Durum lead=+7d
+  cur[-] cas[+] Gold King Mine spill           beklenen=Acil Durum max=Acil Durum lead=-7d
+  cur[+] cas[+] 2016 Bahar kar erimesi         beklenen=Gözlem     max=Acil Durum lead=-3d
+  cur[+] cas[+] 2017 Bahar kar erimesi         beklenen=Gözlem     max=Acil Durum lead=+7d
+  cur[+] cas[+] 2018 Kuraklık dönemi           beklenen=Uyarı      max=Alarm      lead=-37d
+  cur[+] cas[+] 2019 Bahar kar erimesi         beklenen=Gözlem     max=Acil Durum lead=-10d
+  cur[+] cas[+] 2019 Storm                     beklenen=Uyarı      max=Alarm      lead=-7d
+  cur[+] cas[+] 2022 Monsoon                   beklenen=Uyarı      max=Acil Durum lead=+2d
+  cur[+] cas[+] 2025 Ekim Storm                beklenen=Alarm      max=Acil Durum lead=+0d
 
 ------------------------------------------------------------------------
 PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
@@ -43,25 +44,34 @@ PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
   Default Gözlem eşiği (30): P=0.08, R=0.29, F1=0.12
 
 ------------------------------------------------------------------------
-FINAL ALARM TİMELİNE ÖZETİ
+FINAL ALARM TIMELINE OZETI (v1 - bu notebook)
 ------------------------------------------------------------------------
   cascade     : 8,095 alarm
   current     : 3,609 alarm
   preemptive  : 7 alarm
-  TOPLAM:      11,711 alarm (3 tür birleşik)
+  TOPLAM:      11,711 alarm (3 tur birlesik: current + cascade + preemptive)
+  Not: 14/04 seasonal_preemptive eklemesi sonrasi final_alarm_timeline_v2.parquet 348 alarm daha icerir.
 
 ------------------------------------------------------------------------
-ÖNERİLER
+GOZLEMLER ve KARARLAR
 ------------------------------------------------------------------------
-1. Gold King 2015: yapısal sensör boşluğu (lab_confirmed tetiklenmiyor)
-   — beklenen davranış, framework hatası değil.
-2. 2019 Storm: Robust-Z 30g penceresinde 1-2 gün flag → tüm detection katmanı problem.
-   Faz 10 iyileştirmesi (sustained storm detector) gerekli.
-3. Preemptive alarm threshold (WQI<40, Cond>800) konservatif. Daha agresif (50, 600)
-   recall arttırır ama false positive de yükselir — operasyonel tradeoff.
-4. Kaskad alarm büyük operasyonel değer: alt akış için 0.2-20h önceden uyarı.
-   Anomali yayılım dinamiklerini modelleyen alarm öncülü, jüri için anlatılabilir.
-5. Naif ensemble yerine per-(target, horizon) best model lookup uygulandı (Faz 13 bulgusu).
+1. Gold King 2015: Phase 3.1 EPA Bonita Peak lab arsivi + Faz A4 lab additive bonus +
+   cascade union ile YAKALANDI (Acil Durum, cascade-only). Onceki "yapisal sensor boslugu"
+   notu artik gecerli degil; cascade mekanizmasi olay penceresini cozdu.
+2. 2019 Storm + 2014 Storm: Phase 1.2 multi-sensor consensus boost + cause-aware
+   driver-aware weight selection ile Alarm seviyesine cikti.
+3. Preemptive alarm threshold (WQI>75, Cond>800): 2026-05-19 audit yon duzeltmesi
+   sonrasi (yuksek WQI = bozulma) dogru calisiyor. B1 val_mae model secimi sonrasi
+   konservatif modeller kullaniliyor; preemptive alarm sayisi az ancak cascade + seasonal
+   recall hedefini koruyor (GT 10/10 current+cascade).
+4. Kaskad alarm yuksek operasyonel deger: alt akis icin 0.2-20h onceden uyari +
+   Gold King-tipi lokal lab event'lerini downstream'e yayma kapasitesi.
+5. Audit Faz A (Phase 3 metodoloji) + Faz B (overfitting duzeltmeleri) sonrasi pipeline:
+   - 5 anomaly methods (RZ + IF + Mahalanobis + STL + Autoencoder)
+   - 6-component composite alarm formula (anomaly x sensor + cause + wqi + consensus + lab)
+   - val_mae model selection (test set hold-out, Cawley & Talbot 2010)
+   - STL fold-aware fit + causal neighborhood features (no future leakage)
+   - Disaggregated recall raporu (current-only vs current+cascade)
 
-SONRAKİ FAZ: 15_dashboard/ — FastAPI + React + Leaflet.js demo (proje son fazı)
+SONRAKI FAZ: 15_dashboard/ - FastAPI + React + Leaflet.js demo (proje son fazi)
 ========================================================================

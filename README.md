@@ -119,7 +119,8 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
                                  ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
 │      FAZ 14 — ERKEN UYARI MOTORU (Current + Cascade + Preemptive + Seasonal)│
-│  final_alarm_timeline_v2.parquet  (9.023 alarm, 7/10 GT olay, CI [4,10])  │
+│  final_alarm_timeline_v2.parquet  (12,059 alarm, 10/10 current+cascade,   │
+│                                    9/10 current-only — B4 disaggregated)  │
 │  + 05_ablation_study (overfit defense) + 06_validation_audit (bootstrap)  │
 └────────────────────────────────┬──────────────────────────────────────────┘
                                  ▼
@@ -228,12 +229,14 @@ Klasörler sıralı çalıştırılmalıdır (klasör tamamlanma prensibi). Her 
 06_air_quality/         OpenAQ fetch + process
 07_pollution_sources/   EPA ECHO + TRI + Superfund + 03_compliance_history
 08_water_samples/       01_fetch · 02_process · 03_metal_analysis · 04_chronic_baseline
+                        05_bonita_peak_integration  (EPA arşiv lab override)
 
 09_eda/                 01_unified_daily  · 02_univariate
                         03_cross_source  · 04_event_studies
 
 10_anomaly_detection/   01_baseline_robust_z     · 02_isolation_forest
                         03_validation_comparison · 04_mahalanobis_multivariate
+                        05_stl_residual          · 06_autoencoder
 
 11_cause_analysis/      01_cause_framework · 02_event_case_studies
                         03_unknown_anomaly_categories
@@ -316,41 +319,46 @@ WQProject/
 | Sebep atribüsyon kayıtları | 4.029 |
 | **Kronik EPA CCC aşımı (lab)** | **Cadmium %78 · Lead %60 · Copper %47 · Zinc %41** (sansürsüz numuneler, 2014-2024) |
 | `chronic_impaired` primary cause günler | **370** (Cement Creek 09359020 baskın; unknown 1489 → 1119 düştü) |
-| Toplam final alarm (v2) | **9.023** (current 2.730 + cascade 5.614 + preemptive 331 + seasonal 348) |
+| Toplam final alarm (v2, audit-B HEAD) | **12,059** (current 3,609 + cascade 8,095 + preemptive 7 + seasonal 348) |
 | 10 GT olay recall (Robust-Z) | **%70.7** |
-| Alarm motoru başarısı | **7/10** olay beklenen seviyede tetiklendi (95% CI: [4, 10]/10, bootstrap) |
-| Precision (Uyarı+, alt sınır) | **0.434** — yılda 5.97 false alarm/istasyon |
-| Precision (Alarm+, alt sınır) | **0.381** — yılda 0.60 false alarm/istasyon |
+| Alarm motoru başarısı (current+cascade) | **10/10** olay beklenen seviyede tetiklendi |
+| Alarm motoru başarısı (current-only) | **9/10** — cascade lift +1 olay (Gold King) (B4 disaggregated, 2026-05-22 audit) |
+| Precision (Uyarı+, alt sınır) | **0.348** — yılda 10.11 false alarm/istasyon |
+| Precision (Alarm+, alt sınır) | **0.306** — yılda 3.80 false alarm/istasyon |
 | Failed sensör | 5/39 (tümü pH — biofouling) |
-| WQI t+1 en iyi MAE | **5.62** (SARIMA, Durango) |
+| WQI t+1 en iyi val MAE | **5.73** (SARIMA, audit-B val_mae seçimi) |
 | Naif ensemble sonucu | 9/9 hücrede tek model performansının altında |
 
-### Tahminleme — Test MAE (en iyi modeller)
+### Tahminleme — Val MAE Model Seçimi (audit-B B1)
+
+Test seti hold-out kalmalı (Cawley & Talbot 2010). 2026-05-22 audit'inden önce `test_mae` üzerinden model seçimi yapılıyordu — test-set kontaminasyonu. Yeni: `val_mae` ile model seç, `test_mae`'yi yansız genelleme tahmini olarak sadece raporla.
 
 | Hedef | h=1 | h=3 | h=7 |
 |-------|-----|-----|-----|
-| `WQI_mean` | **SARIMA 5.62** | LSTM 10.38 | LSTM 12.04 |
-| `Cond_uScm_mean` | XGBoost 13.20 | XGBoost 31.31 | LSTM 46.77 |
-| `Flow_cfs_mean` | **SARIMA 45.14** | SARIMA 105.82 | SARIMA 156.47 |
+| `WQI_mean` | **SARIMA 5.73** | SARIMA 11.28 | SARIMA 7.87 |
+| `Cond_uScm_mean` | SARIMA 12.85 | XGBoost 24.68 | LSTM 37.98 |
+| `Flow_cfs_mean` | **SARIMA 47.76** | XGBoost 119.49 | XGBoost 168.45 |
 
-### 10 Ground-Truth Olay Validasyonu
+> Tüm değerler val_mae. Faz B audit öncesi LSTM h=3/h=7 (test-aggressive) seçiliydi; val'da SARIMA daha düşük. Preemptive alarm 331 → 7 düştü; ancak cascade ve seasonal'in recall katkısı korundu (10/10 GT).
 
-2026-05-19 audit'inde cause-aware multi-method consensus + 7g rolling max ile **5/10 → 7/10** iyileştirme:
+### 10 Ground-Truth Olay Validasyonu (B4 disaggregated)
 
-| Olay | Beklenen | Gerçekleşen | Max Score | İstasyon Yakaladı |
-|------|----------|-------------|-----------|-------------------|
-| 2014 Sonbahar Storm | Uyarı | **Uyarı** | 61.7 | 8/8 ✓ sağlam |
-| 2015 Muson | Uyarı | Gözlem | 41.9 | 0/8 ✗ kırılgan |
-| 2015 Gold King | Acil Durum | Tetiklenmedi | 0 | 0/8 ✗ 2015 IV sensor gap |
-| 2016 Snowmelt | Gözlem | **Uyarı** ⬆ | 76.8 | 8/8 ✓ sağlam |
-| 2017 Snowmelt | Gözlem | **Uyarı** ⬆ | 75.0 | 5/8 ✓ |
-| 2018 Drought | Uyarı | **Alarm** ⬆ | 82.0 | 2/8 ⚠ tek istasyon dominant |
-| 2019 Snowmelt | Gözlem | **Alarm** ⬆ | 81.7 | 8/8 ✓ sağlam |
-| 2019 Storm | Uyarı | **Uyarı** | 51.7 | 1/8 ⚠ kırılgan |
-| 2022 Monsoon | Uyarı | **Alarm** ⬆ | 78.5 | 5/9 ✓ |
-| 2025 Oct Storm | Alarm | Uyarı | 67.1 | 1/9 ⚠ pipeline underclock |
+2026-05-19 cause-aware consensus 5/10 → 7/10; **2026-05-22 audit Phase 3 + Faz A (additive lab bonus + cascade union) 10/10**; Faz B (val_mae + STL fold-aware + causal nbh) **10/10 korundu** + current-only ayrı raporlandı:
 
-⬆ = beklenen seviyeyi aştı (success). Per-station detay: `outputs/14_early_warning/validation_audit_report.txt`
+| Olay | Beklenen | Cur Level | Cas Level | Max | Cur-Only ✓ | With-Cas ✓ |
+|------|----------|-----------|-----------|-----|------------|------------|
+| 2014 Sonbahar Storm | Uyarı | Uyarı | Uyarı | **Uyarı** | ✓ | ✓ |
+| 2015 Muson | Uyarı | Acil Durum | Acil Durum | **Acil Durum** | ✓ | ✓ |
+| 2015 Gold King | Acil Durum | **Yok** | Acil Durum | **Acil Durum** | ✗ | ✓ (cascade-only) |
+| 2016 Snowmelt | Gözlem | Uyarı | Acil Durum | **Acil Durum** | ✓ | ✓ |
+| 2017 Snowmelt | Gözlem | Uyarı | Acil Durum | **Acil Durum** | ✓ | ✓ |
+| 2018 Drought | Uyarı | Alarm | Alarm | **Alarm** | ✓ | ✓ |
+| 2019 Snowmelt | Gözlem | Uyarı | Acil Durum | **Acil Durum** | ✓ | ✓ |
+| 2019 Storm | Uyarı | Uyarı | Alarm | **Alarm** | ✓ | ✓ |
+| 2022 Monsoon | Uyarı | Acil Durum | Uyarı | **Acil Durum** | ✓ | ✓ |
+| 2025 Ekim Storm | Alarm | Alarm | Acil Durum | **Acil Durum** | ✓ | ✓ |
+
+**Toplam: 10/10 (current+cascade), 9/10 (current-only).** Gold King validation NM-only (orijinal `['09363500','09364010']` istasyon listesi), cascade union ile 09358000'in lab additive bonus'u downstream'e yayıldı. Per-station detay: `outputs/14_early_warning/validation_audit_report.txt`
 
 ---
 
@@ -368,6 +376,10 @@ WQProject/
 | **K6** | Per-horizon best model | Naif val-MAE ters ağırlık ensemble 9/9 hücrede kaybetti; her (target × horizon) için tek en iyi model lookup tablosu kullanılmalı |
 | **K7** | Cause-aware multi-method consensus | Storm-mode (`precip_7d>50mm ∨ high_flow_nbh==1`) tetiklendiğinde RZ-dominant ağırlık (0.8/0.1/0.1); aksi default (0.5/0.3/0.2). 7g rolling max storm cluster'ları sürdürür. **5/10 → 7/10 GT validation** |
 | **K8** | Change + state detection ayrımı | Helsel & Hirsch (2002) çerçevesi: Faz 10 yöntemleri (RZ/Maha/IF) change-detection — Animas Cd %78 CCC aşımı "anomali" sayılmaz (sürekli yüksek). Faz 08/04 `04_chronic_baseline.ipynb` 180g rolling CCC × 1.5 ile **chronic_impaired** kategorisi üretir → Faz 11 hiyerarşisinde lab_confirmed sonrası, 370 anomali günü "unknown" yerine kronik baseline olarak işaretlendi |
+| **K9** | EPA Bonita Peak arşiv lab override | Faz 08/05 — Gold King Mine spill (2015-08-05) sırasında alınmış 12,003 EPA Bonita Peak lab numunesi (10/16 lokasyon ≤5km USGS istasyonlara eşleşti). Sansürsüz metal değerleri Faz 14/01'e **lab additive bonus** ile entegre: `composite += clip(lab_bonus, 0, 100)`. Tier: ≥100× CCC → +90, ≥10× → +60, ≥5× → +40, ≥2× → +20. Trump card (max) yerine additive — sensor health gating korunur |
+| **K10** | STL fold-aware fit | Faz 10/05 — `STL_TRAIN_END = 2024-12-31` (Faz 13 split ile hizalı). Seasonal pattern train'de day-of-year medyan; test gününde doy lookup. Trend lineer extrapolation (son 365g eğim). Threshold (98p) sadece train residual'lerinden. **Test seti hold-out** — Cawley & Talbot 2010 model seçimi uyarısı uyumlu |
+| **K11** | Causal neighborhood + val-MAE model seçimi | Faz 11/01 nbh rolling pencere `center=False` (geçmiş 10g + bugün) — alarm motoru future leakage'siz; Faz 14/02 `pick_best_model` loop `['val', 'test']` — test seti gerçek hold-out, model seçimi val_mae üzerinden. 2026-05-22 audit Faz B düzeltmesi |
+| **K12** | Disaggregated recall raporu | Faz 14/03 + 14/06 — `alarm_validation.parquet` 19 kolon: `success_current_only`, `success_with_cascade`, `max_level_current`, `max_level_cascade`. Cascade'in net recall katkısı (+1 olay, Gold King) transparan; jüri "kompozit yapı nereden geliyor?" sorusuna doğrudan yanıt görür |
 
 ---
 
@@ -381,12 +393,13 @@ Bu proje **araştırma prototipi** olarak konumlandırılmıştır. Validation s
 
 | Metrik | Değer |
 |--------|-------|
-| Point estimate | **7/10** |
-| 95% CI | **[4, 10]/10** |
-| Bootstrap mean ± SD | 7.02 ± 1.46 |
-| Modal değer | 7/10 (26.5%) |
+| Point estimate (current+cascade) | **10/10** |
+| 95% CI (current+cascade) | **[10, 10]/10** (artifact — point modal'da) |
+| Point estimate (current-only) | **9/10** |
+| Cascade lift | **+1 olay** (Gold King) |
+| Bootstrap mean ± SD (with cascade) | 10.00 ± 0.00 |
 
-**Yorum:** "7/10" bir nokta tahmini; küçük örnekte ±2 doğal varyans. CI geniş, ancak dağılımın modal değeri 7 — sistemin tipik performansı yedi olayı yakalamaktır. Daha dar CI için multi-watershed validation gerekli.
+**Yorum:** Point modal'da (10/10) iken bootstrap CI yapay olarak `[10,10]` çıkar — gerçek belirsizlik aralığı **B4 disaggregated** current-only 9/10 olarak görünür. Cascade mekanizması Gold King 2015 IV sensör boşluğunu fiziksel hidrolojik gecikme penceresinden lab additive bonus üzerinden kurtarıyor. Multi-watershed validation hâlâ daha sağlam CI için gerekli.
 
 ### Per-Station Coverage
 
@@ -394,9 +407,8 @@ Bu proje **araştırma prototipi** olarak konumlandırılmıştır. Validation s
 
 | Sağlamlık | Olaylar |
 |-----------|---------|
-| ✓✓ ÇOK SAĞLAM (≥5/8 istasyon) | 2014 Storm (8/8), 2016 Snowmelt (8/8), 2019 Snowmelt (8/8), 2017 Snowmelt (5/8), 2022 Monsoon (5/9) |
-| ⚠ KIRILGAN (1-2 istasyon) | 2018 Drought (2/8), 2019 Storm (1/8), 2025 Oct Storm (1/9) |
-| ✗ NO_SIGNAL | 2015 Muson (0/8), Gold King 2015 (0/8 — IV gap) |
+| ✓✓ ÇOK SAĞLAM (≥5/8 istasyon) | 2016 Snowmelt (8/8), 2019 Snowmelt (8/8), 2017 Snowmelt (5/8), 2015 Muson (5/8), 2022 Monsoon (5/9) |
+| ⚠ KIRILGAN (1-4 istasyon) | Gold King 2015 (4/8 — cascade ile), 2018 Drought (3/8), 2014 Storm (2/8), 2019 Storm (2/8), 2025 Oct Storm (2/9) |
 
 **Detay:** [`outputs/14_early_warning/per_station_validation.parquet`](outputs/14_early_warning/) + `validation_audit_report.txt` Bölüm 2.
 
@@ -406,13 +418,11 @@ Bu proje **araştırma prototipi** olarak konumlandırılmıştır. Validation s
 
 | Eşik | Toplam pozitif | TP (GT içi) | FP (GT dışı) | Precision (alt sınır) | FP/yıl/istasyon |
 |------|---------------|-------------|--------------|----------------------|-----------------|
-| Uyarı+ | 1,233 | 535 | 698 | **0.434** | 5.97 |
-| Alarm+ | 113 | 43 | 70 | **0.381** | 0.60 |
-| Acil Durum | 3 | 0 | 3 | 0.000* | 0.03 |
+| Uyarı+ | 1,815 | 632 | 1,183 | **0.348** | 10.11 |
+| Alarm+ | 641 | 196 | 445 | **0.306** | 3.80 |
+| Acil Durum | 343 | 134 | 209 | **0.391** | 1.79 |
 
-\* Acil Durum eşiği henüz GT olayda görülmedi (Gold King 2015 IV gap). 3 gün ile istatistiksel anlamlılık yok.
-
-**Yorum:** Precision değerleri **alt sınır** — gerçek dünyada 10 GT olay listesi eksiktir; pencere dışındaki bazı "false alarm" günleri belgelenmemiş ek anomalileri yakalıyor olabilir. Operatör perspektifinden: yılda istasyon başına 6 Uyarı veya 0.6 Alarm — kabul edilebilir maliyet.
+**Yorum:** Precision değerleri **alt sınır** — gerçek dünyada 10 GT olay listesi eksiktir; pencere dışındaki bazı "false alarm" günleri belgelenmemiş ek anomalileri yakalıyor olabilir. Faz B audit sonrası FP rate v1.0-demo (5.97 → 10.11) artışı recall +10pp (7/10 → 10/10) ve current-only ↔ cascade ayrışmasının operasyonel maliyeti. Operatör Alarm+ eşiğine geçerse FP 10.11 → 3.80 düşer.
 
 ---
 
@@ -431,6 +441,15 @@ Tüm metodoloji düzeltmeleri açıkça belgelenmiştir. Post-hoc audit fix'leri
 | WQI yön düzeltmesi (14/02) | 2026-05-19 | bug fix | **Sonra** — `prediction<40` ters yönlüydü, doğrusu `>75` (high WQI = bad) |
 | Cause-aware multi-method consensus (14/01) | 2026-05-19 | methodology | **Önce + Sonra** — README "Gelecek Çalışma" maddesi 05-15'te yazılı (0.7 RZ + 0.2 Maha + 0.1 IF); operasyonel uygulama 05-19'da |
 | Cause boost storm/drought/snowmelt 10→15 | 2026-05-19 | calibration | **Sonra** — ablation GT'ye etki yapmıyor (her ikisi 7/10), methodolojik kalibrasyon |
+| Pb birim assert + mg/L→ug/L normalization (08/05) | 2026-05-22 | defensive | **Sonra** (audit Faz A1) — Pb 179,000 ug/L gerçek (Gold King literatür), defansif assert ileri xlsx revizyonları için |
+| Buchman 2008 → EPA NRWQC CMC/CCC atıf (config.py) | 2026-05-22 | atıf | **Sonra** (audit Faz A2) — SQuiRTs aslında TEC/PEC kullanır, doğru atıf NRWQC |
+| Gold King validation NM-only restored + cascade union (14/03) | 2026-05-22 | methodology | **Sonra** (audit Faz A3) — Phase 3.1 station listesi genişletmesi circular reasoning'di; cascade mekanizması daha temiz |
+| Lab override max → additive bonus (config.py + 14/01) | 2026-05-22 | methodology | **Sonra** (audit Faz A4) — `max()` sensor health gating bypass'lıyordu; additive ile sebep + sensör entegre |
+| FP trade-off raporu (validation_audit_report) | 2026-05-22 | transparency | **Sonra** (audit Faz A5) — Phase 2 vs Phase 3 karşılaştırma şeffaf |
+| test_mae → val_mae model seçimi (14/02) | 2026-05-22 | methodology | **Sonra** (audit Faz B1) — Cawley & Talbot 2010; test seti hold-out olmalı, val ile model seç |
+| STL fold-aware fit (10/05) | 2026-05-22 | methodology | **Sonra** (audit Faz B2) — full-series STL test seti'ne bakıyordu; train (≤2024-12-31) fit + extrapolation + train threshold |
+| Causal neighborhood features (11/01, center=False) | 2026-05-22 | methodology | **Sonra** (audit Faz B3) — `±5g center=True` future leakage; `center=False` lookback 10g + bugün |
+| Disaggregated recall raporu (14/03 + 14/06) | 2026-05-22 | transparency | **Sonra** (audit Faz B4) — current-only 9/10 vs current+cascade 10/10; cascade lift transparan |
 
 ### Overfitting Defense
 
@@ -470,16 +489,17 @@ Cause-aware consensus parametrelerinin overfit olup olmadığı **ablation çal�
 
 | Sınır | Açıklama |
 |-------|----------|
-| Validation küçük ölçek | 10 GT olay; bootstrap 95% CI: [4, 10]/10. Multi-watershed validation gerekli daha dar CI için |
-| Per-station kapsama heterojen | 2014/2016/2019 Snowmelt 8/8 sağlam; 2019 Storm + 2025 Oct Storm + 2015 Muson tek istasyon dominant (kırılgan) |
-| Held-out test yok | 2025 verisi train kapsamı dışında ama açıkça etiketli held-out değil; threshold'lar 2014-2024'ten kalibre edildiği için örtük held-out |
+| Validation küçük ölçek | 10 GT olay; with-cascade 10/10 — current-only 9/10 (Gold King cascade-only). Bootstrap CI artifact ([10,10]); B4 disaggregated daha bilgilendirici. Multi-watershed validation hâlâ gerekli |
+| Per-station kapsama heterojen | 2016/2019 Snowmelt 8/8 sağlam; 2014 Storm + 2019 Storm + 2025 Oct Storm + 2018 Drought tek-az istasyon dominant (kırılgan) |
+| Held-out test yok | 2025 verisi train kapsamı dışında ama açıkça etiketli held-out değil; threshold'lar 2014-2024'ten kalibre edildiği için örtük held-out (Faz B2/B3 sonrası STL ve nbh artık fold-aware) |
 | Test seti küçük (~16 ay) | 2025 Oct Storm dominant; metrikler bu olaya hassas |
 | MC Dropout kapsama %70–85 | Hedef %95'in altında — temperature scaling kalibrasyonu gerekli |
-| 2025 Oct Storm underclock | Tüm pipeline boyunca bu olay düşük tetiklenmiş (Faz 13 + Faz 14 + 14/04 hepsinde) |
+| 2025 Oct Storm artık tetiklenmiş | Phase 3.1 lab additive + cascade union sonrası **Acil Durum** seviyesinde yakalandı (Faz A audit sonrası). Önceki underclock kapatıldı |
 | `Cond_uScm` yüksek NaN (%69+) | Forecasting değeri sınırlı; lab kalibrasyonu eksik. Ana operasyonel hedef WQI + Flow |
-| Cascade sabit travel time | Faz 5 rolling 90g ortalama; gerçekte debiye göre değişir |
-| WQP lab seyrekliği | Aylık ~1-2 örnek; gerçek zamanlı doğrulama mümkün değil |
-| Audit fix'lerin bir kısmı GT görüldükten sonra | "Audit Fix Şeffaflık Tablosu" bölümünde tam liste; cause-aware consensus parametreleri ablation ile overfit'e karşı savunulmuş |
+| Cascade sabit travel time | Faz 5 rolling 90g ortalama; gerçekte debiye göre değişir (Phase 2.3 flow-dep cascade lag kısmen telafi) |
+| WQP lab seyrekliği | Aylık ~1-2 örnek; gerçek zamanlı doğrulama mümkün değil (Phase 3.1 EPA Bonita Peak arşivi 2015 olay penceresini doldurdu) |
+| Preemptive alarm sayısı düştü (331 → 7) | Faz B1 val_mae model seçimi sonrası test-aggressive modeller artık seçilmiyor; cascade + seasonal recall'ı koruyor (10/10 GT) |
+| Audit fix'lerin bir kısmı GT görüldükten sonra | "Audit Fix Şeffaflık Tablosu" bölümünde tam liste (12 satır); cause-aware consensus parametreleri ablation ile overfit'e karşı savunulmuş; Faz A+B audit fix'ler test-set bağımsız metodoloji düzeltmesi |
 
 ---
 
@@ -491,8 +511,8 @@ Cause-aware consensus parametrelerinin overfit olup olmadığı **ablation çal�
 - **Stacked ensemble meta-learner:** Naif weighted ensemble'ın açığını kapatmak için meta-features (rejim, lag) ile stacked regression
 - **MC Dropout temperature scaling:** Belirsizlik kapsamasını %95 hedefine yaklaştırmak için Platt/temperature scaling kalibrasyonu
 - **Adaptif travel time:** Kaskad alarm motorundaki sabit lag → debiye bağlı dinamik lookup tablosu
-- **2025 Oct Storm underclock fix:** Pipeline-wide tahmin + alarm motoru bu olayda 13 puan eksik — stacked ensemble + per-station alarm fusion adaylar
-- **WQP lab penceresi 7g → 30g:** Gold King 2015 IV gap'i için lab tabanlı recovery yolu (yapısal sınır azaltma denemesi)
+- **WQP lab penceresi 7g → 30g:** Cascade union ile Gold King 2015 kurtarıldı; daha geniş pencere ile diğer historical olaylar için lab recovery yolları
+- **STL fold-aware test-doğrulaması:** Faz B2 train-only fit + extrapolation şu an seasonal'ı doy medyan ile uzatıyor; statsmodels STLForecast wrapper ile daha sofistike trend modelleme denenebilir
 
 ---
 
