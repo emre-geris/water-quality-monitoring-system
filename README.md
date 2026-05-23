@@ -319,7 +319,7 @@ WQProject/
 | Sebep atribüsyon kayıtları | 4.029 |
 | **Kronik EPA CCC aşımı (lab)** | **Cadmium %78 · Lead %60 · Copper %47 · Zinc %41** (sansürsüz numuneler, 2014-2024) |
 | `chronic_impaired` primary cause günler | **370** (Cement Creek 09359020 baskın; unknown 1489 → 1119 düştü) |
-| Toplam final alarm (v2, audit-B HEAD) | **12,059** (current 3,609 + cascade 8,095 + preemptive 7 + seasonal 348) |
+| Toplam final alarm (v2, audit-B HEAD) | **12,059** (current 3,609 + cascade 8,095 + preemptive 7 + seasonal 348) — progression: pre-audit 5,281 → cause-aware consensus 8,488 → chronic_impaired 9,023 → Faz A (cascade union + lab additive) 12,344 → Faz B (causal nbh −46 cascade, val_mae −324 preemptive) 12,059 HEAD |
 | 10 GT olay recall (Robust-Z) | **%70.7** |
 | Alarm motoru başarısı (current+cascade) | **10/10** olay beklenen seviyede tetiklendi |
 | Alarm motoru başarısı (current-only) | **9/10** — cascade lift +1 olay (Gold King) (B4 disaggregated, 2026-05-22 audit) |
@@ -422,7 +422,7 @@ Bu proje **araştırma prototipi** olarak konumlandırılmıştır. Validation s
 | Alarm+ | 641 | 196 | 445 | **0.306** | 3.80 |
 | Acil Durum | 343 | 134 | 209 | **0.391** | 1.79 |
 
-**Yorum:** Precision değerleri **alt sınır** — gerçek dünyada 10 GT olay listesi eksiktir; pencere dışındaki bazı "false alarm" günleri belgelenmemiş ek anomalileri yakalıyor olabilir. Faz B audit sonrası FP rate v1.0-demo (5.97 → 10.11) artışı recall +10pp (7/10 → 10/10) ve current-only ↔ cascade ayrışmasının operasyonel maliyeti. Operatör Alarm+ eşiğine geçerse FP 10.11 → 3.80 düşer.
+**Yorum:** Precision değerleri **alt sınır** — gerçek dünyada 10 GT olay listesi eksiktir; pencere dışındaki bazı "false alarm" günleri belgelenmemiş ek anomalileri yakalıyor olabilir. FP rate artışı (v1.0-demo 5.97 → HEAD 10.11) iki bağımsız katkıdan gelir: **Faz A** cascade union + lab additive bonus recall'ı 7/10 → 10/10 (current+cascade) yükseltirken doğal olarak cascade fan-out FP'leri artırdı; **Faz B** aynı recall'ı bağımsız metodoloji düzeltmeleriyle (val_mae model seçimi, STL fold-aware, causal nbh, B4 disagg) korudu — Faz B recall'a katkı yapmadı, **şeffaflık** ve **overfit yok** kanıtı sağladı. Operatör Alarm+ eşiğine geçerse FP 10.11 → 3.80 düşer.
 
 ---
 

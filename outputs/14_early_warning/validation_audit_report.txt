@@ -48,6 +48,29 @@ epistemik aralığını + per-istasyon dağılımı + precision oranını ölçe
     Gold King Mine spill            4/8 (max score 90.0)
 
 ═══════════════════════════════════════════════════════════════════════
+2b. PER-STATION BOOTSTRAP CI (G4 ekleme, 2026-05-23)
+═══════════════════════════════════════════════════════════════════════
+  Her olay için (event × site) yakalama-fraksiyonu 1000 resample (seed=123) CI.
+  CI [0.5, 1.0]   → sağlam   (yakalama tutarlı)
+  CI [0.0, 0.5)   → kırılgan (rastgele istasyona bağlı)
+  CI [0.0, 0.0]   → no-signal
+
+  Event                          | n_sta |  frac | CI lo | CI hi | sağlamlık
+  -------------------------------------------------------------------
+  2019 Bahar kar erimesi         |     8 |  1.00 |  1.00 |  1.00 | sağlam
+  2016 Bahar kar erimesi         |     8 |  1.00 |  1.00 |  1.00 | sağlam
+  2017 Bahar kar erimesi         |     8 |  0.62 |  0.25 |  0.88 | kırılgan
+  2015 Muson olayları            |     8 |  0.62 |  0.25 |  0.88 | kırılgan
+  2022 Monsoon                   |     9 |  0.56 |  0.22 |  0.89 | kırılgan
+  Gold King Mine spill           |     8 |  0.50 |  0.12 |  0.88 | kırılgan
+  2018 Kuraklık dönemi           |     8 |  0.38 |  0.12 |  0.75 | kırılgan
+  2014 Sonbahar Storm            |     8 |  0.25 |  0.00 |  0.50 | kırılgan
+  2019 Storm                     |     8 |  0.25 |  0.00 |  0.50 | kırılgan
+  2025 Ekim Storm                |     9 |  0.22 |  0.00 |  0.56 | kırılgan
+
+  Sağlamlık dağılımı: 2 sağlam / 8 kırılgan / 0 no-signal
+
+═══════════════════════════════════════════════════════════════════════
 3. FALSE POSITIVE RATE / PRECISION
 ═══════════════════════════════════════════════════════════════════════
   Eşik       | Toplam | GT içi | GT dışı | Precision | FP/yıl/istasyon

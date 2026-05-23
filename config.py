@@ -1216,6 +1216,18 @@ EARLY_WARNING = {
     # üstündedir. CCC×100 üstü ölçümler tek başına olay-tetikleyici (Gold King 09358000
     # 2015-08-05'te Pb 71,600× CCC; literatür uyumlu Cement Creek confluence peak). Sansürsüz
     # (Detected=Y) zorunlu — DL/2 imputed kayıtlar override için kullanılmaz.
+    #
+    # Tier eşik derivation (GT-tuned değil — NRWQC literatür kalibrasyonu):
+    #   ≥2×  CCC → "uyarı yakın"   — kronik eşik aşıldı ama CMC altı; izleme tetikleyici
+    #   ≥5×  CCC → "alarm yakın"   — CMC'ye yaklaşıyor (CMC/CCC ratio orta-üst sınır)
+    #   ≥10× CCC → "akut"          — tipik metal için CMC üstünde (CMC/CCC ~2-10× literatür ortalaması)
+    #   ≥100× CCC → "katastrofik"  — ortamı tek başına alarm tetikleyici, letal-yakın
+    #
+    # Puan ölçeği derivation (composite [0,100] band ile hizalı):
+    #   +20 puan = alarm seviye eşik aralığı (Watch→Warning ~20pt fark), tier yükselişi başına
+    #   +20 (mod) / +40 (high) / +60 (severe) — lineer artış, eşit ağırlık tier başına
+    #   +90 (cata) — tek başına 90 puan Uyarı (50)+lab=140→clip=100 Acil Durum (85+) garantilemek
+    # için seçildi (anomaly_base=0 sensörlü Gold King senaryosunda lab kanıt seviye atlatmalı).
     'lab_bonus_catastrophic_ratio': 100.0,  # CCC × 100+ → +90 puan (Gold King benzeri letal)
     'lab_bonus_catastrophic_score':  90,
     'lab_bonus_severe_ratio':        10.0,  # CCC × 10+ → +60 puan (akut)
@@ -1224,7 +1236,7 @@ EARLY_WARNING = {
     'lab_bonus_high_score':          40,
     'lab_bonus_moderate_ratio':       2.0,  # CCC × 2+ → +20 puan (uyarı)
     'lab_bonus_moderate_score':      20,
-    'lab_override_window_days':       7,    # lab numune ± N gün için aktif (anomalinin etkisi geniş)
+    'lab_bonus_window_days':          7,    # lab numune ± N gün için aktif (anomalinin etkisi geniş)
 
     # Kaskad alarm pencere genişliği (saat)
     'cascade_window_pre_hours':  2,    # tahmini varış öncesi tolerans
