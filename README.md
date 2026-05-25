@@ -188,8 +188,10 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
 # 1) Sanal ortam (yoksa)
 py -m venv .venv
 
-# 2) Bağımlılıklar
+# 2) Bağımlılıklar (floor sürümler)
 .venv/Scripts/pip install -r requirements.txt
+#    Bit-bit aynı ortam için (exact pin — 166 paket, pip freeze):
+#    .venv/Scripts/pip install -r requirements.lock
 
 # 3) Jupyter kernel'i kaydet
 .venv/Scripts/python -m ipykernel install --user --name wqproject --display-name "WQ Kernel"
@@ -202,7 +204,20 @@ py -m venv .venv
 .venv/Scripts/python -m pytest        # 75 test — alarm/anomali/sebep/config davranış-kilidi
 ```
 
-> **Notebook açarken:** kernel olarak **WQ Kernel**'i seçin (Python 3'ü değil) — bu tüm import'ların pinli paketler üzerinden çözülmesini garanti eder.
+> **Notebook açarken:** kernel olarak **WQ Kernel**'i seçin (Python 3'ü değil) — bu tüm import'ların projenin sanal ortamına kurulu paketler üzerinden çözülmesini garanti eder (`requirements.txt` floor sürüm verir; bit-bit tekrar için `requirements.lock`).
+
+### Yeniden üretim (reproducibility)
+
+```bash
+# Tüm pipeline (bağımlılık-sıralı DAG) — önce dry-run plan:
+.venv/Scripts/python pipeline/run_all.py
+# Değişen fazdan itibaren yeniden çalıştır (config/eşik değişiminden sonra):
+.venv/Scripts/python pipeline/run_all.py --from 14 --execute
+# Manşet sayıları parquet'lerden yeniden üret (tek kaynak):
+.venv/Scripts/python pipeline/audit_numbers.py   # → outputs/AUDIT_NUMBERS.txt
+```
+
+> **Determinizm & veri:** Stokastik bileşenler seed'lidir (IsolationForest/XGBoost/LSTM `random_state`; bootstrap seed=42/123). LSTM bit-bit tekrarı TensorFlow/GPU non-determinizmi nedeniyle garanti **değildir** — eğilim ve metrikler kararlıdır. `data/` (~240 MB) gitignored'dır; raporlar `pipeline/run_all.py` ile yeniden üretilir (fetch fazları cache mevcutsa API gerektirmez).
 
 ### Gerekli ortam değişkenleri (`.env`)
 
@@ -361,6 +376,8 @@ Notebook hücrelerine gömülü kritik skorlama mantığı, **tek, test-edilebil
 | Naif ensemble sonucu | 9/9 hücrede tek model performansının altında |
 
 > **GT recall bir ÜST-SINIR metriğidir, manşet değil.** Operasyonel pencereler (diffuse olaylarda 2-4 ay) + "max-over-window" + düşük beklenen seviye → recall doygunlaşır. Bunu üç şekilde test ettik: (1) **sıkı pencere** (objektif merkez ±10/14g) → 9/10 current-only korunur, doygunluk değil; (2) **LOEO held-out** → 9/10, kalibrasyon genelliyor; (3) bağlayıcı operasyonel metrikler **precision + FP/yıl + flag_density** — ham recall değil. Detay: `outputs/14_early_warning/validation_audit_report.txt` Bölüm 3b/3c.
+
+> **Manşet sayıların tek kaynağı:** `outputs/AUDIT_NUMBERS.txt` — `pipeline/audit_numbers.py` parquet'lerden otomatik üretir; yukarıdaki tablo, CLAUDE.md ve memory bu dosyadan alıntılar. config/cascade değişiminden sonra script'i yeniden çalıştır → drift önlenir.
 
 ### Tahminleme — Val MAE Model Seçimi (audit-B B1)
 
