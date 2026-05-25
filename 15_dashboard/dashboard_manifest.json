@@ -1,0 +1,505 @@
+{
+  "artifacts": {
+    "stations": {
+      "file": "stations.parquet",
+      "description": "Seçili 9 USGS istasyonu — koordinat + zincir sırası + sensör rolü (harita katmanı)",
+      "source_notebook": "01_sensor_discovery/01_station_discovery.ipynb",
+      "n_rows": 9,
+      "columns": {
+        "site_no": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "USGS istasyon kodu (8 hane)"
+        },
+        "name": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "İstasyon adı (USGS resmi)"
+        },
+        "lat": {
+          "dtype": "float64",
+          "unit": "derece",
+          "description": "Ondalık enlem (WGS84)"
+        },
+        "lon": {
+          "dtype": "float64",
+          "unit": "derece",
+          "description": "Ondalık boylam (WGS84)"
+        },
+        "huc8": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "HUC-8 havza kodu"
+        },
+        "drain_area_sqmi": {
+          "dtype": "float64",
+          "unit": "mil²",
+          "description": "Drenaj alanı"
+        },
+        "altitude_ft": {
+          "dtype": "float64",
+          "unit": "ft",
+          "description": "İstasyon yüksekliği"
+        },
+        "chain_order": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Yukarı→aşağı akış zincir sırası (0=en yukarı)"
+        },
+        "role": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "wq_sensor (≥1 WQ parametresi) | flow_only (yalnız debi/seviye)"
+        }
+      }
+    },
+    "alarm_timeline_daily": {
+      "file": "alarm_timeline_daily.parquet",
+      "description": "İstasyon × gün kompozit alarm skoru + 6 bileşen + birincil sebep + WQI (zaman serisi paneli)",
+      "source_notebook": "14_early_warning/01_alarm_composite.ipynb",
+      "n_rows": 37230,
+      "columns": {
+        "site_no": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "USGS istasyon kodu"
+        },
+        "date": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Gözlem günü"
+        },
+        "composite_score": {
+          "dtype": "float64",
+          "unit": "0-100",
+          "description": "Kompozit alarm skoru"
+        },
+        "alarm_level": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Yok/Gözlem/Uyarı/Alarm/Acil Durum"
+        },
+        "anomaly_base_score": {
+          "dtype": "float64",
+          "unit": "0-60",
+          "description": "5-yöntem ağırlıklı anomali oyu × 60"
+        },
+        "sensor_health_weight": {
+          "dtype": "float64",
+          "unit": "0-1",
+          "description": "Aylık sensör sağlığı çarpanı (gating)"
+        },
+        "cause_boost_score": {
+          "dtype": "float64",
+          "unit": "puan",
+          "description": "Faz 11 birincil sebep boost"
+        },
+        "wqi_boost_score": {
+          "dtype": "float64",
+          "unit": "puan",
+          "description": "WQI kategori boost"
+        },
+        "consensus_boost_score": {
+          "dtype": "float64",
+          "unit": "puan",
+          "description": "Çoklu-sensör konsensüs boost"
+        },
+        "lab_bonus_score": {
+          "dtype": "float64",
+          "unit": "puan",
+          "description": "Lab CCC-aşım additive bonus"
+        },
+        "storm_mode": {
+          "dtype": "int64",
+          "unit": "0/1",
+          "description": "Driver-aware storm modu aktif mi"
+        },
+        "primary_cause": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Faz 11 atanan birincil sebep"
+        },
+        "WQI_mean": {
+          "dtype": "float64",
+          "unit": "0-200",
+          "description": "Günlük ortalama Su Kalitesi İndeksi"
+        },
+        "WQI_category": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "WQI kategori etiketi"
+        }
+      }
+    },
+    "alarms_unified": {
+      "file": "alarms_unified.parquet",
+      "description": "4 alarm türü birleşik akışı: current (anlık) + cascade (kaskad) + preemptive (7g) + seasonal (30-90g)",
+      "source_notebook": "14_early_warning/03_validation_and_export.ipynb + 04_seasonal_preemptive.ipynb",
+      "n_rows": 12056,
+      "columns": {
+        "alarm_id": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Benzersiz alarm kimliği"
+        },
+        "alarm_type": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "current | cascade | preemptive | seasonal"
+        },
+        "site_no": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Alarmın ait olduğu istasyon"
+        },
+        "date": {
+          "dtype": "datetime64[ns]",
+          "unit": "tarih",
+          "description": "Alarm tarihi (preemptive/seasonal için tahmin hedef tarihi)"
+        },
+        "level": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Alarm seviyesi etiketi"
+        },
+        "score": {
+          "dtype": "float64",
+          "unit": "0-100",
+          "description": "Alarm kompozit skoru"
+        },
+        "lead_time": {
+          "dtype": "float64",
+          "unit": "gün/saat",
+          "description": "Olay öncesi uyarı süresi (tür bağlamına göre)"
+        },
+        "model_used": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "preemptive için kaynak forecast modeli (varsa)"
+        },
+        "related_site": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "cascade için yukarı-akış kaynak istasyonu (varsa)"
+        },
+        "source_info": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Türe özgü ek bağlam (serbest metin)"
+        }
+      }
+    },
+    "forecasts": {
+      "file": "forecasts.parquet",
+      "description": "Per-horizon val-MAE en iyi TEK model test tahmini (ENSEMBLE DEĞİL — 14/02 alarm motoruyla tutarlı) + split conformal %95 belirsizlik aralığı (LSTM-pilot satırlarda)",
+      "source_notebook": "13_forecasting/05_model_comparison_ensemble.ipynb",
+      "n_rows": 9423,
+      "columns": {
+        "model_used": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Seçilen model (sarima/prophet/xgboost/lstm) — val-MAE en iyi, test-mevcut"
+        },
+        "selected_by": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Model seçim kriteri (val_mae hold-out)"
+        },
+        "site_no": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "İstasyon"
+        },
+        "target": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "WQI_mean | Cond_uScm_mean | Flow_cfs_mean"
+        },
+        "horizon": {
+          "dtype": "int64",
+          "unit": "gün",
+          "description": "Tahmin ufku (1/3/7)"
+        },
+        "date": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Tahmin hedef günü"
+        },
+        "split": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Veri bölümü (test)"
+        },
+        "prediction": {
+          "dtype": "float64",
+          "unit": "hedef birimi",
+          "description": "Model nokta tahmini"
+        },
+        "actual": {
+          "dtype": "float64",
+          "unit": "hedef birimi",
+          "description": "Gerçekleşen değer (varsa)"
+        },
+        "yhat_lower_conformal": {
+          "dtype": "float64",
+          "unit": "hedef birimi",
+          "description": "Split conformal %95 alt sınır (yalnız LSTM-pilot; aksi NaN)"
+        },
+        "yhat_upper_conformal": {
+          "dtype": "float64",
+          "unit": "hedef birimi",
+          "description": "Split conformal %95 üst sınır (yalnız LSTM-pilot; aksi NaN)"
+        }
+      }
+    },
+    "model_performance": {
+      "file": "model_performance.parquet",
+      "description": "Model × hedef × horizon × split başına tahmin hata metrikleri (ensemble dahil — referans/negatif sonuç)",
+      "source_notebook": "13_forecasting/05_model_comparison_ensemble.ipynb",
+      "n_rows": 90,
+      "columns": {
+        "model": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "SARIMA | Prophet | XGBoost | LSTM | ensemble"
+        },
+        "target": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Tahmin hedefi"
+        },
+        "horizon": {
+          "dtype": "int64",
+          "unit": "gün",
+          "description": "Tahmin ufku"
+        },
+        "split": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "val | test"
+        },
+        "n": {
+          "dtype": "float64",
+          "unit": "adet",
+          "description": "Değerlendirilen örnek sayısı"
+        },
+        "mae": {
+          "dtype": "float64",
+          "unit": "hedef birimi",
+          "description": "Ortalama mutlak hata"
+        },
+        "rmse": {
+          "dtype": "float64",
+          "unit": "hedef birimi",
+          "description": "Kök ortalama kare hata"
+        },
+        "mape": {
+          "dtype": "float64",
+          "unit": "%",
+          "description": "Ortalama mutlak yüzde hata"
+        }
+      }
+    },
+    "event_validation": {
+      "file": "event_validation.parquet",
+      "description": "10 GT olay recall — current/cascade/strict ayrıştırılmış (R1 objektif rubrik, B4 disagg)",
+      "source_notebook": "14_early_warning/03_validation_and_export.ipynb",
+      "n_rows": 10,
+      "columns": {
+        "event": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "GT olay adı"
+        },
+        "event_start": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Operasyonel pencere başlangıcı"
+        },
+        "event_end": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Operasyonel pencere bitişi"
+        },
+        "strict_start": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Sıkı pencere başlangıcı (C1)"
+        },
+        "strict_end": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Sıkı pencere bitişi (C1)"
+        },
+        "stations": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Olayın değerlendirildiği istasyon(lar), virgülle"
+        },
+        "expected_min_level": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Objektif şiddet rubriğinden beklenen min seviye (R1)"
+        },
+        "triggered": {
+          "dtype": "bool",
+          "unit": "0/1",
+          "description": "Herhangi bir alarm tetiklendi mi"
+        },
+        "triggered_by": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Tetikleyen alarm türü"
+        },
+        "max_level": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Ulaşılan en yüksek seviye (current∪cascade)"
+        },
+        "max_score": {
+          "dtype": "float64",
+          "unit": "0-100",
+          "description": "Ulaşılan en yüksek skor"
+        },
+        "max_level_current": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Anlık alarmla ulaşılan en yüksek seviye"
+        },
+        "max_level_cascade": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Kaskad dahil en yüksek seviye"
+        },
+        "max_level_strict": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Sıkı pencerede en yüksek seviye"
+        },
+        "first_alarm_date": {
+          "dtype": "datetime64[ns]",
+          "unit": "tarih",
+          "description": "İlk alarm günü"
+        },
+        "lead_time_days": {
+          "dtype": "int64",
+          "unit": "gün",
+          "description": "Olay başlangıcına göre uyarı önceliği (+ erken)"
+        },
+        "expected_rank": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Beklenen seviye rank"
+        },
+        "achieved_rank": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Ulaşılan rank"
+        },
+        "achieved_rank_current": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Anlık ulaşılan rank"
+        },
+        "achieved_rank_cascade": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Kaskad dahil rank"
+        },
+        "success_current_only": {
+          "dtype": "bool",
+          "unit": "bool",
+          "description": "Yalnız anlık alarmla beklenti karşılandı mı"
+        },
+        "success_with_cascade": {
+          "dtype": "bool",
+          "unit": "bool",
+          "description": "Kaskad dahil karşılandı mı"
+        },
+        "success_strict_current": {
+          "dtype": "bool",
+          "unit": "bool",
+          "description": "Sıkı pencere + anlık"
+        },
+        "success_strict_cascade": {
+          "dtype": "bool",
+          "unit": "bool",
+          "description": "Sıkı pencere + kaskad"
+        },
+        "success": {
+          "dtype": "bool",
+          "unit": "bool",
+          "description": "Birincil başarı bayrağı (current∪cascade)"
+        }
+      }
+    },
+    "per_station_validation": {
+      "file": "per_station_validation.parquet",
+      "description": "82 hücre istasyon × olay yakalama matrisi (per-station recall ayrıştırması)",
+      "source_notebook": "14_early_warning/06_validation_audit.ipynb",
+      "n_rows": 82,
+      "columns": {
+        "event": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "GT olay adı"
+        },
+        "event_start": {
+          "dtype": "datetime64[us]",
+          "unit": "tarih",
+          "description": "Olay başlangıcı"
+        },
+        "site_no": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "İstasyon"
+        },
+        "expected_min_level": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "Beklenen min seviye"
+        },
+        "max_level": {
+          "dtype": "str",
+          "unit": "—",
+          "description": "İstasyonun ulaştığı en yüksek seviye"
+        },
+        "max_score": {
+          "dtype": "float64",
+          "unit": "0-100",
+          "description": "İstasyonun en yüksek skoru"
+        },
+        "n_days_obs": {
+          "dtype": "int64",
+          "unit": "gün",
+          "description": "Olay penceresinde gözlenen gün sayısı"
+        },
+        "n_days_alarm": {
+          "dtype": "int64",
+          "unit": "gün",
+          "description": "Alarm tetiklenen gün sayısı"
+        },
+        "expected_rank": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Beklenen rank"
+        },
+        "achieved_rank": {
+          "dtype": "int64",
+          "unit": "—",
+          "description": "Ulaşılan rank"
+        },
+        "station_caught": {
+          "dtype": "bool",
+          "unit": "bool",
+          "description": "İstasyon olayı yakaladı mı"
+        }
+      }
+    }
+  },
+  "generated_at": "2026-05-24T19:38:57",
+  "generator": "15_dashboard/01_dashboard_export.ipynb",
+  "wq_version": "0.1.0",
+  "n_artifacts": 7,
+  "notes": "Tüm tarih kolonları pandas datetime64; site_no string (zero-padded 8 hane). Recall = üst-sınır/doygunluk metriği; birincil operasyonel metrik flag_density + FP/yıl (bkz. validation_audit_report.txt)."
+}
