@@ -14,6 +14,12 @@ __pycache__/
 *.pyo
 *.pyd
 
+# ── Paket build / test artefaktları (pip install -e . + pytest) ─────────────────
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
 # ── Jupyter ───────────────────────────────────────────────────────────────────
 .ipynb_checkpoints/
 
