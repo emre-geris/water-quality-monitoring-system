@@ -12,6 +12,8 @@ Bkz. validation_audit_report.txt Section 4 (B4 disaggregated recall).
 
 2026-05-23 EKLEME: 6. ablation alarm seviye eşiklerini ±10 puan kaydırır
 (audit M3 sorgusu — alarm levels GT-tuned olabilir mi?).
+2026-05-24 EKLEME (audit-II R2): 7. ablation RZ eşiği + IF contamination duyarlılığı
+(anomali eşikleri 10/01-02'de GT'ye bakılarak seçildi → plato mu, knife-edge mi?).
 
 Soru: 2026-05-19 audit'inde seçilen parametreler overfit mi?
        (storm_precip_thr=50, window_days=7, w_storm_rz=0.8, cause_boost_storm=15)
@@ -23,9 +25,9 @@ Yöntem: Tek-parametre-değişimi (one-at-a-time) ablation. Her parametre için
 ═══════════════════════════════════════════════════════════════════════
 BASELİNE'LAR (cause-aware consensus tek başına — Faz A/B mekanizmaları ayrı)
 ═══════════════════════════════════════════════════════════════════════
-  Pre-audit pipeline:           5/10  | 1,791 toplam alarm
-  Audit-sonrası (current ◆):   7/10  | 2,619 toplam alarm
-  Faz A+B HEAD (raporlanan):    10/10 cas / 9/10 cur-only | 12,059 alarm
+  Pre-audit pipeline:           5/10  | 1,788 toplam alarm
+  Audit-sonrası (current ◆):   7/10  | 2,689 toplam alarm
+  Faz A+B HEAD (raporlanan):    10/10 cas / 9/10 cur-only | 12,056 alarm
 
 ═══════════════════════════════════════════════════════════════════════
 ABLATION 1 — storm_precip_thr (mm)
@@ -33,16 +35,16 @@ ABLATION 1 — storm_precip_thr (mm)
 sabit: window=7g, w_storm_rz=0.8, cause_boost=15
 
          param    GT/10    total    FP×
-         10.0  8.0/10  3,876.0  1.48x
-         20.0  8.0/10  3,401.0  1.30x
-         30.0  8.0/10  2,885.0  1.10x
-         40.0  7.0/10  2,668.0  1.02x
-  ◆      50.0  7.0/10  2,619.0  1.00x
-         60.0  7.0/10  2,609.0  1.00x
-         70.0  7.0/10  2,607.0  1.00x
-        100.0  7.0/10  2,607.0  1.00x
-        150.0  7.0/10  2,607.0  1.00x
-        999.0  7.0/10  2,607.0  1.00x
+         10.0  8.0/10  3,892.0  1.45x
+         20.0  8.0/10  3,429.0  1.28x
+         30.0  8.0/10  2,934.0  1.09x
+         40.0  7.0/10  2,736.0  1.02x
+  ◆      50.0  7.0/10  2,689.0  1.00x
+         60.0  7.0/10  2,679.0  1.00x
+         70.0  7.0/10  2,679.0  1.00x
+        100.0  7.0/10  2,679.0  1.00x
+        150.0  7.0/10  2,679.0  1.00x
+        999.0  7.0/10  2,679.0  1.00x
 
 YORUM: 50-999mm aralığında GT skoru SABİT (7/10) — geniş plato; 50mm edge değil.
        Storm-mode tetiklerinin çoğu high_flow_nbh==1'den geliyor; precip marjinal.
@@ -53,14 +55,14 @@ ABLATION 2 — window_days
 sabit: precip_thr=50mm, w_storm_rz=0.8, cause_boost=15
 
          param    GT/10    total    FP×
-          1.0  6.0/10  1,878.0  0.72x
-          3.0  7.0/10  2,198.0  0.84x
-          5.0  7.0/10  2,460.0  0.94x
-  ◆       7.0  7.0/10  2,619.0  1.00x
-         10.0  7.0/10  2,981.0  1.14x
-         14.0  7.0/10  3,498.0  1.34x
-         21.0  7.0/10  4,298.0  1.64x
-         30.0  8.0/10  5,411.0  2.07x
+          1.0  6.0/10  1,887.0  0.70x
+          3.0  7.0/10  2,232.0  0.83x
+          5.0  7.0/10  2,523.0  0.94x
+  ◆       7.0  7.0/10  2,689.0  1.00x
+         10.0  7.0/10  3,074.0  1.14x
+         14.0  7.0/10  3,636.0  1.35x
+         21.0  7.0/10  4,469.0  1.66x
+         30.0  8.0/10  5,620.0  2.09x
 
 YORUM: 3g-14g arası GT STABİL (7/10). 7g geniş platonun ortasında.
        21g+ daha iyi (8/10) ama 30g'de 2x guardrail kırılıyor.
@@ -71,14 +73,14 @@ ABLATION 3 — w_storm_rz
 sabit: precip_thr=50mm, window=7g, cause_boost=15
 
          param    GT/10    total    FP×
-          0.5  6.0/10  2,296.0  0.88x
-          0.6  7.0/10  2,556.0  0.98x
-          0.7  7.0/10  2,618.0  1.00x
-         0.75  7.0/10  2,606.0  1.00x
-  ◆       0.8  7.0/10  2,619.0  1.00x
-         0.85  8.0/10  2,619.0  1.00x
-          0.9  8.0/10  2,620.0  1.00x
-          1.0  8.0/10  2,620.0  1.00x
+          0.5  6.0/10  2,353.0  0.88x
+          0.6  7.0/10  2,615.0  0.97x
+          0.7  7.0/10  2,676.0  1.00x
+         0.75  7.0/10  2,676.0  1.00x
+  ◆       0.8  7.0/10  2,689.0  1.00x
+         0.85  8.0/10  2,689.0  1.00x
+          0.9  8.0/10  2,690.0  1.00x
+          1.0  8.0/10  2,690.0  1.00x
 
 YORUM: 0.60-0.85 arası GT STABİL. README önerdiği 0.70 ile seçilen 0.80 identical.
 
@@ -88,14 +90,14 @@ ABLATION 4 — cause_boost_storm
 sabit: precip_thr=50mm, window=7g, w_storm_rz=0.8
 
          param    GT/10    total    FP×
-            5    7/10    2,507  0.96x
-            8    7/10    2,572  0.98x
-           10    7/10    2,576  0.98x
-           12    7/10    2,578  0.98x
-  ◆        15    7/10    2,619  1.00x
-           18    8/10    2,619  1.00x
-           20    8/10    2,745  1.05x
-           25    9/10    2,907  1.11x
+            5    7/10    2,578  0.96x
+            8    7/10    2,640  0.98x
+           10    7/10    2,645  0.98x
+           12    7/10    2,645  0.98x
+  ◆        15    7/10    2,689  1.00x
+           18    8/10    2,689  1.00x
+           20    8/10    2,816  1.05x
+           25    9/10    2,980  1.11x
 
 YORUM (KRİTİK): 10→15 yükseltmesi GT'ye katkı YAPMIYOR (her ikisi 7/10).
        Methodolojik kalibrasyon (Faz 11 validation güveni), GT-tuning değil.
@@ -104,12 +106,12 @@ YORUM (KRİTİK): 10→15 yükseltmesi GT'ye katkı YAPMIYOR (her ikisi 7/10).
 ═══════════════════════════════════════════════════════════════════════
 ABLATION 5 — Bileşen Mekanizma İzolasyonu
 ═══════════════════════════════════════════════════════════════════════
-                             ALL OFF (pre-audit)    5/10    1,791     251
-                         Sadece rolling max (7g)    6/10    2,266     403
-                             Sadece driver-aware    6/10    1,828     767
-                          Sadece cause boost +15    5/10    1,841     359
-                                Driver + rolling    7/10    2,576   1,086
-  ◆         Driver + rolling + boost (◆ current)    7/10    2,619   1,271
+                             ALL OFF (pre-audit)    5/10    1,788     261
+                         Sadece rolling max (7g)    6/10    2,309     385
+                             Sadece driver-aware    6/10    1,837     778
+                          Sadece cause boost +15    5/10    1,838     364
+                                Driver + rolling    7/10    2,645   1,081
+  ◆         Driver + rolling + boost (◆ current)    7/10    2,689   1,268
 
 YORUM: Birikmeli iyileştirme. Tek bileşen değil — driver-aware ve rolling-max
        birlikte sinerji yaratıyor (her biri +1, ikisi +2). cause_boost GT'ye
@@ -121,15 +123,15 @@ ABLATION 6 — alarm_level_offset (puan, toplu)
 sabit: precip_thr=50mm, window=7g, w_storm_rz=0.8, cause_boost=15
 
          param    GT/10    total    FP×
-          -20    9/10    8,211  3.14x
-          -15    9/10    7,028  2.68x
-          -10    9/10    4,885  1.87x
-           -5    8/10    4,116  1.57x
-  ◆         0    7/10    2,619  1.00x
-            5    7/10    2,454  0.94x
-           10    6/10    2,223  0.85x
-           15    5/10    1,646  0.63x
-           20    5/10    1,271  0.49x
+          -20    9/10    8,208  3.05x
+          -15    9/10    7,035  2.62x
+          -10    9/10    4,897  1.82x
+           -5    8/10    4,135  1.54x
+  ◆         0    7/10    2,689  1.00x
+            5    7/10    2,519  0.94x
+           10    6/10    2,277  0.85x
+           15    5/10    1,653  0.61x
+           20    4/10    1,268  0.47x
 
 YORUM: Negatif offset (daha hassas) → alarm sayısı çoğalır + recall artabilir;
        pozitif offset (daha katı) → alarm azalır + recall düşebilir. Geniş plato
@@ -137,6 +139,29 @@ YORUM: Negatif offset (daha hassas) → alarm sayısı çoğalır + recall artab
        çekilmiş tasarım (eski default→current) bu sweep'in -10 noktasıyla aynı —
        o noktada GT/total/high oranı current'a yakınsa kaydırma orantılı bir
        kalibrasyon, GT-tuning değil.
+
+═══════════════════════════════════════════════════════════════════════
+ABLATION 7 — RZ eşiği + IF contamination duyarlılığı (audit-II R2)
+═══════════════════════════════════════════════════════════════════════
+sabit: window=7g, w_storm_rz=0.8, cause_boost=15
+
+  7a — Robust-Z eşiği (production flag kolonları 3.0/3.5/4.0):
+      RZ thr    GT/10      total
+         3.0  7.0/10    3,313.0
+  ◆      3.5  7.0/10    2,689.0
+         4.0  6.0/10    2,285.0
+
+  7b — IF contamination (anomaly_score quantile, yaklaşık):
+        cont    GT/10      total
+       0.005  7.0/10    2,487.0
+  ◆     0.01  7.0/10    2,488.0
+        0.02  7.0/10    2,491.0
+        0.03  7.0/10    2,494.0
+
+YORUM: Her iki eşik de geniş bantta GT recall'u korur (plato) → RZ=3.5 / IF=0.01
+       knife-edge GT-tuned DEĞİL. KAPSAM SINIRI: bu bir DUYARLILIK taramasıdır;
+       tam per-fold threshold cross-validation (10/01-06 fold başına re-run)
+       bu projenin scope'u dışıdır. Tam genelleme testi için bkz. 14/06 LOEO (held-out olay).
 
 ═══════════════════════════════════════════════════════════════════════
 ÖZET — RULE OVERFIT DEĞİL
@@ -147,6 +172,8 @@ KANIT 3 — Birikmeli mekanizma: ALL OFF → CURRENT kademeli (5→6→7).
 KANIT 4 — Methodoloji pre-planned: README 2026-05-15'te 0.7 RZ ağırlığını önermişti.
 KANIT 5 — cause_boost 10→15 GT'ye direkt katkı yapmıyor (kalibrasyon).
 KANIT 6 — Alarm level offset platosu: ±10 puan dahilinde recall stable (G3 2026-05-23).
+KANIT 7 — RZ/IF eşik platosu: recall RZ∈{3.0,3.5,4.0} + IF∈{0.005-0.03} bandında
+          stable; anomali eşikleri knife-edge GT-tuned değil (audit-II R2 2026-05-24).
 
 NOT: Faz A+B HEAD 10/10 GT recall için cascade union (Faz A3) + lab additive bonus
      (Faz A4) + val_mae model seçimi (Faz B1) gerekli — bu ablation kapsamı dışı.

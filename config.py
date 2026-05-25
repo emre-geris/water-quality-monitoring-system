@@ -81,6 +81,9 @@ PROCESSED_SENSOR_HEALTH_DIR   = PROCESSED_DIR / "12_sensor_health"
 PROCESSED_FORECASTING_DIR     = PROCESSED_DIR / "13_forecasting"
 PROCESSED_WARNING_DIR         = PROCESSED_DIR / "14_early_warning"
 PROCESSED_SEASONAL_DIR        = PROCESSED_DIR / "13b_seasonal_outlook"
+# Faz 15 dashboard veri kontratı — tüm faz çıktılarından konsolide, stabil-şemalı export.
+# Dashboard backend (FastAPI) bu dizini okur; şema sözleşmesi DATA_DICTIONARY.md + manifest.
+PROCESSED_DASHBOARD_DIR       = PROCESSED_DIR / "15_dashboard"
 
 # Phase-specific output subdirectories (mirrors notebook folder numbering)
 # Rule: created ONLY when a notebook in that phase runs (via ensure_dirs).
@@ -1248,19 +1251,23 @@ EARLY_WARNING = {
 }
 
 
-# Per-horizon best model fallback (Faz 13 test_mae'den türetildi).
+# Per-horizon best model fallback (Faz 13 **val_mae**'den türetildi).
 # Notebook 14/02 öncelikle model_comparison.parquet'ten dinamik okumalı;
 # bu sabit yedek (dosya yok ise veya hücre boşsa) içindir.
+# 2026-05-23 audit (Faz H): B1 (2026-05-22) 14/02 model-seçim loop'unu
+# val_mae sırasına çevirdi (Cawley & Talbot 2010, test-set hold-out) ama bu
+# fallback dict'i test_mae'de kalmıştı — 9 hücrenin 5'i val_mae ile çelişiyordu.
+# Şimdi val_mae sıralamasıyla hizalandı; test-set kontaminasyonu kaldırıldı.
 BEST_MODEL_FALLBACK = {
-    ('WQI_mean',       1): 'sarima',   # test MAE 5.62
-    ('WQI_mean',       3): 'lstm',     # test MAE 10.38
-    ('WQI_mean',       7): 'lstm',     # test MAE 12.04
-    ('Cond_uScm_mean', 1): 'xgboost',  # test MAE 13.20
-    ('Cond_uScm_mean', 3): 'xgboost',  # test MAE 31.31
-    ('Cond_uScm_mean', 7): 'lstm',     # test MAE 46.77
-    ('Flow_cfs_mean',  1): 'sarima',   # test MAE 45.14
-    ('Flow_cfs_mean',  3): 'sarima',   # test MAE 105.82
-    ('Flow_cfs_mean',  7): 'sarima',   # test MAE 156.47
+    ('WQI_mean',       1): 'sarima',   # val MAE 5.73
+    ('WQI_mean',       3): 'sarima',   # val MAE 11.28  (eski: lstm, test MAE 10.38)
+    ('WQI_mean',       7): 'sarima',   # val MAE 7.87   (eski: lstm, test MAE 12.04)
+    ('Cond_uScm_mean', 1): 'sarima',   # val MAE 12.85  (eski: xgboost, test MAE 13.20)
+    ('Cond_uScm_mean', 3): 'xgboost',  # val MAE 24.68
+    ('Cond_uScm_mean', 7): 'lstm',     # val MAE 37.98
+    ('Flow_cfs_mean',  1): 'sarima',   # val MAE 47.76
+    ('Flow_cfs_mean',  3): 'xgboost',  # val MAE 119.49 (eski: sarima, test MAE 105.82)
+    ('Flow_cfs_mean',  7): 'xgboost',  # val MAE 168.45 (eski: sarima, test MAE 156.47)
 }
 
 

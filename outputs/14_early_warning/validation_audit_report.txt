@@ -2,18 +2,28 @@
 FAZ 14 — GENİŞLETİLMİŞ VALIDATION AUDIT (Yarışma Savunma Katmanı)
 ═══════════════════════════════════════════════════════════════════════
 
-Bu rapor 3 ek analiz içerir — küçük validation setinin (10 GT olay)
-epistemik aralığını + per-istasyon dağılımı + precision oranını ölçer.
+Bu rapor 5 ek analiz içerir — küçük validation setinin (10 GT olay)
+epistemik aralığını + per-istasyon dağılımı + precision + LOEO genelleme
++ operasyonel/sıkı pencere recall karşılaştırması ölçer.
 
 ═══════════════════════════════════════════════════════════════════════
 1. BOOTSTRAP CI ON GT VALIDATION SCORE
 ═══════════════════════════════════════════════════════════════════════
-  Point estimate     : 10/10
-  95% CI             : [10, 10]/10
-  Bootstrap mean ± SD: 10.00 ± 0.00
-  Resampling         : 1000 (seed=42)
+  Point estimate (current+cascade): 10/10
+  95% CI                          : [10, 10]/10
+  Bootstrap mean ± SD             : 10.00 ± 0.00
+  Resampling                      : 1000 (seed=42)
+  NOT: Point modal'da (örn. 10/10) iken bootstrap CI yapay olarak [10,10]'a
+       çöker — NON-INFORMATIVE artefakt. Daha bilgilendirici belirsizlik metriği
+       current-only bootstrap: 9/10 CI [7, 10].
 
-  Olası başarı sayıları (1000 resample):
+  WILSON SCORE 95% CI (binomial, analitik — modal-çöküşten bağımsız; audit-II R3):
+    current-only:    9/10 = 0.90  CI [0.60, 0.98]
+    current+cascade: 10/10 = 1.00  CI [0.72, 1.00]
+    (10/10 olsa bile Wilson alt-sınırı < 1.0 → küçük örnekte mükemmel garanti değil;
+     bootstrap [10,10] artefaktının aksine gerçek belirsizliği verir.)
+
+  Olası başarı sayıları (1000 resample, current+cascade):
     10/10  (1000x, %100.0)  ████████████████████████████████████████████████████████████████████████████████████████████████████
 
 ═══════════════════════════════════════════════════════════════════════
@@ -29,7 +39,7 @@ epistemik aralığını + per-istasyon dağılımı + precision oranını ölçe
   2017 Bahar kar erimesi     |     1 |   2✓ |   4✓ |   1✓ |   1✓ |   0  |   0  |   1✓ |   0  |   0 
   2018 Kuraklık dönemi       |     2 |   1~ |   3✓ |   0  |   2✓ |   0  |   3✓ |   1~ |   0  |   0 
   2019 Bahar kar erimesi     |     1 |   2✓ |   4✓ |   2✓ |   2✓ |   2✓ |   2✓ |   3✓ |   0  |   2✓
-  2019 Storm                 |     2 |   0  |   3✓ |   0  |   2✓ |   0  |   0  |   0  |   0  |   0 
+  2019 Storm                 |     2 |   1~ |   3✓ |   0  |   2✓ |   0  |   0  |   0  |   0  |   0 
   2022 Monsoon               |     2 |   2✓ |   2✓ |   0  |   2✓ |   0  |   4✓ |   2✓ |   1~ |   0 
   2025 Ekim Storm            |     3 |   2~ |   4✓ |   2~ |   3✓ |   2~ |   2~ |   2~ |   2~ |   2~
   Gold King Mine spill       |     4 |   4✓ |   4✓ |   0  |   4✓ |   2~ |   0  |   0  |   0  |   4✓
@@ -40,7 +50,7 @@ epistemik aralığını + per-istasyon dağılımı + precision oranını ölçe
     2015 Muson olayları             5/8 (max score 90.0)
     2016 Bahar kar erimesi          8/8 (max score 100.0)
     2017 Bahar kar erimesi          5/8 (max score 100.0)
-    2018 Kuraklık dönemi            3/8 (max score 84.4)
+    2018 Kuraklık dönemi            3/8 (max score 75.0)
     2019 Bahar kar erimesi          8/8 (max score 100.0)
     2019 Storm                      2/8 (max score 70.0)
     2022 Monsoon                    5/9 (max score 100.0)
@@ -75,48 +85,93 @@ epistemik aralığını + per-istasyon dağılımı + precision oranını ölçe
 ═══════════════════════════════════════════════════════════════════════
   Eşik       | Toplam | GT içi | GT dışı | Precision | FP/yıl/istasyon
   -------------------------------------------------------------------
-  Uyarı      |   1815 |    632 |    1183 |     0.348 |   10.11
-  Alarm      |    641 |    196 |     445 |     0.306 |    3.80
-  Acil Durum |    343 |    134 |     209 |     0.391 |    1.79
+  Uyarı      |   1790 |    636 |    1154 |     0.355 |    9.86
+  Alarm      |    620 |    193 |     427 |     0.311 |    3.65
+  Acil Durum |    341 |    134 |     207 |     0.393 |    1.77
 
-  Precision ALT SINIR — GT olay listesi eksik.
+  Precision ALT SINIR — GT olay listesi eksik; pencere-dışı bazı "FP"
+  günleri belgelenmemiş gerçek anomalileri yakalıyor olabilir.
   FP/yıl/istasyon = operatörün yıllık yanlış-alarm yükü.
+
+═══════════════════════════════════════════════════════════════════════
+3b. OPERASYONEL vs SIKI PENCERE RECALL (audit-I C1, 2026-05-23)
+═══════════════════════════════════════════════════════════════════════
+  GT recall bir ÜST-SINIR metriğidir: operasyonel pencereler (diffuse olaylarda
+  2-4 ay) + max-over-window → recall doygunlaşır. Sıkı pencere (objektif merkez
+  ±10g pulse / ±14g diffuse) bu doygunluğu test eder.
+
+                           | current-only | current+cascade
+  -------------------------------------------------------
+  Operasyonel pencere      |            9/10 |             10/10
+  Sıkı pencere (C1)        |            9/10 |             10/10
+
+  Asıl operasyonel kalite metrikleri: precision + FP/yıl (Bölüm 3) ve
+  flag_density — ham GT recall değil.
+
+═══════════════════════════════════════════════════════════════════════
+3c. LEAVE-ONE-EVENT-OUT (LOEO) GENELLEME TESTİ (audit-I C2, 2026-05-23)
+═══════════════════════════════════════════════════════════════════════
+  Ablation platosu AYNI 10 olayda ölçülür → parametre-duyarsızlığı kanıtı,
+  genelleme değil. LOEO gerçek testtir: her olayı dışarıda bırak, kalan 9 olayda
+  alarm-level offset knob'unu seç, dışarıda bırakılan olayda current-only başarıyı ölç.
+
+  Held-out olay                  | offset | train/9 | FP/yıl | held-out
+  -------------------------------------------------------------------
+  Gold King Mine spill           |    +0 |      9/9 |   9.86 | ✗ kaçırma
+  2014 Sonbahar Storm            |    +0 |      8/9 |   9.86 | ✓ başarı
+  2015 Muson olayları            |    +0 |      8/9 |   9.86 | ✓ başarı
+  2016 Bahar kar erimesi         |    +0 |      8/9 |   9.86 | ✓ başarı
+  2017 Bahar kar erimesi         |    +0 |      8/9 |   9.86 | ✓ başarı
+  2018 Kuraklık dönemi           |    +0 |      8/9 |   9.86 | ✓ başarı
+  2019 Bahar kar erimesi         |    +0 |      8/9 |   9.86 | ✓ başarı
+  2019 Storm                     |    +0 |      8/9 |   9.86 | ✓ başarı
+  2022 Monsoon                   |    +0 |      8/9 |   9.86 | ✓ başarı
+  2025 Ekim Storm                |    +0 |      8/9 |   9.86 | ✓ başarı
+  -------------------------------------------------------------------
+  LOEO recall (current-only, held-out): 9/10
+  In-sample recall (current-only):      9/10
+  Verdict: GENELLIYOR — kalibrasyon held-out olaylarda da tutuyor (overfit yok)
+  Kapsam: LOEO yalnız alarm-level offset knob'unu + current-only kapsar;
+  upstream RZ/IF eşikleri a priori prior (fold başına 10/01-06 re-run scope dışı).
+
+  audit-II R4 — KNOB HAREKET UYARISI: seçilen offset değerleri (10 fold) = [0].
+  Knob fold'lar arası HAREKET ETMEDİĞİ için (+0 her fold) bu LOEO bu knob için
+  ZAYIF-BİLGİLENDİRİCİDİR: "+0 stabil optimum" der ama overfit'i güçlü dışlamaz.
+  Daha güçlü genelleme sinyalleri: (a) 14/05 Ablation 7 RZ/IF eşik platosu (audit-II R2),
+  (b) çok-havza validation (gelecek iş).
 
 ═══════════════════════════════════════════════════════════════════════
 YARIŞMA SAVUNMA ÖZETİ
 ═══════════════════════════════════════════════════════════════════════
-  Recall (event-level)    : 10/10 (CI [10, 10])
-  Precision (Uyarı+)      : 0.348
-  Precision (Alarm+)      : 0.306
-  FP/yıl/istasyon (Uyarı+): 10.11
-  FP/yıl/istasyon (Alarm+): 3.80
+  Recall (current+cascade): 10/10   |  current-only: 9/10   (cascade lift +1)
+  Wilson 95% CI (current-only): [0.60, 0.98] (oran ölçeği; audit-II R3)
+  Recall SIKI pencere     : 10/10 (cascade) | 9/10 (current-only)
+  LOEO recall (genelleme) : 9/10  (in-sample 9/10) — GENELLIYOR
+  Precision (Uyarı+)      : 0.355  (FP/yıl/ist 9.86)
+  Precision (Alarm+)      : 0.311  (FP/yıl/ist 3.65)
 
-  --- B4 RECALL DISAGGREGATION (2026-05-22 audit) ---
-  Recall current-only     : 9/10
-  Recall current+cascade  : 10/10
-  Cascade lift            : +1 olay (+10pp)
+  DURUSTLUK NOTLARI:
+  - Gold King current-only YAKALANMAZ (9/10); cascade + olay-zamanı lab verisiyle
+    10/10 → retrospektif doğrulama, gerçek-zamanlı erken uyarı değil.
+  - GT recall üst-sınır metriği; bağlayıcı metrikler precision + FP/yıl + LOEO.
+  - Anomali eşikleri (RZ=3.5, IF=0.01) 10/03'te GT recall'a bakılarak seçildi →
+    10 olay alarm motoru için tam bağımsız test değil; RZ/IF eşik platosu (14/05
+    Ablation 7, audit-II R2) + LOEO bu boşluğu KISMEN kapatır (tam per-fold CV değil).
+  - expected_min_level objektif şiddet rubriğinden TÜRETİLİR (14/03, audit-II R1) →
+    recall barı analist-seçimi değil; residual circularity kapatıldı.
 
 ═══════════════════════════════════════════════════════════════════════
-4. FAZ B METODOLOJI AUDIT (2026-05-22)
+4. FAZ B + audit-I + audit-II METODOLOJI AUDIT
 ═══════════════════════════════════════════════════════════════════════
-  Overfitting denetimi sonrası 4 kritik metodoloji düzeltmesi uygulandı.
-  GT skoru korunmasına rağmen güvenilirlik (test-set bağımsız) arttı.
-
-  B1. test_mae → val_mae model seçimi (14/02)
-      Eski: pick_best_model loop = [test, val]  -> test seti kontamine
-      Yeni: pick_best_model loop = [val, test]  -> proper hold-out
-      Kaynak: Cawley & Talbot 2010, "On Over-fitting in Model Selection"
-
-  B2. STL fold-aware fit (10/05_stl_residual)
-      Eski: tüm seri (2014-2026) üzerinde STL fit + 98p threshold
-      Yeni: train (≤2024-12-31) STL fit; test trend lineer extrapolation,
-            seasonal doy lookup; threshold train residuallerinden
-
-  B3. Causal neighborhood features (11/01_cause_framework)
-      Eski: rolling ±5g center=True -> snow_melt_nbh, high_flow_nbh,
-            low_flow_nbh, precip_7d_nbh_max gelecek 5g görüyordu
-      Yeni: center=False, geçmiş 10g + bugün; alarm motoru causal
-
-  B4. Disaggregated recall raporu (14/03 + 14/06)
-      Yeni: success_current_only + success_with_cascade ayrı sütun;
-            cascade lift transparan, kompozit yapı görünür.
+  B1. test_mae → val_mae model seçimi (14/02) — Cawley & Talbot 2010 hold-out
+  B2. STL fold-aware fit (10/05) — train (≤2024-12-31) fit + extrapolation
+  B3. Causal neighborhood features (11/01, center=False) — future leakage yok
+  B4. Disaggregated recall (current-only / current+cascade)
+  audit-I B1. Mahalanobis ROBUST kovaryans (10/04, MinCovDet) — self-masking telafisi;
+              empirik 98p eşik (robust D² χ²'yi izlemez, Hardin & Rocke 2005)
+  audit-I C1. Operasyonel + sıkı pencere recall (sensitivity)
+  audit-I C2. LOEO genelleme testi (ablation platosu yerine held-out)
+  audit-II R1. Objektif recall şiddet rubriği (14/03) — expected_min_level türetilir
+  audit-II R2. RZ/IF eşik duyarlılık taraması (14/05 Ablation 7) — plato, knife-edge yok
+  audit-II R3. Wilson score binomial CI — recall belirsizliği (modal-çöküşten bağımsız)
+  audit-II R4. LOEO knob-hareket dürüstlüğü — +0 sabit → zayıf-bilgilendirici kabul

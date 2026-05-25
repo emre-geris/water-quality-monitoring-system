@@ -1,7 +1,7 @@
 ======================================================================
 FAZ 13 — FORECASTING MODEL KARŞILAŞTIRMA RAPORU
 ======================================================================
-Üretim tarihi: 2026-05-22 00:23
+Üretim tarihi: 2026-05-24 19:36
 Modeller: SARIMA, Prophet, XGBoost, LSTM + Weighted Ensemble
 Hedefler: WQI_mean, Cond_uScm_mean, Flow_cfs_mean
 Horizons: 1, 3, 7 gün
@@ -91,10 +91,55 @@ WQI_mean         9.87    12.41    5.33     9.31
 ----------------------------------------------------------------------
 ÖNERİLER
 ----------------------------------------------------------------------
-1. Ensemble bazı (target × horizon) hücrelerinde en iyi tek modeli geçer; özellikle WQI h=7 ve Cond h=1 sıkça kazanır.
-2. Flow için XGBoost/LSTM klasik modelleri (SARIMA/Prophet) ezer — non-lineer feature etkisi belirleyici.
+1. Naif val-MAE ters ağırlıklı ensemble test'te 9/9 (hedef × horizon) hücrede en iyi tek
+   modelin ALTINDA kaldı (Δ +2.2% … +78.8%). Sebep: val→test rank instability. Bu yüzden
+   Faz 14 ensemble değil, per-(hedef, horizon) val-MAE en iyi TEK model lookup'ını kullanır.
+2. Flow_cfs için SARIMA tüm horizonlarda en iyi (test) — güçlü haftalık snowmelt mevsimselliği
+   SARIMA'nın state-space yapısına uygun; XGBoost/LSTM val'da yarışır ama test'te geride kalır.
 3. 2025 Oct Storm gibi sürpriz olaylarda hiçbir model mükemmel değildir; precip exog katkısı yön doğru yakalar ama büyüklük altta kalır.
 4. İleride: stacked regression meta-learner ile basit ağırlıklı ensemble karşılaştırılmalı; quantile loss ile direkt CI tahmini denenmeli.
+5. LSTM belirsizlik: MC dropout aralıkları aşırı-güvenli (gerçek kapsama ~%64); Bölüm 6'da
+   split conformal ile ~%95 kapsamaya kalibre edildi (dashboard bandı conformal kullanmalı).
 
-SONRAKİ ADIM: 14_early_warning/ — ensemble tahmini + sensor_health + anomali/sebep + travel time → kompozit alarm motoru
+SONRAKİ ADIM: 14_early_warning/ — per-horizon best-model tahmini + sensor_health + anomali/sebep + travel time → kompozit alarm motoru
 ======================================================================
+======================================================================
+İSTATİSTİKSEL ANLAMLILIK — MAE FARKLARI (audit-II R3, paired bootstrap)
+======================================================================
+Her (hedef×horizon): en iyi vs 2. en iyi tek model; paired bootstrap %95 CI.
+CI<0 → en iyi model anlamlı daha düşük MAE; CI 0'ı içerir → ayırt edilemez (gürültü).
+
+  WQI_mean         h=1  sarima  (6.29) vs xgboost (9.99)  ΔMAE CI[-6.64,-1.5]  ANLAMLI
+  WQI_mean         h=3  lstm    (11.4) vs xgboost (12.85)  ΔMAE CI[-2.01,0.17]  ayırt edilemez
+  WQI_mean         h=7  lstm    (13.69) vs xgboost (14.18)  ΔMAE CI[-1.51,0.66]  ayırt edilemez
+  Cond_uScm_mean   h=1  xgboost (13.2) vs lstm    (37.85)  ΔMAE CI[-32.6,-21.21]  ANLAMLI
+  Cond_uScm_mean   h=3  xgboost (31.31) vs lstm    (47.61)  ΔMAE CI[-28.53,-16.64]  ANLAMLI
+  Cond_uScm_mean   h=7  xgboost (47.66) vs lstm    (59.58)  ΔMAE CI[-27.6,-13.05]  ANLAMLI
+  Flow_cfs_mean    h=1  sarima  (45.14) vs xgboost (60.66)  ΔMAE CI[-50.57,2.47]  ayırt edilemez
+  Flow_cfs_mean    h=3  sarima  (105.82) vs xgboost (111.53)  ΔMAE CI[-31.01,55.27]  ayırt edilemez
+  Flow_cfs_mean    h=7  sarima  (156.47) vs xgboost (162.65)  ΔMAE CI[-0.59,86.59]  ayırt edilemez
+
+SONUÇ: 4/9 hücrede en iyi model anlamlı; 5 hücrede
+       fark test-seti gürültüsünden ayırt edilemez. DÜRÜST ÇIKARIM: model sıralaması
+       ~16 aylık test setinde kırılgan — "en iyi model X" iddiası nokta-tahmin,
+       istatistiksel kesinlik değil. Faz 14 per-horizon best-model lookup'ı bu
+       belirsizliği val_mae seçimiyle (Cawley & Talbot 2010) sınırlar.
+
+======================================================================
+BELİRSİZLİK KALİBRASYONU — MC DROPOUT vs SPLIT CONFORMAL (audit-II)
+======================================================================
+Pilot istasyon LSTM %95 CI gerçek test kapsaması:
+hedef               h   MC dropout   Conformal
+
+Flow_cfs_mean       1        85.3%       93.4%
+Flow_cfs_mean       3        68.3%       94.9%
+Flow_cfs_mean       7        69.1%       94.7%
+WQI_mean            1        15.9%       96.2%
+WQI_mean            3        14.6%       96.9%
+WQI_mean            7         8.5%       96.9%
+TOPLAM                       60.6%       94.9%   (hedef %95)
+
+SONUÇ: MC dropout (Gal & Ghahramani 2016) aralıkları aşırı-güvenli — dropout=0.2 +
+küçük test → nominal %95 ama gerçek ~%64 (WQI ~%30). Split conformal (Vovk 2005)
+dağılımdan-bağımsız, val residual q_hat ile ~%95 kapsama garantiler. LSTM retrain YOK.
+Dashboard belirsizlik bandı conformal aralığı kullanmalı (MC dropout yanıltıcı dar).

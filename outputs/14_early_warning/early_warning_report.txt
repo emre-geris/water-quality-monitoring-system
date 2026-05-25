@@ -1,13 +1,13 @@
 ========================================================================
 FAZ 14 — ERKEN UYARI MOTORU RAPORU
 ========================================================================
-Üretim tarihi: 2026-05-23 15:52
+Üretim tarihi: 2026-05-24 13:37
 Veri aralığı: 2014-01-01 → 2026-05-02
 İstasyon sayısı: 9 (Animas River zinciri)
 Toplam günlük kayıt: 37,230
 
 YAPILAN İŞ:
-  - Faz 10 anomali (RZ + IF + Mahalanobis + STL + Autoencoder) -> 5-method cause-aware vote
+  - Faz 10 anomali (RZ + IF + Mahalanobis(robust MCD) + STL + Autoencoder) -> 5-method cause-aware vote
   - Faz 11 sebep atribusyonu -> cause_boost (lab+20, storm+15 vb.); causal nbh (audit B3)
   - Faz 12 sensor health -> sensor_health_weight gating (Failed = 0)
   - Faz 13 forecasting -> per-(target,horizon) val-MAE best model (audit B1)
@@ -17,11 +17,11 @@ YAPILAN İŞ:
 ------------------------------------------------------------------------
 ALARM SEVİYESİ DAĞILIMI
 ------------------------------------------------------------------------
-  Yok         : 33,621 satır (90.31%)
-  Gözlem      :  1,794 satır ( 4.82%)
-  Uyarı       :  1,174 satır ( 3.15%)
-  Alarm       :    298 satır ( 0.80%)
-  Acil Durum  :    343 satır ( 0.92%)
+  Yok         : 33,583 satır (90.20%)
+  Gözlem      :  1,857 satır ( 4.99%)
+  Uyarı       :  1,170 satır ( 3.14%)
+  Alarm       :    279 satır ( 0.75%)
+  Acil Durum  :    341 satır ( 0.92%)
 
 ------------------------------------------------------------------------
 10 GROUND-TRUTH VALIDATION (B4 disaggregated): 10/10 current+cascade, 9/10 current-only
@@ -37,41 +37,52 @@ ALARM SEVİYESİ DAĞILIMI
   cur[+] cas[+] 2022 Monsoon                   beklenen=Uyarı      max=Acil Durum lead=+2d
   cur[+] cas[+] 2025 Ekim Storm                beklenen=Alarm      max=Acil Durum lead=+0d
 
+  [audit-I C1] SIKI PENCERE (objektif merkez ±10/14g, lead-buffer yok):
+    current-only:    9/10
+    current+cascade: 10/10
+    Yorum: Operasyonel pencereler (2-4 ay) "max-over-window" ile recall'u
+    doygunlaştırır; GT recall bir ÜST-SINIR metriğidir. Sıkı pencere bu
+    doygunluğu test eder. Asıl operasyonel kalite metrikleri precision +
+    FP/yıl (06_validation_audit) ve flag_density'dir, ham recall değil.
+
 ------------------------------------------------------------------------
 PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
 ------------------------------------------------------------------------
   Optimum F1 eşiği: 20 (P=0.08, R=0.45, F1=0.14)
-  Default Gözlem eşiği (30): P=0.08, R=0.29, F1=0.12
+  Default Gözlem eşiği (30): P=0.08, R=0.30, F1=0.12
+  Not: precision ALT SINIR — GT olay listesi eksik; pencere-dışı bazı
+       "false alarm" günleri belgelenmemiş gerçek anomalileri yakalıyor olabilir.
 
 ------------------------------------------------------------------------
 FINAL ALARM TIMELINE OZETI (v1 - bu notebook)
 ------------------------------------------------------------------------
-  cascade     : 8,095 alarm
-  current     : 3,609 alarm
+  cascade     : 8,054 alarm
+  current     : 3,647 alarm
   preemptive  : 7 alarm
-  TOPLAM:      11,711 alarm (3 tur birlesik: current + cascade + preemptive)
+  TOPLAM:      11,708 alarm (3 tur birlesik: current + cascade + preemptive)
   Not: 14/04 seasonal_preemptive eklemesi sonrasi final_alarm_timeline_v2.parquet 348 alarm daha icerir.
 
 ------------------------------------------------------------------------
 GOZLEMLER ve KARARLAR
 ------------------------------------------------------------------------
 1. Gold King 2015: Phase 3.1 EPA Bonita Peak lab arsivi + Faz A4 lab additive bonus +
-   cascade union ile YAKALANDI (Acil Durum, cascade-only). Onceki "yapisal sensor boslugu"
-   notu artik gecerli degil; cascade mekanizmasi olay penceresini cozdu.
+   cascade union ile YAKALANDI (Acil Durum, cascade-only). DURUSTLUK NOTU: lab verisi
+   olay sirasinda/sonrasinda toplanmis (2015 Aug-Oct) -> bu retrospektif dogrulama,
+   gercek-zamanli erken uyari degil. current-only 9/10'da Gold King yakalanmaz.
 2. 2019 Storm + 2014 Storm: Phase 1.2 multi-sensor consensus boost + cause-aware
    driver-aware weight selection ile Alarm seviyesine cikti.
 3. Preemptive alarm threshold (WQI>75, Cond>800): 2026-05-19 audit yon duzeltmesi
    sonrasi (yuksek WQI = bozulma) dogru calisiyor. B1 val_mae model secimi sonrasi
    konservatif modeller kullaniliyor; preemptive alarm sayisi az ancak cascade + seasonal
-   recall hedefini koruyor (GT 10/10 current+cascade).
+   recall hedefini koruyor.
 4. Kaskad alarm yuksek operasyonel deger: alt akis icin 0.2-20h onceden uyari +
    Gold King-tipi lokal lab event'lerini downstream'e yayma kapasitesi.
-5. Audit Faz A (Phase 3 metodoloji) + Faz B (overfitting duzeltmeleri) sonrasi pipeline:
-   - 5 anomaly methods (RZ + IF + Mahalanobis + STL + Autoencoder)
+5. Audit Faz A/B + audit-I (2026-05-23) sonrasi pipeline:
+   - 5 anomaly methods; Mahalanobis robust (MinCovDet) kovaryans (audit-I B1)
    - 6-component composite alarm formula (anomaly x sensor + cause + wqi + consensus + lab)
    - val_mae model selection (test set hold-out, Cawley & Talbot 2010)
    - STL fold-aware fit + causal neighborhood features (no future leakage)
-   - Disaggregated recall raporu (current-only vs current+cascade)
+   - Disaggregated recall: current-only / current+cascade / operasyonel + siki pencere (audit-I C1)
 
 SONRAKI FAZ: 15_dashboard/ - FastAPI + React + Leaflet.js demo (proje son fazi)
 ========================================================================
