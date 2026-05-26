@@ -8,6 +8,7 @@ sonrası tekrar çalıştır → outputs/AUDIT_NUMBERS.txt güncellenir.
 Kullanım:
     .venv/Scripts/python pipeline/audit_numbers.py
 """
+import hashlib
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -23,6 +24,34 @@ except Exception:
 ROOT = Path(__file__).resolve().parent.parent
 EW = ROOT / "data" / "processed" / "14_early_warning"
 OUT = ROOT / "outputs" / "AUDIT_NUMBERS.txt"
+CONFIG = ROOT / "config.py"
+
+
+def _config_hash() -> str:
+    """config.py içeriğinin kısa sha256'sı — bu sayıları hangi config'in ürettiğinin damgası."""
+    try:
+        return hashlib.sha256(CONFIG.read_bytes()).hexdigest()[:12]
+    except OSError:
+        return "?"
+
+
+def _staleness_warnings(parquets) -> list:
+    """config.py bu parquet'lerden YENİ mi? — bayatlama (silent staleness) sezgisel uyarısı.
+
+    GR-E1 (audit 2026-05-26): config eşiği değişip ilgili faz yeniden çalıştırılmazsa,
+    AUDIT_NUMBERS sessizce yanlış kalır. Bu kontrol o hata modunu yakalar.
+    CAVEAT: mtime-tabanlı KABA sezgisel — config.py'deki HER düzenleme (output-neutral
+    olsa bile) uyarır → false-positive mümkün; git checkout mtime'ları sıfırlayabilir.
+    İçerik-hash'i parquet'lere gömmek daha kesin olurdu ama 54 notebook'u değiştirmek gerekir.
+    """
+    warns = []
+    if not CONFIG.exists():
+        return warns
+    cfg_m = CONFIG.stat().st_mtime
+    for p in parquets:
+        if p.exists() and cfg_m > p.stat().st_mtime:
+            warns.append(p.name)
+    return warns
 
 
 def main() -> int:
@@ -58,6 +87,7 @@ def main() -> int:
     A("=" * 70)
     A(f"Üretim: {datetime.now():%Y-%m-%d %H:%M}  |  üretici: pipeline/audit_numbers.py")
     A("README / CLAUDE.md / memory bu dosyadan alıntılar — elle sayı YAZMA.")
+    A(f"config.py içerik damgası (sha256[:12]): {_config_hash()}")
     A("")
     A("GT VALIDATION (10 ground-truth olay)")
     A(f"  current-only (BİRİNCİL manşet) : {cur_only}/{n_gt}")
@@ -83,6 +113,21 @@ def main() -> int:
     A("PRECISION / FP-RATE / Wilson CI")
     A("  → kaynak: outputs/14_early_warning/validation_audit_report.txt (§1, §3)")
     A("  (GT-gün sınıflandırması + bootstrap 14/06'da üretilir; burada tekrarlanmaz.)")
+    A("")
+    A("BAYATLAMA (STALENESS) KONTROLÜ — config.py vs çıktı parquet mtime")
+    stale = _staleness_warnings([
+        EW / "final_alarm_timeline_v2.parquet",
+        EW / "alarm_validation.parquet",
+        EW / "alarm_timeline.parquet",
+    ])
+    if stale:
+        A("  ⚠ UYARI — config.py şu çıktılardan YENİ (değişiklik yansımamış OLABİLİR):")
+        for nm in stale:
+            A(f"      - {nm}")
+        A("  → config eşiği değiştiyse ilgili fazı yeniden çalıştır: run_all.py --from N --execute")
+        A("  (mtime-tabanlı sezgisel; output-neutral config düzenlemesinde false-positive olabilir.)")
+    else:
+        A("  ✓ config.py çıktılardan eski/eşit — manşet sayılar güncel görünüyor.")
     A("=" * 70)
 
     text = "\n".join(out) + "\n"

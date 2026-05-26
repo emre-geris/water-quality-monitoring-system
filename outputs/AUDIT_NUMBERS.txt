@@ -1,8 +1,9 @@
 ======================================================================
 AUDIT_NUMBERS — manşet sayıların TEK KAYNAĞI (otomatik üretim)
 ======================================================================
-Üretim: 2026-05-26 12:56  |  üretici: pipeline/audit_numbers.py
+Üretim: 2026-05-26 17:42  |  üretici: pipeline/audit_numbers.py
 README / CLAUDE.md / memory bu dosyadan alıntılar — elle sayı YAZMA.
+config.py içerik damgası (sha256[:12]): d40d8b05a731
 
 GT VALIDATION (10 ground-truth olay)
   current-only (BİRİNCİL manşet) : 9/10
@@ -30,4 +31,12 @@ ALARM TIMELINE — istasyon-gün dağılımı (alarm_timeline.parquet)
 PRECISION / FP-RATE / Wilson CI
   → kaynak: outputs/14_early_warning/validation_audit_report.txt (§1, §3)
   (GT-gün sınıflandırması + bootstrap 14/06'da üretilir; burada tekrarlanmaz.)
+
+BAYATLAMA (STALENESS) KONTROLÜ — config.py vs çıktı parquet mtime
+  ⚠ UYARI — config.py şu çıktılardan YENİ (değişiklik yansımamış OLABİLİR):
+      - final_alarm_timeline_v2.parquet
+      - alarm_validation.parquet
+      - alarm_timeline.parquet
+  → config eşiği değiştiyse ilgili fazı yeniden çalıştır: run_all.py --from N --execute
+  (mtime-tabanlı sezgisel; output-neutral config düzenlemesinde false-positive olabilir.)
 ======================================================================

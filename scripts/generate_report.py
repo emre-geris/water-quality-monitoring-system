@@ -363,7 +363,7 @@ def _header_footer(canv, doc):
     canv.setFillColor(colors.HexColor("#666666"))
     # üst başlık
     canv.drawString(2 * cm, A4[1] - 1.2 * cm, "USGS Akıllı Su Kalitesi İzleme — Akademik Rapor")
-    canv.drawRightString(A4[0] - 2 * cm, A4[1] - 1.2 * cm, "Emre Geriş · 2026-05-18")
+    canv.drawRightString(A4[0] - 2 * cm, A4[1] - 1.2 * cm, "Emre Geriş · 2026-05-26")
     canv.setStrokeColor(colors.HexColor("#cbd5e1"))
     canv.line(2 * cm, A4[1] - 1.35 * cm, A4[0] - 2 * cm, A4[1] - 1.35 * cm)
     # alt sayfa numarası
@@ -418,7 +418,7 @@ def cover_pages():
     story.append(p("<b>Yarışma:</b> Teknofest / TÜBİTAK", TITLE_META))
     story.append(p("<b>Bölge:</b> Animas Nehri (Colorado–New Mexico, ABD)", TITLE_META))
     story.append(p("<b>Veri Aralığı:</b> 2014-01-01 — 2026-05-15", TITLE_META))
-    story.append(p("<b>Tarih:</b> 2026-05-18", TITLE_META))
+    story.append(p("<b>Tarih:</b> 2026-05-26", TITLE_META))
     story.append(Spacer(1, 1.5 * cm))
     story.append(p(
         "Bu belge projenin Faz 01–14 arasında tamamlanan tüm bileşenlerini "
@@ -449,9 +449,9 @@ def abstract_section():
         "(iv) hava (NASA POWER), debi (USGS DV), hava kalitesi (OpenAQ), kirletici nokta kaynakları "
         "(EPA ECHO/TRI/Superfund) ve kesikli laboratuvar metal numuneleri (USGS WQP) ile zenginleştirme, "
         "(v) altı kaynağın istasyon×gün ölçeğinde birleştirilmesi, "
-        "(vi) <b>rejim-duyarlı Robust-Z</b>, <b>Isolation Forest</b> ve <b>per-rejim Mahalanobis</b> "
+        "(vi) <b>rejim-duyarlı Robust-Z</b>, <b>Isolation Forest</b>, <b>per-rejim Mahalanobis</b>, <b>STL-residual</b> ve <b>Autoencoder</b> (5 yöntem) "
         "yöntemleriyle çok katmanlı anomali tespiti, "
-        "(vii) 11 kategorili hiyerarşik <b>kural-tabanlı sebep atribüsyon çerçevesi</b>, "
+        "(vii) 12 kategorili hiyerarşik <b>kural-tabanlı sebep atribüsyon çerçevesi</b>, "
         "(viii) drift, gürültü ve çapraz-sensör tutarlılığını birleştiren <b>kompozit sensör sağlığı skoru</b>, "
         "(ix) SARIMA, Prophet, XGBoost ve LSTM mimarileriyle 7-günlük <b>tahminleme</b> ve "
         "(x) tüm sinyalleri birleştiren <b>kompozit alarm motoru</b>.",
@@ -473,9 +473,9 @@ def abstract_section():
         "Tespit yöntemleri 10 ground-truth olay üzerinde değerlendirilmiştir. <b>Robust-Z</b> "
         "%70.7 recall ile birincil yöntem olarak seçilmiş; <b>Isolation Forest</b> rare-extreme "
         "varsayımına uymadığı için (storm kümeleri seyrek değildir) düşük ağırlıkla tamamlayıcı "
-        "kullanılmaktadır. Erken uyarı motoru 10 olaydan 5'inde beklenen alarm seviyesini "
-        "tetiklemiştir; başarısız olunan olaylar tek-yöntem konsensüs eksikliği veya 2015 öncesi "
-        "IV sensör boşluğu nedeniyle açıklanabilir.",
+        "kullanılmaktadır. Erken uyarı motoru 10 olayın 9'unu (current-only) ve 10'unu (current+cascade) beklenen alarm seviyesinde "
+        "tetiklemiştir; current-only kaçırılan tek olay Gold King 2015'tir — 2015 öncesi "
+        "IV sensör boşluğu nedeniyle current-only kaçar; cascade union + olay-zamanı lab additive bonus ile retrospektif yakalanır.",
         BODY,
     ))
     story.append(PageBreak())
@@ -500,7 +500,7 @@ def toc_section():
         ("section", "Bölüm 10 — Faz 07: Kirlilik Kaynakları (NPDES, TRI, Superfund)"),
         ("section", "Bölüm 11 — Faz 08: Kesikli Laboratuvar Metal Örnekleri (USGS WQP)"),
         ("section", "Bölüm 12 — Faz 09: Birleşik Keşifsel Veri Analizi (EDA)"),
-        ("section", "Bölüm 13 — Faz 10: Anomali Tespiti (Üç Yöntem + Validasyon)"),
+        ("section", "Bölüm 13 — Faz 10: Anomali Tespiti (Beş Yöntem + Validasyon)"),
         ("section", "Bölüm 14 — Faz 11: Sebep Atribüsyonu (12 Kategorili Çerçeve)"),
         ("section", "Bölüm 15 — Faz 12: Sensör Sağlığı (Kompozit Skor)"),
         ("section", "Bölüm 16 — Faz 13: Tahminleme (SARIMA, Prophet, XGBoost, LSTM)"),
@@ -607,7 +607,7 @@ def chapter_1():
         ["K1", "Çift paydalı bayrak oranı metriği (Bölüm 6).", "MISSING-ağırlıklı istasyonlarda OOR/FLATLINE/SPIKE oranlarının gerçek anlamını korur."],
         ["K2", "Rejim-duyarlı (per-month) Robust-Z anomali tespiti (Bölüm 13).", "Mevsimsel baseline kayması nedeniyle oluşan sahte anomalileri ortadan kaldırır."],
         ["K3", "Per-rejim kovaryanslı Mahalanobis (Bölüm 13).", "Çok değişkenli imzaları (Cond↑+pH↓ AMD) tek değişkenli yöntemlerin kaçırdığı yerde yakalar."],
-        ["K4", "Hiyerarşik 11 kategorili kural-tabanlı sebep atribüsyonu (Bölüm 14).", "Doğrudan kanıt → meteoroloji → yardımcı → kapsam-dışı sırasıyla; storm-guard ve sustained-state fallback'leri içerir."],
+        ["K4", "Hiyerarşik 12 kategorili kural-tabanlı sebep atribüsyonu (Bölüm 14).", "Doğrudan kanıt → meteoroloji → yardımcı → kapsam-dışı sırasıyla; storm-guard ve sustained-state fallback'leri içerir."],
         ["K5", "Çarpımsal sensör sağlığı kapısı (Bölüm 17).", "Failed sensör → anomali ağırlığı = 0; alarm motorundan tamamen bastırılır."],
         ["K6", "Per-horizon en iyi model seçimi (Bölüm 16, 17).", "Naif val-MAE ters ağırlık ensemble 9/9 hücrede tek model performansının altında kaldı."],
     ]
@@ -643,8 +643,8 @@ def chapter_2():
         ["07", "Kirlilik kaynakları (EPA)", "NPDES izinleri, TRI yıllık metal salımı, Superfund"],
         ["08", "Lab metal numuneleri (WQP)", "Zn/Pb/As/Cu/Cd lab, EPA aquatic life criteria"],
         ["09", "Birleşik EDA", "<i>unified_daily</i> (37,230 × 73): 6 kaynak birleşik"],
-        ["10", "Anomali tespiti", "Robust-Z + IsolationForest + Mahalanobis"],
-        ["11", "Sebep atribüsyonu", "11 kategori (compliance, storm, drought, drift, …)"],
+        ["10", "Anomali tespiti", "Robust-Z + IF + Mahalanobis + STL + Autoencoder (5 yöntem)"],
+        ["11", "Sebep atribüsyonu", "12 kategori (lab/chronic/compliance/storm/drought/drift …)"],
         ["12", "Sensör sağlığı", "4 bileşenli kompozit skor + 5-sınıf etiket"],
         ["13", "Tahminleme", "SARIMA + Prophet + XGBoost + LSTM, 7g ufuk"],
         ["14", "Erken uyarı", "Kompozit alarm + kaskad + preemptive (final timeline)"],
@@ -783,7 +783,7 @@ def chapter_3():
         ["00065", "Gage_ft", "ft", "Su yüksekliği"],
         ["99133", "NO3NO2_mgl", "mg N/L", "Nitrat+nitrit"],
         ["32316", "fDOM_QSU", "QSU", "Floresan organik madde"],
-        ["32318", "Chla_ugl", "µg/L", "Klorofil-a"],
+        ["32209", "Chla_ugl", "µg/L", "Klorofil-a"],
         ["00480", "Salinity_ppt", "ppt", "Tuzluluk"],
     ]
     s.append(table_block(
@@ -1532,7 +1532,7 @@ def chapter_12():
 
 def chapter_13():
     s = []
-    s.append(p("Bölüm 13 — Faz 10: Anomali Tespiti (Üç Yöntem + Validasyon)", H1))
+    s.append(p("Bölüm 13 — Faz 10: Anomali Tespiti (Beş Yöntem + Validasyon)", H1))
 
     s.append(p("13.1. Yöntem Hiyerarşisi", H2))
     s.append(p(
@@ -2140,7 +2140,7 @@ def chapter_17():
     s.append(p(
         "Erken uyarı motoru 10 ground-truth olay üzerinde değerlendirilmiştir. 2026-05-19 "
         "audit'inde uygulanan cause-aware multi-method consensus (driver-tabanlı ağırlık "
-        "değiştirme + 7-gün rolling max) ile <b>5/10 → 7/10</b> iyileşme sağlanmıştır:",
+        "değiştirme + 7-gün rolling max) ile <b>5/10 → 7/10</b>; Phase 3 (STL+AE+lab additive+cascade union) + audit-RC ile <b>9/10 current-only · 10/10 current+cascade</b> elde edilmiştir:",
         BODY,
     ))
     validation = [
@@ -2160,8 +2160,8 @@ def chapter_17():
         col_widths=[3.8 * cm, 2.4 * cm, 3.4 * cm, 7.4 * cm],
     ))
     s.append(p(
-        "<b>Bootstrap 95% CI:</b> 7/10 [4, 10] (1000 resample, seed=42). 10 olay küçük "
-        "validation seti; CI geniş ancak modal değer 7/10 (%26.5).",
+        "<b>Bootstrap 95% CI:</b> current-only 9/10 [7, 10]; Wilson [0.60, 0.98] (1000 resample, seed=42). 10 olay küçük "
+        "validation seti; current+cascade 10/10 (modal-çöküş artefaktı [10,10] — current-only daha bilgilendirici).",
         BODY,
     ))
     s.append(p(
@@ -2213,11 +2213,11 @@ def chapter_18():
         ["Tespit edilen anomali (Robust-Z)", "~5.300"],
         ["Atfedilen sebep kategorisi", "11"],
         ["Sebep atribüsyon kayıtları", "4.029"],
-        ["Toplam final alarm (v2)", "9.023 (current 2.730 + cascade 5.614 + preemptive 331 + seasonal 348)"],
+        ["Toplam final alarm (v2)", "7.150 (current 2.866 + cascade 3.929 + preemptive 7 + seasonal 348)"],
         ["chronic_impaired primary cause günler", "370 (Cd %78 + Pb %60 + Cu %47 + Zn %41 sansürsüz aşım)"],
         ["Sensör Failed sayısı", "5/39 (tümü pH)"],
         ["10 GT olay recall (Robust-Z)", "%70.7"],
-        ["10 GT olay alarm tetiklemesi", "7/10 beklenen seviyede (95% CI: [4, 10])"],
+        ["10 GT olay alarm tetiklemesi", "9/10 current-only · 10/10 current+cascade (Wilson [0.60, 0.98])"],
         ["Precision (Uyarı+, alt sınır)", "0.434 — yılda 5.97 FP/istasyon"],
         ["Precision (Alarm+, alt sınır)", "0.381 — yılda 0.60 FP/istasyon"],
         ["Tahminleme test ufukları", "t+1, t+3, t+7"],
@@ -2230,7 +2230,7 @@ def chapter_18():
 
     s.append(p("18.3. Yapısal Sınırlamalar", H2))
     limits = [
-        ["Validasyon küçük ölçek", "10 GT olay; bootstrap 95% CI [4, 10]/10. Multi-watershed validation gerekli daha dar CI için"],
+        ["Validasyon küçük ölçek", "10 GT olay; current-only 9/10 bootstrap [7, 10] · Wilson [0.60, 0.98]. Multi-watershed validation gerekli daha dar CI için"],
         ["Per-station kapsama heterojen", "2014/2016/2019 Snowmelt 8/8 sağlam; 2019 Storm + 2025 Oct Storm + 2015 Muson tek istasyon dominant (kırılgan)"],
         ["Held-out test yok", "2025 verisi örtük held-out (threshold'lar 2014-2024'ten kalibre); açıkça etiketli held-out gelecek iş"],
         ["Test seti küçük (~16 ay)", "2025 Oct Storm dominant; metrikler bu olaya hassas"],
@@ -2281,7 +2281,7 @@ def chapter_18():
     s.append(p("18.4.5. Multi-Watershed Validation", H3))
     s.append(p(
         "Animas dışında ≥2 ek havzada (örn. Mississippi tributary, Pacific Northwest) GT olay "
-        "seti oluşturularak bootstrap 95% CI daraltılabilir. Mevcut [4, 10]/10 aralığı 10 olay "
+        "seti oluşturularak bootstrap 95% CI daraltılabilir. Mevcut current-only [7, 10]/10 (Wilson [0.60, 0.98]) aralığı 10 olay "
         "ile yapısal olarak geniş; çoklu havza ile [6, 9]/10'a indirilmesi beklenir.",
         BODY,
     ))
@@ -2304,8 +2304,8 @@ def chapter_18():
 
     s.append(p("18.5.1. Bootstrap CI on GT Score", H3))
     s.append(p(
-        "10 olay üzerinde 1000-resample bootstrap (seed=42): point estimate 7/10, 95% CI [4, 10], "
-        "bootstrap mean ± SD = 7.02 ± 1.46, modal değer 7/10 (%26.5). 'Tek bir olay ekleyip "
+        "10 olay üzerinde 1000-resample bootstrap (seed=42): current-only point 9/10, 95% CI [7, 10] (Wilson [0.60, 0.98]); "
+        "current+cascade 10/10 (modal-çöküş artefaktı [10,10]). 'Tek bir olay ekleyip "
         "çıkarmak' tipik ±1-2 puan değişimi yaratır; CI bu doğal varyansı niceliksel hale getirir.",
         BODY,
     ))
@@ -2360,7 +2360,7 @@ def chapter_18():
         "<b>*</b> README'nin 'Gelecek Çalışma' maddesi 2026-05-15'te bu yaklaşımı önermişti "
         "(0.7 RZ + 0.2 Maha + 0.1 IF); operasyonel uygulama 2026-05-19'da yapıldı.<br/>"
         "<b>**</b> Ablation çalışması cause_boost 10→15 değişikliğinin GT'ye etki yapmadığını "
-        "gösterdi (her ikisi 7/10) — kalibrasyon argümanı, GT-tuning değil.",
+        "gösterdi (her ikisi aynı GT recall) — kalibrasyon argümanı, GT-tuning değil.",
         BODY,
     ))
 

@@ -1126,9 +1126,12 @@ EARLY_WARNING = {
         'autoencoder':      0.10,
     },
 
-    # STL residual robust-Z eşiği (Phase 2.2):
-    # LOESS smoothing artefaktı residual MAD'i düşürür → 3.5 over-flag (%30) → 5.0 güvenli
-    'stl_residual_threshold': 5.0,
+    # STL bayrak eşiği NOT (audit 2026-05-26, GR-D1 reconcile): 10/05 STL bayrağı empirik
+    # 98. persentil train-residual eşiği kullanır (FLAG_PERCENTILE=98.0, audit B2 fold-aware),
+    # robust-Z DEĞİL. Eski 'stl_residual_threshold': 5.0 (RZ-tarzı) anahtarı hiçbir yerde
+    # tüketilmiyordu (stale/orphan — config-vs-notebook uyumsuzluğu) → KALDIRILDI. Gerçek eşik
+    # 10_anomaly_detection/05_stl_residual.ipynb içinde belgeli; CLAUDE.md anomali bölümü de
+    # zaten "98p train residual" diyor (artık config ile tutarlı).
 
     # Storm-mode tetikleyicisi: 7g rolling max precip (mm) bu üstüyse storm-mode ağırlıkları
     'storm_mode_precip_mm': 50.0,
@@ -1353,8 +1356,12 @@ SEASONAL_OUTLOOK = {
     # Dirichlet smoothing — sparse transition cells için
     'dirichlet_alpha': 1.0,
 
-    # Cause monte carlo örnekleme (sebep dağılımı için)
-    'cause_mc_samples': 200,
+    # Cause monte carlo örnekleme (sebep dağılımı için). 13b/04 bu değeri config'ten
+    # OKUR (config = tek doğruluk kaynağı). NOT (audit 2026-05-26 — GR-D1 düzeltmesi):
+    # forecast q05/q50/q95 köşe noktaları kullanıldığından fiili örnekleme 3'tür; daha
+    # zengin (200) örnekleme pragmatik nedenle uygulanmadı. Değer gerçeğe (3) hizalandı —
+    # eski 200 ölü/yanıltıcı anahtardı (notebook 3 hardcode ediyordu, config 200 diyordu).
+    'cause_mc_samples': 3,
 
     # Future'da hesaplanamayan cause kategorileri (WQP/NPDES gelecekte yok)
     'cause_disabled_future': ['lab_confirmed', 'compliance_concern'],

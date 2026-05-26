@@ -27,7 +27,7 @@ BASELİNE'LAR (cause-aware consensus tek başına — Faz A/B mekanizmaları ayr
 ═══════════════════════════════════════════════════════════════════════
   Pre-audit pipeline:           5/10  | 1,788 toplam alarm
   Audit-sonrası (current ◆):   7/10  | 2,689 toplam alarm
-  Faz A+B HEAD (raporlanan):    10/10 cas / 9/10 cur-only | 12,056 alarm
+  audit-RC HEAD (raporlanan):   10/10 cas / 9/10 cur-only | 7,150 alarm
 
 ═══════════════════════════════════════════════════════════════════════
 ABLATION 1 — storm_precip_thr (mm)
@@ -175,7 +175,7 @@ KANIT 6 — Alarm level offset platosu: ±10 puan dahilinde recall stable (G3 20
 KANIT 7 — RZ/IF eşik platosu: recall RZ∈{3.0,3.5,4.0} + IF∈{0.005-0.03} bandında
           stable; anomali eşikleri knife-edge GT-tuned değil (audit-II R2 2026-05-24).
 
-NOT: Faz A+B HEAD 10/10 GT recall için cascade union (Faz A3) + lab additive bonus
+NOT: audit-RC HEAD 10/10 GT recall için cascade union (Faz A3) + lab additive bonus
      (Faz A4) + val_mae model seçimi (Faz B1) gerekli — bu ablation kapsamı dışı.
      Bkz. validation_audit_report.txt Section 4 (B4 disaggregated recall).
 

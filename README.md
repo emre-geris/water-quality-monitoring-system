@@ -162,7 +162,7 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
 | 00065 | `Gage_ft` | ft | Su yüksekliği |
 | 99133 | `NO3NO2_mgl` | mg N/L | Nitrat+nitrit |
 | 32316 | `fDOM_QSU` | QSU | Floresan organik madde |
-| 32318 | `Chla_ugl` | µg/L | Klorofil-a |
+| 32209 | `Chla_ugl` | µg/L | Klorofil-a |
 | 00480 | `Salinity_ppt` | ppt | Tuzluluk |
 
 ---
@@ -512,7 +512,7 @@ Bu proje **araştırma prototipi** olarak konumlandırılmıştır. Validation s
 | Alarm+ | 198 | 91 | 107 | **0.460** | 0.91 | 0.869 |
 | Acil Durum | 69 | 43 | 26 | **0.623** | 0.22 | 0.899 |
 
-**Yorum:** Precision değerleri **alt sınır** — 10 GT olay listesi eksik. **audit-RC GR-3 fix** (change-vs-state lab_bonus) FP rate'i düşürdü: Uyarı+ precision 0.355 → **0.435** (FP 9.86 → **4.88**), Alarm+ 0.311 → 0.460, Acil 0.393 → **0.623** — kronik-baseline yanlış Acil/Alarm günleri elendiği için. **Yanlışlanabilir precision (GR-6, audit-RC R-C8):** GT-dışı "FP" günleri Faz 11 substantif sebep ile adjudike edildi → Uyarı+ FP'lerin 441/571'i (77%) substantif sebepli (muhtemel belgelenmemiş gerçek anomali) → **adjudike precision 0.871**. 30-örnek manuel-stil adjudikasyon (seed=42): 24/30 substantif. "FP gerçek olabilir" iddiası artık yanlışlanabilir/sayısal. Operatör Alarm+ eşiğine geçerse FP 4.88 → 0.91 düşer.
+**Yorum:** Precision değerleri **alt sınır** — 10 GT olay listesi eksik. **audit-RC GR-3 fix** (change-vs-state lab_bonus) FP rate'i düşürdü: Uyarı+ precision 0.355 → **0.435** (FP 9.86 → **4.88**), Alarm+ 0.311 → 0.460, Acil 0.393 → **0.623** — kronik-baseline yanlış Acil/Alarm günleri elendiği için. **Yanlışlanabilir precision (GR-6, audit-RC R-C8):** GT-dışı "FP" günleri Faz 11 substantif sebep ile adjudike edildi → Uyarı+ FP'lerin 441/571'i (77%) substantif sebepli (muhtemel belgelenmemiş gerçek anomali) → **adjudike precision 0.871**. 30-örnek manuel-stil adjudikasyon (seed=42): 24/30 substantif. "FP gerçek olabilir" iddiası artık yanlışlanabilir/sayısal. Operatör Alarm+ eşiğine geçerse FP 4.88 → 0.91 düşer. **Dairesellik uyarısı (dürüstlük):** Adjudike precision (0.871) *bağımsız* bir doğrulama DEĞİLDİR — FP'leri "gerçek anomali" sayan substantif sebep, alarmı tetikleyen Faz 11 kural motorunun ta kendisidir (aynı mantık hem tetikler hem aklar). Bu yüzden **bağlayıcı/raporlanan metrik raw precision (0.435)**; adjudike 0.871 yalnızca "FP'lerin çoğu rastgele değil, açıklanabilir" tezini sayısallaştırır, jüriye bağımsız kanıt gibi sunulmamalıdır.
 
 ---
 
