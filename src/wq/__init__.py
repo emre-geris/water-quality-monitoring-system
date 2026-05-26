@@ -21,7 +21,8 @@ Tasarım ilkesi (config.py = tek doğruluk kaynağı):
 """
 from .anomaly import robust_z, mahalanobis_d2, anomaly_vote
 from .cause import cause_boost
-from .alarm import lab_bonus_score, consensus_boost, composite_score, assign_alarm_level
+from .alarm import (lab_bonus_score, lab_tier_metric, consensus_boost,
+                    composite_score, assign_alarm_level)
 
 __version__ = "0.1.0"
 __all__ = [
@@ -30,6 +31,7 @@ __all__ = [
     "anomaly_vote",
     "cause_boost",
     "lab_bonus_score",
+    "lab_tier_metric",
     "consensus_boost",
     "composite_score",
     "assign_alarm_level",

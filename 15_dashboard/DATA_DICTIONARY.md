@@ -1,6 +1,6 @@
 # Dashboard Veri Sözlüğü (DATA_DICTIONARY)
 
-> Otomatik üretildi: `15_dashboard/01_dashboard_export.ipynb` · 2026-05-24T19:38:57 · wq v0.1.0
+> Otomatik üretildi: `15_dashboard/01_dashboard_export.ipynb` · 2026-05-26T12:53:44 · wq v0.1.0
 
 Bu dosya **pipeline ↔ dashboard veri sözleşmesidir**. Dashboard backend (FastAPI) `data/processed/15_dashboard/` altındaki artefaktları buradaki şemaya göre okur. Şema değişirse bu notebook yeniden çalıştırılır; dosya elle düzenlenmez.
 
@@ -58,7 +58,7 @@ Seçili 9 USGS istasyonu — koordinat + zincir sırası + sensör rolü (harita
 4 alarm türü birleşik akışı: current (anlık) + cascade (kaskad) + preemptive (7g) + seasonal (30-90g)
 
 - **Üreten:** `14_early_warning/03_validation_and_export.ipynb + 04_seasonal_preemptive.ipynb`
-- **Satır sayısı:** 12,056
+- **Satır sayısı:** 7,150
 
 | Kolon | Tip | Birim | Açıklama |
 |-------|-----|-------|----------|

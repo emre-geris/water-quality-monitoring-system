@@ -1,7 +1,7 @@
 ======================================================================
 AUDIT_NUMBERS — manşet sayıların TEK KAYNAĞI (otomatik üretim)
 ======================================================================
-Üretim: 2026-05-25 22:58  |  üretici: pipeline/audit_numbers.py
+Üretim: 2026-05-26 12:56  |  üretici: pipeline/audit_numbers.py
 README / CLAUDE.md / memory bu dosyadan alıntılar — elle sayı YAZMA.
 
 GT VALIDATION (10 ground-truth olay)
@@ -10,22 +10,22 @@ GT VALIDATION (10 ground-truth olay)
   current-only kaçıran           : Gold King Mine spill
 
 FINAL ALARM TIMELINE v2 (final_alarm_timeline_v2.parquet)
-  toplam                         : 12056
-  current                        : 3647
-  cascade                        : 8054
+  toplam                         : 7150
+  current                        : 2866
+  cascade                        : 3929
   preemptive                     : 7
   seasonal_preemptive            : 348
-  cascade / current oranı        : 2.21x
+  cascade / current oranı        : 1.37x
 
 ALARM TIMELINE — istasyon-gün dağılımı (alarm_timeline.parquet)
   toplam satır                   : 37230
-  Yok                          : 33583
-  Gözlem                       : 1857
-  Uyarı                        : 1170
-  Alarm                        : 279
-  Acil Durum                   : 341
-  Uyarı+ (Uyarı+Alarm+Acil)      : 1790
-  Alarm+ (Alarm+Acil)            : 620
+  Yok                          : 34364
+  Gözlem                       : 1856
+  Uyarı                        : 812
+  Alarm                        : 129
+  Acil Durum                   : 69
+  Uyarı+ (Uyarı+Alarm+Acil)      : 1010
+  Alarm+ (Alarm+Acil)            : 198
 
 PRECISION / FP-RATE / Wilson CI
   → kaynak: outputs/14_early_warning/validation_audit_report.txt (§1, §3)

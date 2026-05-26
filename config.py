@@ -1231,15 +1231,41 @@ EARLY_WARNING = {
     #   +20 (mod) / +40 (high) / +60 (severe) — lineer artış, eşit ağırlık tier başına
     #   +90 (cata) — tek başına 90 puan Uyarı (50)+lab=140→clip=100 Acil Durum (85+) garantilemek
     # için seçildi (anomaly_base=0 sensörlü Gold King senaryosunda lab kanıt seviye atlatmalı).
-    'lab_bonus_catastrophic_ratio': 100.0,  # CCC × 100+ → +90 puan (Gold King benzeri letal)
+    'lab_bonus_catastrophic_ratio': 100.0,  # acute_factor ≥100× kronik baseline → +90 (Gold King benzeri akut spike)
     'lab_bonus_catastrophic_score':  90,
-    'lab_bonus_severe_ratio':        10.0,  # CCC × 10+ → +60 puan (akut)
+    'lab_bonus_severe_ratio':        10.0,  # acute_factor ≥10× → +60 puan (akut)
     'lab_bonus_severe_score':        60,
-    'lab_bonus_high_ratio':           5.0,  # CCC × 5+ → +40 puan (alarm)
+    'lab_bonus_high_ratio':           5.0,  # acute_factor ≥5× → +40 puan (alarm)
     'lab_bonus_high_score':          40,
-    'lab_bonus_moderate_ratio':       2.0,  # CCC × 2+ → +20 puan (uyarı)
+    'lab_bonus_moderate_ratio':       2.0,  # acute_factor ≥2× → +20 puan (uyarı)
     'lab_bonus_moderate_score':      20,
     'lab_bonus_window_days':          7,    # lab numune ± N gün için aktif (anomalinin etkisi geniş)
+
+    # --- audit-RC (2026-05-26) GR-3 SEVERITY-INVERSION DÜZELTMESİ: change vs state ---
+    # SORUN: lab_bonus MUTLAK CCC oranına bakıyordu. Animas KRONİK yüksek-metal bir maden
+    # havzası (Cd %78, Pb %60 CCC aşımı; Cement Creek medyan ~250× CCC) — her RUTİN lab
+    # numunesi mutlak ≥100× CCC olduğundan +90 "katastrofik" tetikliyordu. Sonuç: 341 Acil
+    # Durum günü (340'ı lab-driven, anomaly_base ort. 10.8 düşük, WQI temiz) > 279 Alarm →
+    # şiddet piramidi TERS. 2022'de 112 Acil günü (Gold King ölçeği olay YOK); kar erimesi
+    # cascade ile Acil. Bu, projenin kendi K8 (Helsel & Hirsch 2002 change-vs-state) ilkesini
+    # ihlal eder: kronik yüksek baseline "anomali/acil" DEĞİLDİR (değişmiyor, sürekli yüksek).
+    #
+    # ÇÖZÜM: lab_bonus artık mutlak oran değil, istasyonun KRONİK baseline'ı üzerindeki AKUT
+    # aşıma (change) bakar:
+    #   acute_factor = lab_ccc_ratio_window / chronic_baseline[site]
+    #   chronic_baseline[site] = o istasyonun numune-günü max CCC oranlarının MEDYANI (robust;
+    #     birkaç olay numunesi medyanı kaydırmaz — 09358000 medyan 89.7× iken max 71,600×).
+    # Tier eşikleri (100/10/5/2) + puanlar (90/60/40/20) AYNI kaldı — yalnızca GİRDİ metriği
+    # değişti (skor recall-tuning DEĞİL; tier yapısı NRWQC kalibrasyonundan korunur).
+    #   • Mutlak toksisite tabanı: acute yüksek ama mutlak < lab_bonus_min_absolute_ccc_ratio
+    #     ise (zaten CCC altı/zararsız) bonus 0 — temiz istasyonun mikro-dalgalanması alarm vermez.
+    #   • Kronik baseline (acute_factor ~1) → bonus 0 → chronic_impaired (+18) zaten yakalar.
+    #   • Gold King 09358000: 71,600× / 89.7× medyan = acute 799 → +90 Acil KORUNUR (gerçek akut).
+    # Beklenen etki: Acil Durum günleri çoğunlukla düşer (kronik baseline çıkar), Acil < Alarm
+    # piramidi düzelir; GT recall etkisi dürüstçe ölçülüp raporlanır (audit dürüst-sonuç ilkesi).
+    'lab_bonus_use_acute_factor':       True,
+    'lab_bonus_min_absolute_ccc_ratio': 2.0,      # mutlak toksisite tabanı (CCC×; altı → bonus 0)
+    'lab_bonus_chronic_baseline_agg':  'median',  # per-istasyon kronik baseline agregasyonu (robust)
 
     # Kaskad alarm pencere genişliği (saat)
     'cascade_window_pre_hours':  2,    # tahmini varış öncesi tolerans

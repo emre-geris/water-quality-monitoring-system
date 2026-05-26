@@ -8,6 +8,7 @@ import pytest
 
 from wq.alarm import (
     lab_bonus_score,
+    lab_tier_metric,
     consensus_boost,
     composite_score,
     assign_alarm_level,
@@ -75,6 +76,39 @@ def test_lab_bonus_below_threshold_zero(ratio, ew):
 def test_lab_bonus_invalid_zero(ratio, ew):
     # NaN / None / negatif oran → 0 (sansürlü veya geçersiz numune).
     assert lab_bonus_score(ratio, ew) == 0.0
+
+
+# ------------------------------------------------------- lab_tier_metric (audit-RC)
+def test_lab_tier_metric_chronic_baseline_zero(ew):
+    # Change-vs-state: kronik baseline'da (acute_factor ~1) tier metriği eşik altı → 0.
+    # Cement Creek kronik ~250× CCC; rutin numune 250× → acute 1.0 → moderate (2×) altı → 0.
+    m = lab_tier_metric(250.0, 250.0, ew)
+    assert lab_bonus_score(m, ew) == 0.0
+
+
+def test_lab_tier_metric_acute_spike_catastrophic(ew):
+    # Gold King 09358000: window 71,600× / kronik medyan 89.7× = acute ~799 → katastrofik.
+    m = lab_tier_metric(71600.0, 89.7, ew)
+    assert m >= ew['lab_bonus_catastrophic_ratio']
+    assert lab_bonus_score(m, ew) == float(ew['lab_bonus_catastrophic_score'])
+
+
+def test_lab_tier_metric_absolute_floor(ew):
+    # Temiz istasyon (baseline 0.1× CCC) mikro-dalgalanma: window 0.5× CCC mutlak CCC altı →
+    # acute yüksek olsa bile mutlak toksisite tabanı (≥2× CCC) sağlanmadığından 0.
+    assert lab_tier_metric(0.5, 0.1, ew) == 0.0
+
+
+def test_lab_tier_metric_missing_baseline_zero(ew):
+    # Numune olmayan istasyon (baseline NaN/None) → güvenli 0 (bonus yok).
+    assert lab_tier_metric(500.0, None, ew) == 0.0
+    assert lab_tier_metric(500.0, float('nan'), ew) == 0.0
+
+
+def test_lab_tier_metric_legacy_absolute(ew):
+    # use_acute_factor kapalıysa legacy: tier metriği mutlak ratio_window (geri uyum).
+    ew_legacy = dict(ew); ew_legacy['lab_bonus_use_acute_factor'] = False
+    assert lab_tier_metric(250.0, 250.0, ew_legacy) == 250.0
 
 
 # ---------------------------------------------------------------- consensus_boost

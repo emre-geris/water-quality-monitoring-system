@@ -135,7 +135,7 @@
       "file": "alarms_unified.parquet",
       "description": "4 alarm türü birleşik akışı: current (anlık) + cascade (kaskad) + preemptive (7g) + seasonal (30-90g)",
       "source_notebook": "14_early_warning/03_validation_and_export.ipynb + 04_seasonal_preemptive.ipynb",
-      "n_rows": 12056,
+      "n_rows": 7150,
       "columns": {
         "alarm_id": {
           "dtype": "int64",
@@ -497,7 +497,7 @@
       }
     }
   },
-  "generated_at": "2026-05-24T19:38:57",
+  "generated_at": "2026-05-26T12:53:44",
   "generator": "15_dashboard/01_dashboard_export.ipynb",
   "wq_version": "0.1.0",
   "n_artifacts": 7,

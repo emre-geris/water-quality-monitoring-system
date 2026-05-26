@@ -20,11 +20,11 @@ horizon
 
 3) FİNAL TIMELINE v2 — ALARM TÜRÜ DAĞILIMI
 ------------------------------------------------------------
-  cascade                  :  8,054
-  current                  :  3,647
+  cascade                  :  3,929
+  current                  :  2,866
   seasonal_preemptive      :    348
   preemptive               :      7
-  Toplam              : 12,056
+  Toplam              :  7,150
 
 4) 10 GT EVENT VALIDATION
 ------------------------------------------------------------

@@ -1,7 +1,7 @@
 ========================================================================
 FAZ 14 — ERKEN UYARI MOTORU RAPORU
 ========================================================================
-Üretim tarihi: 2026-05-24 13:37
+Üretim tarihi: 2026-05-26 12:53
 Veri aralığı: 2014-01-01 → 2026-05-02
 İstasyon sayısı: 9 (Animas River zinciri)
 Toplam günlük kayıt: 37,230
@@ -17,11 +17,11 @@ YAPILAN İŞ:
 ------------------------------------------------------------------------
 ALARM SEVİYESİ DAĞILIMI
 ------------------------------------------------------------------------
-  Yok         : 33,583 satır (90.20%)
-  Gözlem      :  1,857 satır ( 4.99%)
-  Uyarı       :  1,170 satır ( 3.14%)
-  Alarm       :    279 satır ( 0.75%)
-  Acil Durum  :    341 satır ( 0.92%)
+  Yok         : 34,364 satır (92.30%)
+  Gözlem      :  1,856 satır ( 4.99%)
+  Uyarı       :    812 satır ( 2.18%)
+  Alarm       :    129 satır ( 0.35%)
+  Acil Durum  :     69 satır ( 0.19%)
 
 ------------------------------------------------------------------------
 10 GROUND-TRUTH VALIDATION (B4 disaggregated): 10/10 current+cascade, 9/10 current-only
@@ -29,11 +29,11 @@ ALARM SEVİYESİ DAĞILIMI
   cur[+] cas[+] 2014 Sonbahar Storm            beklenen=Uyarı      max=Uyarı      lead=+7d
   cur[+] cas[+] 2015 Muson olayları            beklenen=Uyarı      max=Acil Durum lead=+7d
   cur[-] cas[+] Gold King Mine spill           beklenen=Acil Durum max=Acil Durum lead=-7d
-  cur[+] cas[+] 2016 Bahar kar erimesi         beklenen=Gözlem     max=Acil Durum lead=-3d
-  cur[+] cas[+] 2017 Bahar kar erimesi         beklenen=Gözlem     max=Acil Durum lead=+7d
+  cur[+] cas[+] 2016 Bahar kar erimesi         beklenen=Gözlem     max=Alarm      lead=-17d
+  cur[+] cas[+] 2017 Bahar kar erimesi         beklenen=Gözlem     max=Uyarı      lead=-32d
   cur[+] cas[+] 2018 Kuraklık dönemi           beklenen=Uyarı      max=Alarm      lead=-37d
-  cur[+] cas[+] 2019 Bahar kar erimesi         beklenen=Gözlem     max=Acil Durum lead=-10d
-  cur[+] cas[+] 2019 Storm                     beklenen=Uyarı      max=Alarm      lead=-7d
+  cur[+] cas[+] 2019 Bahar kar erimesi         beklenen=Gözlem     max=Uyarı      lead=-15d
+  cur[+] cas[+] 2019 Storm                     beklenen=Uyarı      max=Uyarı      lead=-7d
   cur[+] cas[+] 2022 Monsoon                   beklenen=Uyarı      max=Acil Durum lead=+2d
   cur[+] cas[+] 2025 Ekim Storm                beklenen=Alarm      max=Acil Durum lead=+0d
 
@@ -48,18 +48,18 @@ ALARM SEVİYESİ DAĞILIMI
 ------------------------------------------------------------------------
 PRECISION/RECALL ANALİZİ (10 GT Olay Penceresi)
 ------------------------------------------------------------------------
-  Optimum F1 eşiği: 20 (P=0.08, R=0.45, F1=0.14)
-  Default Gözlem eşiği (30): P=0.08, R=0.30, F1=0.12
+  Optimum F1 eşiği: 46 (P=0.15, R=0.21, F1=0.18)
+  Default Gözlem eşiği (30): P=0.10, R=0.29, F1=0.15
   Not: precision ALT SINIR — GT olay listesi eksik; pencere-dışı bazı
        "false alarm" günleri belgelenmemiş gerçek anomalileri yakalıyor olabilir.
 
 ------------------------------------------------------------------------
 FINAL ALARM TIMELINE OZETI (v1 - bu notebook)
 ------------------------------------------------------------------------
-  cascade     : 8,054 alarm
-  current     : 3,647 alarm
+  cascade     : 3,929 alarm
+  current     : 2,866 alarm
   preemptive  : 7 alarm
-  TOPLAM:      11,708 alarm (3 tur birlesik: current + cascade + preemptive)
+  TOPLAM:      6,802 alarm (3 tur birlesik: current + cascade + preemptive)
   Not: 14/04 seasonal_preemptive eklemesi sonrasi final_alarm_timeline_v2.parquet 348 alarm daha icerir.
 
 ------------------------------------------------------------------------
