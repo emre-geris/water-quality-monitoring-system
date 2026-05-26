@@ -21,9 +21,13 @@
 
 ## Özet
 
-Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri üzerinde **uçtan uca bir su kalitesi izleme ve erken uyarı çözümü** sunar. Tüm ABD'deki ~17.000 sürekli izleme istasyonundan başlayarak 9 istasyonlu kaskad bir zincir seçilir; 10 yıllık 15 dakikalık çözünürlüklü ham veri 6 kaynaktan (USGS NWIS, NASA POWER, EPA ECHO/TRI/Superfund, USGS WQP, OpenAQ) zenginleştirilir; çok katmanlı anomali tespiti, kural-tabanlı sebep atribüsyonu, kompozit sensör sağlığı skoru, 7-günlük tahminleme ve kompozit erken uyarı motoru üretilir.
+Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri üzerinde **uçtan uca bir su kalitesi izleme, anomali tespiti ve (sınırlı) erken uyarı çözümü** sunar. Tüm ABD'deki ~17.000 sürekli izleme istasyonundan başlayarak 9 istasyonlu kaskad bir zincir seçilir; 10 yıllık 15 dakikalık çözünürlüklü ham veri 6 kaynaktan (USGS NWIS, NASA POWER, EPA ECHO/TRI/Superfund, USGS WQP, OpenAQ) zenginleştirilir; çok katmanlı anomali tespiti, kural-tabanlı sebep atribüsyonu, kompozit sensör sağlığı skoru, 7-günlük tahminleme ve kompozit alarm motoru üretilir.
+
+> **Dürüstlük notu — "erken uyarı" kapsamı:** Kompozit alarm skoru ağırlıklı olarak **anlık (concurrent) tespit** yapar — anomali + sebep aynı gün hesaplanır. Gerçek **öngörücü** (forecast-tabanlı) bileşen sınırlıdır: tüm 11-yıl × 9-istasyon zaman çizgisinde yalnızca **7 preemptive** (Faz 13 val-MAE en iyi model, t+7) + **348 mevsimsel** (Faz 13b, 30/90g) alarm vardır. 10 GT olayda lead-time'ın 6/10'u ≤ 0 gündür (olay başlangıcında veya sonrasında tetiklendi); pozitif görünen +7 değerleri operasyonel doğrulama penceresinin **−7g ön-tamponunun kenarıdır**, gerçek 7-gün-önce tahmin değil (bkz. [Lead Time çerçevesi](#lead-time--öngörü-mü-anlık-tespit-mi)). Sistem bir **anlık tespit + sebep + sınırlı öngörü** çözümüdür; "saatler/günler önceden tahmin" iddiası taşımaz.
 
 > **Doğal laboratuvar:** 5 Ağustos 2015 **Gold King Mine** olayı (~13 milyon litre asit maden drenajı, Silverton CO) ve 2025 Ekim Storm pipeline'ın ana ground-truth referans noktalarıdır.
+
+> **Kapsam — tek havza prototipi:** Tüm eşikler (RZ=3.5, Cond/pH AMD imzası), travel-time lag'leri, WQI standartları (Cond=700 µS/cm mining-watershed kalibrasyonu) ve cause kuralları **Animas havzasına** kalibre edilmiştir. Per-station bootstrap CI yalnız 2/10 olayda sağlamdır → bu bir **tek-havza araştırma prototipidir**, doğrulanmış genel-amaçlı bir sistem değil. Genelleme ancak çok-havza validasyonuyla iddia edilebilir (bkz. [Sınırlar](#sınırlar)).
 
 ---
 
@@ -414,6 +418,25 @@ Test seti hold-out kalmalı (Cawley & Talbot 2010). 2026-05-22 audit'inden önce
 
 **Sıkı pencere (audit-I C1):** Aynı tablo objektif sıkı pencerede (pulse ±10g / diffuse ±14g, lead-buffer'sız) tekrar değerlendirildi → **9/10 current-only · 10/10 cascade** (operasyonel ile özdeş). Yalnızca 2018 Drought sıkı pencerede Alarm→Uyarı düşer ama beklenen seviyeyi (Uyarı) hâlâ karşılar. Recall'ın geniş pencere doygunluğu olmadığının kanıtı. **LOEO (audit-I C2):** her olayı dışarıda bırakıp kalan 9'da alarm-level offset knob'u seçilince held-out recall **9/10 = in-sample 9/10** (offset her fold'da +0 seçildi) → kalibrasyon GT'ye overfit değil. Per-station + sıkı + LOEO detay: `outputs/14_early_warning/validation_audit_report.txt`
 
+### Lead Time — öngörü mü, anlık tespit mi?
+
+Sistemin "erken uyarı" iddiasını dürüstçe sınırlamak için her GT olayının lead-time'ı (olay başlangıcı − ilk alarm tarihi) ayrı raporlanır. **Pozitif = olaydan önce, ≤0 = olay anında/sonrasında.**
+
+| Olay | Lead (gün) | Yorum |
+|------|-----------|-------|
+| 2014 Sonbahar Storm | +7 | **ön-tampon kenarı** (pencere −7g'de başlıyor) |
+| 2015 Muson | +7 | **ön-tampon kenarı** |
+| 2017 Snowmelt | +7 | **ön-tampon kenarı** |
+| 2022 Monsoon | +2 | olaydan kısa süre önce |
+| 2025 Ekim Storm | 0 | olay günü (anlık) |
+| 2016 Snowmelt | −3 | olay başladıktan sonra |
+| 2015 Gold King | −7 | olay sonrası (cascade + retrospektif lab) |
+| 2019 Storm | −7 | olay sonrası |
+| 2019 Snowmelt | −10 | olay sonrası |
+| 2018 Drought | −37 | yavaş başlangıçlı; geç tespit |
+
+**Dürüst sonuç:** 10 olayın **6'sında lead ≤ 0** (anlık veya gecikmeli tespit). Pozitif görünen üç **+7** değeri gerçek "7-gün-önce tahmin" değil — doğrulama penceresi `op_start = event_start − 7g` ile başladığından lead **+7'de tavanlanır** (14/03 `_eval_window`). Yani alarm o pencerenin en erken bakılan gününde zaten aktiftir; bu bir tespit, öngörü değildir. Gerçek öngörücü kanal yalnızca **7 preemptive + 348 mevsimsel** alarmdır (forecast-tabanlı). **Sistem birincil olarak güçlü bir anlık tespit + sebep atribüsyonu motorudur**; öngörü ufku kısıtlıdır ve dürüstçe ikincil konumlandırılır. Detay: `outputs/14_early_warning/early_warning_report.txt` (Lead-time bölümü).
+
 ---
 
 ## Özgün Metodolojik Katkılar
@@ -569,6 +592,8 @@ Cause-aware consensus parametrelerinin overfit olup olmadığı **ablation çal�
 |-------|----------|
 | Validation küçük ölçek | 10 GT olay; **birincil metrik current-only 9/10, CI [7,10]**. with-cascade 10/10 ama CI [10,10] dejenere/non-informative. Sıkı pencere (C1) ve LOEO (C2) 9/10'u doğruluyor. Multi-watershed validation hâlâ gerekli |
 | Gold King gerçek-zamanlı değil | Gold King current-only **yakalanMAZ** (9/10'daki tek kaçırma). 10/10'a yalnızca cascade union + **olay sırasında toplanmış lab verisiyle** (2015 Aug-Oct EPA Bonita Peak) ulaşılır → bu **retrospektif doğrulama**, gerçek-zamanlı erken uyarı değil. Dürüst manşet: 9/10 |
+| Ağırlıklı anlık tespit, sınırlı öngörü | Lead-time 6/10 olayda ≤ 0g; pozitif +7 değerleri doğrulama penceresinin ön-tamponu (gerçek tahmin değil). Forecast-tabanlı kanal yalnız 7 preemptive + 348 mevsimsel. Sistem "saatler/günler önceden tahmin" iddiası taşımaz (bkz. [Lead Time](#lead-time--öngörü-mü-anlık-tespit-mi)) |
+| Cascade fan-out alarm sayısını şişirir | `cascade` = 8.054 alarm (`current` 3.647'nin **2.21×'i**) — upstream→downstream fiziksel travel-time penceresine yayma. 10/10 with-cascade'in +1 olayı (Gold King) **yalnız** cascade+retrospektif lab'dan gelir; **birincil manşet daima current-only 9/10**. Timeline/per-station görsellerinde current vs cascade ayrı katman olarak gösterilir |
 | Anomali eşikleri GT'ye bakılarak seçildi | RZ=3.5 / IF=0.01 operasyon noktaları 10/03'te GT recall–flag_density tradeoff'una göre kalibre → 10 olay alarm motoru için tam bağımsız test seti değil. LOEO (C2) yalnız alarm-level offset knob'unu kapsar; upstream eşikler a priori prior kabul edilir |
 | Per-station kapsama heterojen | event×site bootstrap CI: **yalnız 2/10 olay sağlam** (2016/2019 Snowmelt 8/8), 8/10 kırılgan (tek-az istasyonla yakalandı: 2014 Storm, 2019 Storm, 2025 Oct Storm 2-3/8-9; Gold King 4/8). Alarm modeli istasyonlar arası zayıf genelliyor — dürüst sınır (`validation_audit_report.txt` §2b) |
 | Held-out test yok | 2025 verisi train kapsamı dışında ama açıkça etiketli held-out değil; threshold'lar 2014-2024'ten kalibre edildiği için örtük held-out (Faz B2/B3 sonrası STL ve nbh artık fold-aware) |
