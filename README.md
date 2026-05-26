@@ -192,10 +192,8 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
 # 1) Sanal ortam (yoksa)
 py -m venv .venv
 
-# 2) Bağımlılıklar (floor sürümler)
+# 2) Bağımlılıklar
 .venv/Scripts/pip install -r requirements.txt
-#    Bit-bit aynı ortam için (exact pin — 166 paket, pip freeze):
-#    .venv/Scripts/pip install -r requirements.lock
 
 # 3) Jupyter kernel'i kaydet
 .venv/Scripts/python -m ipykernel install --user --name wqproject --display-name "WQ Kernel"
@@ -208,7 +206,7 @@ py -m venv .venv
 .venv/Scripts/python -m pytest        # 75 test — alarm/anomali/sebep/config davranış-kilidi
 ```
 
-> **Notebook açarken:** kernel olarak **WQ Kernel**'i seçin (Python 3'ü değil) — bu tüm import'ların projenin sanal ortamına kurulu paketler üzerinden çözülmesini garanti eder (`requirements.txt` floor sürüm verir; bit-bit tekrar için `requirements.lock`).
+> **Notebook açarken:** kernel olarak **WQ Kernel**'i seçin (Python 3'ü değil) — bu tüm import'ların projenin sanal ortamına kurulu paketler üzerinden çözülmesini garanti eder.
 
 ### Yeniden üretim (reproducibility)
 

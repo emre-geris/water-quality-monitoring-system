@@ -5,6 +5,7 @@
 pandas>=2.0.0
 numpy>=1.24.0
 pyarrow>=12.0.0          # required parquet engine for pandas
+openpyxl>=3.1.0          # 08/05 EPA Bonita Peak .xlsx okuma (pd.read_excel motoru)
 
 # --- HTTP ---
 requests>=2.31.0
@@ -32,8 +33,12 @@ pmdarima>=2.1.0          # 13/02 SARIMA auto_arima
 prophet>=1.1.5           # 13/02 Facebook Prophet
 xgboost>=2.0.3           # 13/03 gradient boosting
 tensorflow-cpu>=2.15.0   # 13/04 LSTM (CPU-only; GPU/CUDA gerekmez)
+torch>=2.0.0             # 10/06 Autoencoder (PyTorch 14→16→8→16→14 reconstruction)
 shap>=0.44.0             # 13/03 XGBoost açıklanabilirlik
 statsmodels>=0.14.0      # ARIMA backend, regression diagnostics
+
+# --- Raporlama ---
+reportlab>=4.0.0         # scripts/generate_report.py → akademik PDF (outputs/akademik_rapor.pdf)
 
 # --- Later phases (uncomment as needed) ---
 # seaborn>=0.12.0
