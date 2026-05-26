@@ -2,9 +2,9 @@
 FAZ 14 — GENİŞLETİLMİŞ VALIDATION AUDIT (Yarışma Savunma Katmanı)
 ═══════════════════════════════════════════════════════════════════════
 
-Bu rapor 5 ek analiz içerir — küçük validation setinin (10 GT olay)
+Bu rapor 8 ek analiz içerir — küçük validation setinin (10 GT olay)
 epistemik aralığını + per-istasyon dağılımı + precision + LOEO genelleme
-+ operasyonel/sıkı pencere recall karşılaştırması ölçer.
++ operasyonel/sıkı pencere recall + LOSO genelleme (R-HIGH-2) + yöntem-katkı + FP-adjudikasyon (GR-6) ölçer.
 
 ═══════════════════════════════════════════════════════════════════════
 1. BOOTSTRAP CI ON GT VALIDATION SCORE
