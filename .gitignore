@@ -4,6 +4,12 @@
 # ── Environment variables (API keys — never commit) ──────────────────────────
 .env
 
+# ── Jüri/sunum çıktıları (yerelde tutulur, repoya/GitHub'a girmez) ────────────
+# Akademik PDF + iç savunma rehberi ("⚠ Söyleme" stratejisi içerir) — 2026-05-26'da
+# tüm git geçmişinden filter-branch ile temizlendi; bir daha commit edilmemeli.
+outputs/akademik_rapor.pdf
+outputs/yarisma_savunma_rehberi.md
+
 # ── Data directory ────────────────────────────────────────────────────────────
 # Raw API cache and processed parquet files (~239 MB, regenerable via notebooks)
 data/
