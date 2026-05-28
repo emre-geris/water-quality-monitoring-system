@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>WQ-Animas · Su Kalitesi Erken Uyarı Paneli</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  html, body { margin: 0; padding: 0; background: #efece5; font-family: 'Inter', sans-serif; }
+  #root { min-height: 100vh; }
+  .leaflet-container { background: #EFEFEC; font-family: 'Inter', sans-serif; }
+  .leaflet-control-attribution { font-size: 9px !important; background: rgba(255,255,255,0.85) !important; padding: 1px 4px !important; }
+  .leaflet-control-zoom a { background: #fff !important; color: #111827 !important; border: 1px solid #E5E7EB !important; }
+  .leaflet-popup-content-wrapper { border-radius: 4px !important; box-shadow: 0 6px 16px rgba(17,24,39,0.12) !important; }
+  .leaflet-popup-content { margin: 8px 10px !important; font-size: 11px !important; line-height: 1.4 !important; }
+  .hf-marker-wrap { display: flex; align-items: center; justify-content: center; }
+  .hf-marker { display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #111827; font-family: 'JetBrains Mono', monospace; font-weight: 700; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(17,24,39,0.2), 0 0 0 1px rgba(17,24,39,0.06); }
+  .hf-marker.alert, .hf-marker.emergency { animation: hf-pulse 2.4s ease-out infinite; }
+  .hf-marker.emergency { color: #fff; }
+  @keyframes hf-pulse {
+    0% { box-shadow: 0 1px 3px rgba(17,24,39,0.2), 0 0 0 0 currentColor; }
+    70% { box-shadow: 0 1px 3px rgba(17,24,39,0.2), 0 0 0 18px transparent; }
+    100% { box-shadow: 0 1px 3px rgba(17,24,39,0.2), 0 0 0 0 transparent; }
+  }
+  .hf-travel-pill { background: #fff; border: 1px solid #E5E7EB; border-radius: 3px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; color: #111827; box-shadow: 0 1px 3px rgba(17,24,39,0.1); white-space: nowrap; }
+  #wq-loading { display:flex; align-items:center; justify-content:center; height:100vh; font-family:'JetBrains Mono',monospace; color:#4B5563; }
+</style>
+</head>
+<body>
+<div id="root"><div id="wq-loading">Pipeline verisi yükleniyor… (FastAPI /api)</div></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<!-- Tasarım sistemi + GERÇEK veri katmanı (hifi-data.jsx = web/ sürümü, API'den) -->
+<script type="text/babel" src="hifi-atoms.jsx"></script>
+<script type="text/babel" src="hifi-data.jsx"></script>
+
+<!-- Paneller -->
+<script type="text/babel" src="hifi-alarm-panel.jsx"></script>
+<script type="text/babel" src="hifi-leaflet-map.jsx"></script>
+<script type="text/babel" src="hifi-cascade-anim.jsx"></script>
+<script type="text/babel" src="hifi-map-panel.jsx"></script>
+<script type="text/babel" src="hifi-forecast-panel.jsx"></script>
+<script type="text/babel" src="hifi-health-strip.jsx"></script>
+<script type="text/babel" src="hifi-main.jsx"></script>
+
+<!-- İstasyon detay + sayfalar -->
+<script type="text/babel" src="hifi-station-tabs.jsx"></script>
+<script type="text/babel" src="hifi-station-extras.jsx"></script>
+<script type="text/babel" src="hifi-page-station.jsx"></script>
+<script type="text/babel" src="hifi-page-landing.jsx"></script>
+<script type="text/babel" src="hifi-page-goldking.jsx"></script>
+<script type="text/babel" src="hifi-page-method.jsx"></script>
+<script type="text/babel" src="hifi-page-arch.jsx"></script>
+<script type="text/babel" src="hifi-page-archive.jsx"></script>
+<script type="text/babel" src="hifi-page-compare.jsx"></script>
+<script type="text/babel" src="hifi-guided-tour.jsx"></script>
+
+<!-- Uygulama kabuğu (nav + router + bootstrap) — EN SON -->
+<script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
