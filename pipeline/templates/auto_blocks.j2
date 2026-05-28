@@ -1,0 +1,89 @@
+{# auto_blocks.j2 — render_docs.py'nin marker bloklarını render ettiği şablonlar.
+
+Marker formatı: <!-- AUTO:<block-name>:start --> ... <!-- AUTO:<block-name>:end -->
+Her blok tipinin macro'su aşağıda; render_docs.py uygun macro'yu çağırır. #}
+
+{% macro audit_numbers(data) -%}
+<!-- veri tazeliği: {{ data.meta.data_as_of }} · config sha256[:12]={{ data.meta.config_sha256_12 }} · üretici: {{ data.meta.generator }} -->
+- **Veri tazeliği:** {{ data.meta.data_as_of }} (kaynak parquet mtime max)
+- **Toplam alarm (final v2):** {{ data.early_warning.alarm_counts.total_v2 }}
+- **GT validation:** {{ data.early_warning.gt_validation.current_only_text }} current-only · {{ data.early_warning.gt_validation.with_cascade_text }} with-cascade
+- **Alarm türleri:** current {{ data.early_warning.alarm_counts.current }} · cascade {{ data.early_warning.alarm_counts.cascade }} · preemptive {{ data.early_warning.alarm_counts.preemptive }} · seasonal {{ data.early_warning.alarm_counts.seasonal_preemptive }}
+- **Cascade/current oranı:** {{ data.early_warning.alarm_counts.cascade_ratio }}x
+- **Tarih aralığı:** {{ data.early_warning.date_range.start }} → {{ data.early_warning.date_range.end }}
+{%- endmacro %}
+
+{% macro gt_validation(data) -%}
+| Metrik | Değer |
+|--------|-------|
+| Olay sayısı | {{ data.early_warning.gt_validation.n_events }} |
+| current-only başarı | **{{ data.early_warning.gt_validation.current_only_text }}** |
+| with-cascade başarı | **{{ data.early_warning.gt_validation.with_cascade_text }}** |
+{% if data.early_warning.gt_validation.current_only_missed -%}
+| current-only kaçıran | {{ data.early_warning.gt_validation.current_only_missed | join(', ') }} |
+{%- endif %}
+{%- endmacro %}
+
+{% macro level_distribution(data) -%}
+| Seviye | Sayı |
+|--------|-----:|
+{% for name, n in data.early_warning.level_distribution.levels.items() -%}
+| {{ name }} | {{ n }} |
+{% endfor -%}
+| **Uyarı+** | **{{ data.early_warning.level_distribution.uyari_plus }}** |
+| **Alarm+** | **{{ data.early_warning.level_distribution.alarm_plus }}** |
+| Toplam satır | {{ data.early_warning.level_distribution.n_rows }} |
+{%- endmacro %}
+
+{% macro cause_distribution(data) -%}
+| Birincil sebep (Uyarı+ günleri) | Sayı |
+|---------------------------------|-----:|
+{% for cause, n in data.cause_distribution.uyari_plus.items() | sort(attribute='1', reverse=True) -%}
+| {{ cause }} | {{ n }} |
+{% endfor -%}
+| **Toplam Uyarı+ gün** | **{{ data.cause_distribution.total_uyari_plus }}** |
+{%- endmacro %}
+
+{% macro model_mae(data) -%}
+| Hedef · Horizon | Val-best model | val MAE | test-best model | test MAE |
+|-----------------|----------------|--------:|-----------------|---------:|
+{% for key, best in data.forecasting.best_per_horizon.items() -%}
+| {{ key }} | {{ best.model }} | {{ "%.2f"|format(best.val_mae) }} | {{ best.test_best_model | default('-') }} | {{ "%.2f"|format(best.test_best_mae) if best.test_best_mae is defined else "-" }} |
+{% endfor -%}
+{%- endmacro %}
+
+{% macro precision_fp(data) -%}
+| Tier | total | GT içi | GT dışı | Precision | FP/yıl/istasyon |
+|------|-----:|-------:|--------:|----------:|----------------:|
+{% for tier in ['Uyarı', 'Alarm', 'Acil Durum'] -%}
+{%- set t = data.precision_fp.per_tier.get(tier) -%}
+{% if t -%}
+| {{ tier }} | {{ t.total }} | {{ t.gt_inside }} | {{ t.gt_outside }} | {{ "%.3f"|format(t.precision) }} | {{ "%.2f"|format(t.fp_per_station_year) }} |
+{% endif -%}
+{% endfor -%}
+{%- endmacro %}
+
+{% macro anomaly_methods(data) -%}
+| Yöntem | Recall (10 GT) | % |
+|--------|----------------|---:|
+{% for name, m in data.anomaly_methods.per_method.items() -%}
+| {{ name }} | {{ m.recall_text }} | {{ m.recall_pct }}% |
+{% endfor -%}
+{%- endmacro %}
+
+{% macro structural(data) -%}
+- **İstasyon (zincir):** {{ data.structural.n_stations_selected }} · WQ sensörü: {{ data.structural.n_wq_sensors }} · Flow-only: {{ data.structural.n_flow_only }}
+- **Notebook sayısı:** {{ data.structural.n_notebooks }}
+- **Görsel (PNG):** {{ data.structural.n_viz_png }}
+- **İşlenmiş parquet:** {{ data.structural.n_processed_parquet }}
+- **USGS parametre kodu:** {{ data.structural.n_param_codes }}
+- **Anomali yöntemi:** {{ data.structural.n_anomaly_methods }} · Tahmin modeli: {{ data.structural.n_forecast_models }} · Sebep kategorisi: {{ data.structural.n_cause_categories }}
+{%- endmacro %}
+
+{% macro structural_inline(data) -%}
+{{ data.structural.n_stations_selected }} istasyon · {{ data.structural.n_wq_sensors }} WQ sensör · {{ data.structural.n_notebooks }} notebook · {{ data.structural.n_viz_png }} görsel · {{ data.structural.n_processed_parquet }} parquet
+{%- endmacro %}
+
+{% macro alarms_inline(data) -%}
+{{ data.early_warning.alarm_counts.total_v2 }} alarm · GT {{ data.early_warning.gt_validation.current_only_text }} current · {{ data.early_warning.gt_validation.with_cascade_text }} cascade
+{%- endmacro %}

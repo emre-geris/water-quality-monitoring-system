@@ -151,7 +151,13 @@ function HFFolderStructure() {
         <span style={{ fontSize: 13, fontWeight: 600 }}>15-klasör pipeline yapısı</span>
         <span style={{ fontSize: 11, color: hf.text3 }}>· config.py tek kaynak · klasör tamamlanma prensibi</span>
         <span style={{ marginLeft: 'auto', fontSize: 10.5, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>
-          ~35 notebook · 90+ parquet · 80+ viz PNG
+          {(function() {
+            const s = (window.WQ && window.WQ.metrics && window.WQ.metrics.structural) || {};
+            const nb = s.n_notebooks || 55;
+            const pq = s.n_processed_parquet || 120;
+            const viz = s.n_viz_png || 158;
+            return `${nb} notebook · ${pq} parquet · ${viz} viz PNG`;
+          })()}
         </span>
       </div>
       <div style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>

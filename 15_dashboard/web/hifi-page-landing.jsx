@@ -143,14 +143,34 @@ function HFLandingHero() {
 
 function HFLandingKeyMetrics() {
   const s = (window.WQ && window.WQ.summary) || {};
+  const m = (window.WQ && window.WQ.metrics) || {};
   const nEv = s.n_events != null ? s.n_events : 10;
+  // Tarihsel veri penceresi — audit_numbers.early_warning.date_range dinamik (yıl + ay)
+  const dr = (m.early_warning && m.early_warning.date_range) || {};
+  let yearsLabel = '11', spanSub = '2014-2026 · 132 ay';
+  if (dr.start && dr.end) {
+    const d1 = new Date(dr.start), d2 = new Date(dr.end);
+    const yrs = Math.floor((d2 - d1) / (365.25 * 86400 * 1000));
+    const months = Math.floor((d2 - d1) / (30.44 * 86400 * 1000));
+    yearsLabel = String(yrs);
+    spanSub = `${dr.start.slice(0,4)}-${dr.end.slice(0,4)} · ${months} ay`;
+  }
+  // WQI h=1 en iyi val-MAE — audit_numbers.forecasting.best_per_horizon
+  let wqiMae = '5.62', wqiSub = 'SARIMA pilot · test set';
+  if (m.forecasting && m.forecasting.best_per_horizon && m.forecasting.best_per_horizon['WQI_mean|h=1']) {
+    const b = m.forecasting.best_per_horizon['WQI_mean|h=1'];
+    wqiMae = (typeof b.val_mae === 'number' ? b.val_mae.toFixed(2) : String(b.val_mae));
+    wqiSub = `${b.model} · val set`;
+  }
+  // Sebep kategori sayısı — structural.n_cause_categories
+  const nCause = (m.structural && m.structural.n_cause_categories) || 12;
   const stats = [
-    { value: '11', unit: 'yıl',        label: 'Tarihsel veri',         sub: '2014-2026 · 132 ay' },
+    { value: yearsLabel, unit: 'yıl',        label: 'Tarihsel veri',         sub: spanSub },
     { value: String(s.n_stations != null ? s.n_stations : 9), unit: 'istasyon', label: 'USGS sensör zinciri', sub: 'Colorado → New Mexico' },
     { value: s.total_alarms != null ? s.total_alarms.toLocaleString('tr-TR') : '—', unit: 'alarm', label: 'Üretilen toplam', sub: '4 tür · composite 0-100' },
     { value: s.recall_with_cascade != null ? `${s.recall_with_cascade}/${nEv}` : '—', unit: 'cas', label: 'Ground-truth recall', sub: `${s.recall_current_only != null ? s.recall_current_only : '—'}/${nEv} anlık · kaskad dahil` },
-    { value: '5.62', unit: 'MAE',      label: 'WQI t+1 doğruluk',       sub: 'SARIMA pilot · test set' },
-    { value: '12',  unit: 'kategori',  label: 'Sebep atribüsyonu',     sub: 'hiyerarşik kural-bazlı' },
+    { value: wqiMae, unit: 'MAE',      label: 'WQI t+1 doğruluk',       sub: wqiSub },
+    { value: String(nCause),  unit: 'kategori',  label: 'Sebep atribüsyonu',     sub: 'hiyerarşik kural-bazlı' },
   ];
   return (
     <div style={{ padding: '40px 64px', background: hf.bg }}>

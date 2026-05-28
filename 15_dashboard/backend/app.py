@@ -91,6 +91,71 @@ def manifest():
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Tek doğruluk kaynağı — outputs/audit_numbers.json pass-through (pipeline/metrics_registry.py üretir)
+# ─────────────────────────────────────────────────────────────────────────────
+AUDIT_JSON = ROOT / "outputs" / "audit_numbers.json"
+
+
+def _load_audit_numbers() -> dict:
+    if not AUDIT_JSON.exists():
+        raise HTTPException(
+            404,
+            f"{AUDIT_JSON.name} yok — önce çalıştır: "
+            ".venv/Scripts/python pipeline/metrics_registry.py",
+        )
+    return json.loads(AUDIT_JSON.read_text(encoding="utf-8"))
+
+
+@app.get("/api/metrics")
+def metrics():
+    """outputs/audit_numbers.json — tek doğruluk kaynağı (anomaly, cause, forecast, sensor, structural)."""
+    return JSONResponse(_load_audit_numbers())
+
+
+@app.get("/api/cause-summary")
+def cause_summary():
+    """Faz 11 birincil sebep dağılımı — alarm günleri + Uyarı+ günleri."""
+    d = _load_audit_numbers().get("cause_distribution", {})
+    if not d:
+        raise HTTPException(404, "cause_distribution yok — alarm_timeline.parquet üretilmemiş olabilir")
+    items_all = sorted(
+        ({"cause": k, "count": v} for k, v in d.get("all_alarm_days", {}).items()),
+        key=lambda r: -r["count"],
+    )
+    items_uy = sorted(
+        ({"cause": k, "count": v} for k, v in d.get("uyari_plus", {}).items()),
+        key=lambda r: -r["count"],
+    )
+    return {
+        "all_alarm_days": items_all,
+        "uyari_plus": items_uy,
+        "total_alarm_days": d.get("total_alarm_days"),
+        "total_uyari_plus": d.get("total_uyari_plus"),
+    }
+
+
+@app.get("/api/validation-summary")
+def validation_summary():
+    """Anomali yöntemi recall (method_comparison) + precision/FP-rate (validation_audit_report)."""
+    data = _load_audit_numbers()
+    am = data.get("anomaly_methods", {}).get("per_method", {})
+    pfp = data.get("precision_fp", {}).get("per_tier", {})
+    methods = [
+        {"method": name, **m}
+        for name, m in sorted(am.items(), key=lambda kv: -kv[1].get("recall_pct", 0))
+    ]
+    tiers = [
+        {"tier": tier, **t}
+        for tier, t in pfp.items()
+    ]
+    return {
+        "anomaly_methods": methods,
+        "precision_fp": tiers,
+        "n_events": data.get("anomaly_methods", {}).get("n_events"),
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Özet (manşet sayılar — parquet'lerden canlı hesaplanır, hardcode YOK)
 # ─────────────────────────────────────────────────────────────────────────────
 @app.get("/api/summary")

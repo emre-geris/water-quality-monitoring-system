@@ -5,6 +5,18 @@ USGS Akıllı Su Kalitesi İzleme Projesi — Faz 01–14 kapsamlı belgeleme.
 Hocayla paylaşılacak akademik tez tarzı PDF üretir.
 
 Çıktı: outputs/akademik_rapor.pdf
+
+⚠ UYARI (2026-05-28): Bu generator ~113 hardcoded sayı içerir ve audit/re-run
+sonrası bayatlayabilir. Tek doğruluk kaynağı `outputs/audit_numbers.json`
+(`pipeline/metrics_registry.py` üretir). Kanonik PDF üretim yolu:
+
+    .venv/Scripts/python pipeline/metrics_registry.py
+    .venv/Scripts/python pipeline/render_pdf.py --pdf   # Pandoc + XeLaTeX gerek
+
+Pandoc kurulu değilse `.venv/Scripts/python pipeline/render_pdf.py --md-only`
+çalıştırılır → `outputs/akademik_rapor.md`. Bu ReportLab generator yedek olarak
+kalır ama sayıları manuel transkripsiyondur — yeni audit sonrası önce render_pdf.py'yi
+dene.
 """
 
 from __future__ import annotations

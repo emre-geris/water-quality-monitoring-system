@@ -63,13 +63,31 @@ function HFPipelineRow({ selectedId, setSelected }) {
   );
 }
 
-// ── Viz 1: 3 Anomali Yöntemi karşılaştırma (recall on 10 GT events) ─
+// ── Viz 1: Anomali yöntem karşılaştırma (recall on 10 GT events) ──
+// Sayılar /api/validation-summary'den canlı çekilir (window.WQ.validationSummary).
+// API yoksa fallback statik liste kullanılır (geriye uyumluluk).
 function HFViz_Anomaly() {
-  const methods = [
-    { name: 'Robust-Z',     recall: 70.7, fp: 2.67, primary: true,  color: hf.hHealthy },
-    { name: 'Mahalanobis',  recall: 50.0, fp: 4.2,  primary: false, color: hf.blue500 },
-    { name: 'Iso. Forest',  recall: 0.0,  fp: 1.0,  primary: false, color: hf.failed   },
-  ];
+  const _palette = { 'Robust-Z': hf.hHealthy, 'Mahalanobis': hf.blue500, 'Isolation Forest': hf.failed, 'Iso. Forest': hf.failed, 'STL Residual': hf.suspect, 'Autoencoder': hf.degraded };
+  const vs = (window.WQ && window.WQ.validationSummary) || null;
+  let methods;
+  if (vs && vs.anomaly_methods && vs.anomaly_methods.length) {
+    const top = Math.max.apply(null, vs.anomaly_methods.map(function(m) { return m.recall_pct || 0; }));
+    methods = vs.anomaly_methods.map(function(m) {
+      return {
+        name: m.method,
+        recall: m.recall_pct || 0,
+        fp: 0, // FP per-method ham çıkıyor; precision_fp tier-bazında, method'da yok
+        primary: (m.recall_pct || 0) === top,
+        color: _palette[m.method] || hf.text3,
+      };
+    });
+  } else {
+    methods = [
+      { name: 'Robust-Z',     recall: 70.7, fp: 2.67, primary: true,  color: hf.hHealthy },
+      { name: 'Mahalanobis',  recall: 50.0, fp: 4.2,  primary: false, color: hf.blue500 },
+      { name: 'Iso. Forest',  recall: 0.0,  fp: 1.0,  primary: false, color: hf.failed   },
+    ];
+  }
   return (
     <HFCard>
       <HFPanelHeader title="Anomali yöntem karşılaştırması" sub="10 GT olay · recall %" />
@@ -111,25 +129,41 @@ function HFViz_Anomaly() {
   );
 }
 
-// ── Viz 2: 11 sebep dağılımı (stacked bar) ─────────────────────
+// ── Viz 2: Sebep dağılımı (stacked bar) ────────────────────────
+// Sayılar /api/cause-summary'den canlı çekilir (window.WQ.causeSummary.all_alarm_days).
 function HFViz_Causes() {
-  const causes = [
-    { name: 'storm',              n: 1605, color: hf.warning },
-    { name: 'snowmelt',           n: 1186, color: hf.blue500 },
-    { name: 'point_source',       n: 588,  color: hf.alert },
-    { name: 'drought',            n: 446,  color: hf.degraded },
-    { name: 'compliance',         n: 346,  color: hf.suspect },
-    { name: 'lab_confirmed',      n: 247,  color: hf.failed },
-    { name: 'sensor_drift',       n: 198,  color: '#8B8680' },
-    { name: 'industrial_release', n: 109,  color: '#9A3412' },
-    { name: 'algal_bloom',        n: 84,   color: '#15803D' },
-    { name: 'freezing_breakup',   n: 63,   color: '#0E7E7E' },
-    { name: 'unknown',            n: 68,   color: hf.text3 },
-  ];
+  const _causeColor = {
+    storm: hf.warning, snowmelt: hf.blue500, point_source: hf.alert,
+    drought: hf.degraded, compliance_concern: hf.suspect, compliance: hf.suspect,
+    lab_confirmed: hf.failed, sensor_drift: '#8B8680', industrial_release: '#9A3412',
+    algal_bloom: '#15803D', freezing_breakup: '#0E7E7E', chronic_impaired: '#7C2D12',
+    unknown: hf.text3, '(none)': hf.text3,
+  };
+  const cs = (window.WQ && window.WQ.causeSummary) || null;
+  let causes;
+  if (cs && cs.all_alarm_days && cs.all_alarm_days.length) {
+    causes = cs.all_alarm_days
+      .filter(function(r) { return r.cause !== '(none)'; })
+      .map(function(r) { return { name: r.cause, n: r.count, color: _causeColor[r.cause] || hf.text3 }; });
+  } else {
+    causes = [
+      { name: 'storm',              n: 1605, color: hf.warning },
+      { name: 'snowmelt',           n: 1186, color: hf.blue500 },
+      { name: 'point_source',       n: 588,  color: hf.alert },
+      { name: 'drought',            n: 446,  color: hf.degraded },
+      { name: 'compliance',         n: 346,  color: hf.suspect },
+      { name: 'lab_confirmed',      n: 247,  color: hf.failed },
+      { name: 'sensor_drift',       n: 198,  color: '#8B8680' },
+      { name: 'industrial_release', n: 109,  color: '#9A3412' },
+      { name: 'algal_bloom',        n: 84,   color: '#15803D' },
+      { name: 'freezing_breakup',   n: 63,   color: '#0E7E7E' },
+      { name: 'unknown',            n: 68,   color: hf.text3 },
+    ];
+  }
   const total = causes.reduce((a, c) => a + c.n, 0);
   return (
     <HFCard>
-      <HFPanelHeader title="11 sebep dağılımı" sub={`${tr(total)} alarm · CAUSE_ORDER hiyerarşisi`} />
+      <HFPanelHeader title={`${causes.length} sebep dağılımı`} sub={`${tr(total)} alarm · CAUSE_ORDER hiyerarşisi`} />
       {/* Stacked bar */}
       <div style={{ display: 'flex', height: 22, borderRadius: 3, overflow: 'hidden', marginBottom: 10 }}>
         {causes.map((c, i) => (
@@ -162,12 +196,12 @@ function HFViz_Causes() {
   );
 }
 
-// ── Viz 3: Model performans heatmap (4 model × 3 target × 3 horizon) ─
+// ── Viz 3: Model performans heatmap (model × target × horizon) ────
+// Sayılar /api/model-performance'tan canlı çekilir (lazy: ilk render'da fetch).
+// API yoksa fallback statik tablo gösterilir.
 function HFViz_Models() {
-  // From CLAUDE.md
   const models = ['SARIMA', 'Prophet', 'XGBoost', 'LSTM'];
-  // [target][horizon][model] = MAE; -1 means N/A
-  const data = {
+  const _fallback = {
     WQI: {
       't+1': { SARIMA: 5.62,  Prophet: 7.21,  XGBoost: 6.94,  LSTM: 7.85 },
       't+3': { SARIMA: 12.85, Prophet: 11.92, XGBoost: 11.4,  LSTM: 10.38 },
@@ -184,6 +218,33 @@ function HFViz_Models() {
       't+7': { SARIMA: 156.47, Prophet: 195.2, XGBoost: 180.6, LSTM: 192.1 },
     },
   };
+  const _targetMap = { WQI_mean: 'WQI', Cond_uScm_mean: 'Cond', Flow_cfs_mean: 'Flow' };
+  const _modelMap = { sarima: 'SARIMA', prophet: 'Prophet', xgboost: 'XGBoost', lstm: 'LSTM' };
+
+  const [data, setData] = React.useState(_fallback);
+  React.useEffect(function() {
+    if (!(window.WQ && window.WQ.modelPerf)) return;
+    window.WQ.modelPerf().then(function(rows) {
+      // Sadece val split (alarm motoru val-MAE seçer). Boşsa fallback'i koru.
+      const out = { WQI: {}, Cond: {}, Flow: {} };
+      let n = 0;
+      rows.forEach(function(r) {
+        if (r.split !== 'val' || r.mae == null) return;
+        const t = _targetMap[r.target]; const m = _modelMap[r.model];
+        if (!t || !m) return;
+        const h = 't+' + r.horizon;
+        out[t][h] = out[t][h] || {};
+        out[t][h][m] = r.mae;
+        n++;
+      });
+      if (n > 0) setData(out);
+    }).catch(function() { /* fallback kalır */ });
+  }, []);
+  // Eksik hücreyi fallback'ten doldur (val seti bazı kombinasyonlarda eksik olabilir)
+  function getMAE(target, h, m) {
+    if (data && data[target] && data[target][h] && data[target][h][m] != null) return data[target][h][m];
+    return _fallback[target][h][m];
+  }
   // Find best (min) for each (target, horizon)
   const bestKey = (target, h) => {
     let bestM = null, bestV = Infinity;
@@ -209,7 +270,7 @@ function HFViz_Models() {
 
   return (
     <HFCard>
-      <HFPanelHeader title="Model performansı" sub="val MAE · 4 model × 3 hedef × 3 horizon" />
+      <HFPanelHeader title="Model performansı" sub={`val MAE · ${models.length} model × ${Object.keys(data).length} hedef × 3 horizon`} />
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 1, fontSize: 10.5 }}>
         <thead>
           <tr>
@@ -402,7 +463,7 @@ function HiFiPageMethod() {
           </div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 16, fontSize: 11, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>
-          <span>repo: <b style={{ color: hf.ink }}>15 klasör · 35 notebook</b></span>
+          <span>repo: <b style={{ color: hf.ink }}>15 klasör · {(window.WQ && window.WQ.metrics && window.WQ.metrics.structural && window.WQ.metrics.structural.n_notebooks) || 55} notebook</b></span>
           <span>config: <b style={{ color: hf.ink }}>config.py (single source)</b></span>
           <span style={{ padding: '3px 9px', border: `1px solid ${hf.border}`, borderRadius: 3, color: hf.text2 }}>↓ Metodoloji PDF</span>
         </div>

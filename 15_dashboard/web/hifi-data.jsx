@@ -133,9 +133,13 @@ function _buildGoldKing(gk) {
 
 // ── Ana yükleyici: tüm API'yi çek, globalleri doldur ──────────────────────
 async function loadWQ() {
-  const [summary, stations, events, gk, pollution, status] = await Promise.all([
+  // /api/metrics + /api/cause-summary + /api/validation-summary opsiyonel —
+  // henüz pipeline/metrics_registry.py çalışmadıysa 404, bu durumda null bırak.
+  async function _opt(p) { try { return await _jget(p); } catch (e) { return null; } }
+  const [summary, stations, events, gk, pollution, status, metrics, causeSummary, validationSummary] = await Promise.all([
     _jget('/api/summary'), _jget('/api/stations'), _jget('/api/events'),
     _jget('/api/gold-king'), _jget('/api/pollution-sources'), _jget('/api/station-status'),
+    _opt('/api/metrics'), _opt('/api/cause-summary'), _opt('/api/validation-summary'),
   ]);
   POLLUTION_SOURCES = _mapPollution(pollution);
   GOLD_KING = _buildGoldKing(gk);
@@ -157,6 +161,9 @@ async function loadWQ() {
   window.GOLD_KING = GOLD_KING;
   window.WQ = {
     ready: true, summary, stations, events,
+    metrics: metrics,                  // outputs/audit_numbers.json tam içeriği
+    causeSummary: causeSummary,        // {all_alarm_days, uyari_plus, totals}
+    validationSummary: validationSummary, // {anomaly_methods, precision_fp}
     goldKing: GOLD_KING, pollution: POLLUTION_SOURCES,
     stationByCode: Object.fromEntries(stations.map((s) => [s.site_no, s])),
     // Lazy yardımcılar (panel-bazlı çağrılır) — asOf opsiyonel (zaman makinesi)

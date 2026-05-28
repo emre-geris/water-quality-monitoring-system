@@ -31,6 +31,87 @@ Bu proje, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri 
 
 ---
 
+## Güncel Manşet Sayılar (Otomatik)
+
+> Aşağıdaki bloklar `pipeline/render_docs.py --write` ile `outputs/audit_numbers.json`'dan üretilir. Elle düzenlenmez. Pipeline re-run sonrası `python pipeline/metrics_registry.py && python pipeline/render_docs.py --write` çağrılır. Bu README'nin geri kalanındaki sayılar bayatlamış olabilir; **kanonik referans bu bölümdür**.
+
+**Yapısal:**
+
+<!-- AUTO:structural:start -->
+- **İstasyon (zincir):** 9 · WQ sensörü: 5 · Flow-only: 4
+- **Notebook sayısı:** 55
+- **Görsel (PNG):** 158
+- **İşlenmiş parquet:** 120
+- **USGS parametre kodu:** 12
+- **Anomali yöntemi:** 5 · Tahmin modeli: 4 · Sebep kategorisi: 12
+<!-- AUTO:structural:end -->
+
+**Faz 14 manşet:**
+
+<!-- AUTO:audit-numbers:start -->
+<!-- veri tazeliği: 2026-05-26 · config sha256[:12]=694f26383d1c · üretici: pipeline/metrics_registry.py -->
+- **Veri tazeliği:** 2026-05-26 (kaynak parquet mtime max)
+- **Toplam alarm (final v2):** 7150
+- **GT validation:** 9/10 current-only · 10/10 with-cascade
+- **Alarm türleri:** current 2866 · cascade 3929 · preemptive 7 · seasonal 348
+- **Cascade/current oranı:** 1.37x
+- **Tarih aralığı:** 2014-05-28 → 2026-05-02
+<!-- AUTO:audit-numbers:end -->
+
+**Ground-truth validation (10 olay):**
+
+<!-- AUTO:gt-validation:start -->
+| Metrik | Değer |
+|--------|-------|
+| Olay sayısı | 10 |
+| current-only başarı | **9/10** |
+| with-cascade başarı | **10/10** |
+| current-only kaçıran | Gold King Mine spill |
+<!-- AUTO:gt-validation:end -->
+
+**Alarm seviye dağılımı (istasyon × gün):**
+
+<!-- AUTO:level-distribution:start -->
+| Seviye | Sayı |
+|--------|-----:|
+| Yok | 34364 |
+| Gözlem | 1856 |
+| Uyarı | 812 |
+| Alarm | 129 |
+| Acil Durum | 69 |
+| **Uyarı+** | **1010** |
+| **Alarm+** | **198** |
+| Toplam satır | 37230 |
+<!-- AUTO:level-distribution:end -->
+
+**Precision / FP-rate:**
+
+<!-- AUTO:precision-fp:start -->
+| Tier | total | GT içi | GT dışı | Precision | FP/yıl/istasyon |
+|------|-----:|-------:|--------:|----------:|----------------:|
+| Uyarı | 1010 | 439 | 571 | 0.435 | 4.88 |
+| Alarm | 198 | 91 | 107 | 0.460 | 0.91 |
+| Acil Durum | 69 | 43 | 26 | 0.623 | 0.22 |
+<!-- AUTO:precision-fp:end -->
+
+**Tahminleme — best per (target × horizon):**
+
+<!-- AUTO:model-mae:start -->
+| Hedef · Horizon | Val-best model | val MAE | test-best model | test MAE |
+|-----------------|----------------|--------:|-----------------|---------:|
+| Cond_uScm_mean|h=1 | sarima | 12.85 | xgboost | 13.20 |
+| Cond_uScm_mean|h=3 | xgboost | 24.68 | xgboost | 31.31 |
+| Cond_uScm_mean|h=7 | lstm | 37.98 | lstm | 46.77 |
+| Flow_cfs_mean|h=1 | sarima | 47.76 | sarima | 45.14 |
+| Flow_cfs_mean|h=3 | xgboost | 119.49 | sarima | 105.82 |
+| Flow_cfs_mean|h=7 | xgboost | 168.45 | sarima | 156.47 |
+| WQI_mean|h=1 | sarima | 5.73 | sarima | 5.62 |
+| WQI_mean|h=3 | sarima | 11.28 | lstm | 10.38 |
+| WQI_mean|h=7 | sarima | 7.87 | lstm | 12.04 |
+<!-- AUTO:model-mae:end -->
+
+---
+
 ## İçindekiler
 
 - [Öne Çıkan Özellikler](#öne-çıkan-özellikler)

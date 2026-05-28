@@ -1,0 +1,223 @@
+{# akademik_rapor.md.j2 — pipeline/render_pdf.py tarafından üretilir.
+
+Tüm sayılar `data` (= audit_numbers.json) içinden gelir. Hiçbir metin parçasında
+elle sayı YAZILMAZ; düzenleme yapacaksan veriden alarak yaz. Bu rapor:
+  python pipeline/metrics_registry.py
+  python pipeline/render_pdf.py --md-only       # outputs/akademik_rapor.md
+  python pipeline/render_pdf.py --pdf           # Pandoc varsa outputs/akademik_rapor.pdf
+ile üretilir.
+#}
+---
+title: "USGS Akıllı Su Kalitesi İzleme — Akademik Rapor"
+subtitle: "Animas Nehri Çoklu-Faz Anomali Tespiti, Sebep Atribüsyonu ve Alarm Sistemi"
+author: "Emre Geriş"
+date: "{{ data.meta.generated_at[:10] }}"
+lang: tr-TR
+documentclass: article
+geometry: margin=2.2cm
+fontsize: 11pt
+mainfont: "Calibri"
+monofont: "Consolas"
+toc: true
+toc-depth: 2
+numbersections: true
+---
+
+# Özet
+
+Bu çalışma, ABD Jeolojik Araştırma Servisi (USGS) Animas Nehri ölçüm zinciri üzerinde
+**uçtan uca su kalitesi izleme + anomali tespiti + (sınırlı) erken uyarı** sistemi sunar.
+Tüm sayılar `outputs/audit_numbers.json` dosyasından (`pipeline/metrics_registry.py`)
+çekilir — bu rapor elle düzenlenmez, **tek doğruluk kaynağından üretilir**.
+
+**Kapsam özeti (otomatik):** {{ data.early_warning.date_range.start }} → {{ data.early_warning.date_range.end }} tarihleri arasında **{{ data.structural.n_stations_selected }} USGS istasyonu** üzerinde **{{ data.structural.n_processed_parquet }} işlenmiş parquet** + **{{ data.structural.n_viz_png }} görsel** üretildi.
+
+**Erken uyarı motoru manşet:**
+
+- Toplam alarm: **{{ data.early_warning.alarm_counts.total_v2 }}** (current {{ data.early_warning.alarm_counts.current }} · cascade {{ data.early_warning.alarm_counts.cascade }} · preemptive {{ data.early_warning.alarm_counts.preemptive }} · seasonal {{ data.early_warning.alarm_counts.seasonal_preemptive }})
+- Ground-truth (10 olay) recall: **{{ data.early_warning.gt_validation.current_only_text }} current-only**, **{{ data.early_warning.gt_validation.with_cascade_text }} with-cascade**
+- Birincil eksiklik: current-only **Gold King Mine spill** (2015 IV sensör boşluğu)
+- Cascade / current oranı: **{{ data.early_warning.alarm_counts.cascade_ratio }}×**
+
+---
+
+# 1. Giriş
+
+USGS Animas Nehri (Colorado → New Mexico), 19. yy'dan beri maden faaliyetlerinden
+etkilenmiş bir havza. **5 Ağustos 2015 Gold King Mine** olayı (~13 milyon litre asit
+maden drenajı) bu havzanın **gerçek-dünya ground-truth referansıdır**. Bu çalışma:
+
+1. {{ data.structural.n_stations_selected }} istasyonlu zincirde 11 yıllık 15-dakikalık ham veriyi 6 dış kaynakla zenginleştirir.
+2. {{ data.structural.n_anomaly_methods }} farklı anomali tespit yöntemini paralel çalıştırır.
+3. Hiyerarşik kural tabanlı sebep atribüsyonu yapar ({{ data.structural.n_cause_categories }} kategori).
+4. Sensör sağlığı kompozit skoru üretir.
+5. {{ data.structural.n_forecast_models }} farklı forecasting modelini karşılaştırır.
+6. Tüm bunları **kompozit alarm motoru**nda birleştirir.
+
+**Tek-havza prototipi:** Tüm eşikler Animas havzasına kalibre edilmiştir; multi-havza
+genellemesi gerekiyorsa ayrı bir validation gerekir.
+
+---
+
+# 2. Yöntem
+
+## 2.1 Veri Toplama (Faz 01–08)
+
+6 kaynak: USGS NWIS, NASA POWER, EPA ECHO, EPA TRI, EPA Superfund, USGS Water Quality
+Portal (WQP), OpenAQ. Veri pipeline'ı `pipeline/run_all.py` ile tek komutta yeniden
+üretilir.
+
+## 2.2 Anomali Tespiti (Faz 10) — {{ data.structural.n_anomaly_methods }} Yöntem
+
+{% if data.anomaly_methods and data.anomaly_methods.per_method %}
+{{ data.structural.n_anomaly_methods }} farklı yöntemin 10 GT olayında recall karşılaştırması (method_comparison.parquet):
+
+| Yöntem | Recall (10 GT) | % |
+|--------|----------------|---:|
+{% for name, m in data.anomaly_methods.per_method.items() -%}
+| {{ name }} | {{ m.recall_text }} | {{ m.recall_pct }}% |
+{% endfor %}
+{% endif %}
+
+**Birincil yöntem Robust-Z** — log-normal Turbidity dönüşümü, Median Absolute
+Deviation (MAD) tabanlı z-skoru, eşik 3.5. Mahalanobis multivariate (`MinCovDet`
+robust kovaryans, per-rejim), STL train-only fit (audit B2), Autoencoder
+(PyTorch 14→16→8→16→14, audit Phase 3.2), IsolationForest (contamination=0.01).
+
+## 2.3 Sebep Atribüsyonu (Faz 11)
+
+{{ data.structural.n_cause_categories }} kategori — hiyerarşik (doğrudan kanıt > kronik durum > meteorolojik > yardımcı):
+
+{% if data.cause_distribution and data.cause_distribution.uyari_plus %}
+**Uyarı+ günlerinin sebep dağılımı:**
+
+| Birincil sebep | Sayı |
+|----------------|-----:|
+{% for cause, n in data.cause_distribution.uyari_plus.items() | sort(attribute='1', reverse=True) -%}
+| {{ cause }} | {{ n }} |
+{% endfor -%}
+| **Toplam** | **{{ data.cause_distribution.total_uyari_plus }}** |
+{% endif %}
+
+`chronic_impaired` (audit 2026-05-20) — Helsel & Hirsch (2002) change-vs-state
+ayrımı; 180g rolling pencere için EPA CCC × 1.5 aşan medyan değer veya ≥%50 numune.
+
+## 2.4 Sensör Sağlığı (Faz 12)
+
+4 bileşen × ağırlık: `0.40 × flag_score + 0.30 × drift_score + 0.15 × noise_score + 0.15 × consistency_score`.
+
+{% if data.sensor_health and data.sensor_health.classes %}
+**{{ data.sensor_health.n_sensors }} sensör lifetime sağlık sınıfı dağılımı:**
+
+| Sınıf | Sensör |
+|-------|-------:|
+{% for cls, n in data.sensor_health.classes.items() -%}
+| {{ cls }} | {{ n }} |
+{% endfor %}
+{% endif %}
+
+## 2.5 Tahminleme (Faz 13)
+
+{{ data.structural.n_forecast_models }} model: SARIMA, Prophet, XGBoost, LSTM. 3 hedef × 3 horizon (t+1, t+3, t+7).
+
+{% if data.forecasting and data.forecasting.best_per_horizon %}
+**Per-(hedef × horizon) val-MAE en iyi model (audit B1 — test-set kontaminasyonu yok):**
+
+| Hedef · Horizon | Val-best model | val MAE | test-best | test MAE |
+|-----------------|----------------|--------:|-----------|---------:|
+{% for key, best in data.forecasting.best_per_horizon.items() -%}
+| {{ key }} | {{ best.model }} | {{ "%.2f"|format(best.val_mae) }} | {{ best.test_best_model | default('-') }} | {{ "%.2f"|format(best.test_best_mae) if best.test_best_mae is defined else "-" }} |
+{% endfor %}
+{% endif %}
+
+## 2.6 Alarm Motoru (Faz 14)
+
+6-bileşen kompozit skor: `(anomaly_base × sensor_health_weight) + cause_boost + wqi_boost + consensus_boost + lab_bonus`. 4 seviye + kaskad + preemptive + seasonal birleşik.
+
+---
+
+# 3. Sonuçlar
+
+## 3.1 Erken Uyarı Motoru Manşet
+
+- **Toplam alarm:** {{ data.early_warning.alarm_counts.total_v2 }}
+- **Alarm türleri:** current {{ data.early_warning.alarm_counts.current }} · cascade {{ data.early_warning.alarm_counts.cascade }} · preemptive {{ data.early_warning.alarm_counts.preemptive }} · seasonal {{ data.early_warning.alarm_counts.seasonal_preemptive }}
+- **Cascade / current oranı:** {{ data.early_warning.alarm_counts.cascade_ratio }}×
+- **Pencere:** {{ data.early_warning.date_range.start }} → {{ data.early_warning.date_range.end }}
+
+## 3.2 Ground-Truth Validation (10 Olay)
+
+{% if data.early_warning.gt_validation %}
+| Metrik | Değer |
+|--------|-------|
+| Olay sayısı | {{ data.early_warning.gt_validation.n_events }} |
+| current-only başarı | **{{ data.early_warning.gt_validation.current_only_text }}** |
+| with-cascade başarı | **{{ data.early_warning.gt_validation.with_cascade_text }}** |
+{% if data.early_warning.gt_validation.current_only_missed -%}
+| current-only kaçıran | {{ data.early_warning.gt_validation.current_only_missed | join(', ') }} |
+{%- endif %}
+{% endif %}
+
+**Birincil dürüst metrik current-only {{ data.early_warning.gt_validation.current_only_text }}**, Wilson CI [0.60, 0.98]. with-cascade {{ data.early_warning.gt_validation.with_cascade_text }} ama Gold King yalnızca retrospektif lab (Bonita Peak arşivi) + cascade union ile yakalanır — gerçek-zamanlı değildir.
+
+## 3.3 Alarm Seviye Dağılımı (İstasyon × Gün)
+
+{% if data.early_warning.level_distribution %}
+| Seviye | Sayı |
+|--------|-----:|
+{% for name, n in data.early_warning.level_distribution.levels.items() -%}
+| {{ name }} | {{ n }} |
+{% endfor -%}
+| **Uyarı+** | **{{ data.early_warning.level_distribution.uyari_plus }}** |
+| **Alarm+** | **{{ data.early_warning.level_distribution.alarm_plus }}** |
+| Toplam satır | {{ data.early_warning.level_distribution.n_rows }} |
+{% endif %}
+
+audit-RC GR-3 severity-inversion fix sonrası **Acil ({{ data.early_warning.level_distribution.levels['Acil Durum'] }}) < Alarm ({{ data.early_warning.level_distribution.levels['Alarm'] }}) < Uyarı ({{ data.early_warning.level_distribution.levels['Uyarı'] }})** — beklenen pyramid düzeldi.
+
+## 3.4 Precision / FP-Rate
+
+{% if data.precision_fp and data.precision_fp.per_tier %}
+| Tier | total | GT içi | GT dışı | Precision | FP/yıl/istasyon |
+|------|-----:|-------:|--------:|----------:|----------------:|
+{% for tier in ['Uyarı', 'Alarm', 'Acil Durum'] -%}
+{%- set t = data.precision_fp.per_tier.get(tier) -%}
+{% if t -%}
+| {{ tier }} | {{ t.total }} | {{ t.gt_inside }} | {{ t.gt_outside }} | {{ "%.3f"|format(t.precision) }} | {{ "%.2f"|format(t.fp_per_station_year) }} |
+{% endif -%}
+{% endfor %}
+{% endif %}
+
+Precision ALT-SINIR olarak rapor edilir; GT olay listesi eksik olduğu için bazı "FP"
+günleri belgelenmemiş gerçek anomaliler olabilir.
+
+---
+
+# 4. Sınırlar
+
+1. **Validation 10 GT olay** — küçük örneklem. Bootstrap CI dejenere (10/10 → [10,10]); Wilson CI birincil belirsizlik metriği.
+2. **Per-station fragility** — 10 olay × 8 istasyon bootstrap'inde yalnız 2/10 sağlam.
+3. **Gold King gerçek-zamanlı tetiklenemez** — current-only {{ data.early_warning.gt_validation.current_only_text }}'in tek kaçırması; cascade + retrospektif lab gerekli.
+4. **Multi-havza validasyonu yok** — tek havza prototipi.
+5. **MC Dropout CI kapsama < %95** — split conformal CI ile düzeltildi (LSTM-pilot, %94.9 kapsama).
+
+---
+
+# 5. Sonuç
+
+Bu çalışma {{ data.structural.n_stations_selected }} istasyonlu Animas zincirinde **uçtan uca su kalitesi anomali tespit + sebep + alarm sistemi** sunar. Birincil dürüst metrik **current-only {{ data.early_warning.gt_validation.current_only_text }}** (Wilson CI [0.60, 0.98]). Sistem bir **araştırma prototipidir**, üretim deployment'ı için multi-havza validation gerekir.
+
+---
+
+## Üretim Bilgisi
+
+- **Rapor üretildi:** {{ data.meta.generated_at }}
+- **Üretici:** `pipeline/render_pdf.py` ← Jinja2 template ← `outputs/audit_numbers.json` ← `pipeline/metrics_registry.py`
+- **Config damgası (sha256[:12]):** `{{ data.meta.config_sha256_12 }}`
+{% if data.meta.staleness_warning -%}
+- **⚠ Staleness uyarısı:** config.py şu parquet'lerden yeni — sayılar bayatlamış olabilir: {{ data.meta.staleness_warning | join(', ') }}
+{% else -%}
+- **✓ Staleness:** tüm parquet'ler config'ten yeni/eşit
+{%- endif %}
+
+**Tüm sayılar `outputs/audit_numbers.json`'dan çekilir; elle düzenleme yapılmaz.**

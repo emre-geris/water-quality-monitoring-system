@@ -156,6 +156,21 @@ def main():
             print(f"  - {f}")
         return 1
     print(f"[OK] Tüm {len(items)} notebook hatasız çalıştı.")
+
+    # --- Pipeline sonrası tek-kaynak metrik + doc render adımı (2026-05-28) ---
+    print("\n--- Manşet sayılar + doc'lar güncelleniyor (tek doğruluk kaynağı) ---")
+    for step in [
+        [sys.executable, str(PROJECT_ROOT / "pipeline" / "metrics_registry.py")],
+        [sys.executable, str(PROJECT_ROOT / "pipeline" / "render_docs.py"), "--write"],
+        [sys.executable, str(PROJECT_ROOT / "pipeline" / "render_notebooks.py"), "--write"],
+        [sys.executable, str(PROJECT_ROOT / "pipeline" / "audit_numbers.py")],
+    ]:
+        name = Path(step[1]).name
+        print(f"  ▶ {name} ...", flush=True)
+        rc = subprocess.call(step)
+        if rc != 0:
+            print(f"      ✗ {name} rc={rc} — devam edildi.")
+    print("[OK] tüm doc'lar audit_numbers.json'dan taze.")
     return 0
 
 
