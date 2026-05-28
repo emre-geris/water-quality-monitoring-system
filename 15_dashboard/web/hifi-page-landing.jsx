@@ -195,7 +195,7 @@ function HFLandingProblemSolution() {
           </div>
           <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 7 }}>
             {[
-              `${(window.WQ?.summary?.total_alarms ?? 0).toLocaleString('tr-TR')} alarm gürültüsünden gerçek tehditleri ayırt etmek`,
+              `${(((window.WQ && window.WQ.summary && window.WQ.summary.total_alarms) || 0)).toLocaleString('tr-TR')} alarm gürültüsünden gerçek tehditleri ayırt etmek`,
               'Olay öncesi 6-18 saatlik kaskad penceresi öngörmek',
               'Hangi kirlilik kaynağının sorumlu olduğunu söylemek',
               'Sensör drift\'inden gerçek anomali ayrımı',

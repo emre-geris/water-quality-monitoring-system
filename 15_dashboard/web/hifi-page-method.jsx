@@ -24,7 +24,7 @@ function HFPipelineRow({ selectedId, setSelected }) {
         <div>
           <div style={{ fontSize: 13, fontWeight: 600, color: hf.ink }}>ML Pipeline</div>
           <div style={{ fontSize: 11, color: hf.text3, fontFamily: '"JetBrains Mono", monospace', marginTop: 1 }}>
-            7 aşama · ham sensör → {(window.WQ?.summary?.total_alarms ?? 0).toLocaleString('tr-TR')} alarm · &lt;3dk uçtan uca
+            7 aşama · ham sensör → {(((window.WQ && window.WQ.summary && window.WQ.summary.total_alarms) || 0)).toLocaleString('tr-TR')} alarm · &lt;3dk uçtan uca
           </div>
         </div>
         <div style={{ fontSize: 10.5, color: hf.text3, fontStyle: 'italic' }}>

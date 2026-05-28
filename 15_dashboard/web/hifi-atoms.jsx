@@ -289,7 +289,7 @@ function HFTopBar({ activePage = 'main', breadcrumb = null }) {
         <div style={{ display: 'flex', gap: 14, fontFamily: '"JetBrains Mono", monospace', fontSize: 11, color: hf.text3 }}>
           <span><b style={{ color: hf.ink }}>11y</b> veri</span>
           <span><b style={{ color: hf.ink }}>9</b> istasyon</span>
-          <span><b style={{ color: hf.ink }}>{(window.WQ?.summary?.total_alarms ?? 0).toLocaleString('tr-TR')}</b> alarm arşivi</span>
+          <span><b style={{ color: hf.ink }}>{(((window.WQ && window.WQ.summary && window.WQ.summary.total_alarms) || 0)).toLocaleString('tr-TR')}</b> alarm arşivi</span>
         </div>
         <span style={{ padding: '4px 10px', border: `1px solid ${hf.border}`, borderRadius: 4, fontSize: 11, color: hf.text2 }}>
           Son güncelleme · 2026-05-17 14:32
