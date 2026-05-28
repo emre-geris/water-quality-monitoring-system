@@ -40,6 +40,10 @@ statsmodels>=0.14.0      # ARIMA backend, regression diagnostics
 # --- Raporlama ---
 reportlab>=4.0.0         # scripts/generate_report.py → akademik PDF (outputs/akademik_rapor.pdf)
 
+# --- Dashboard backend (Faz 15: FastAPI + statik frontend) ---
+fastapi>=0.136.0         # 15_dashboard/backend/app.py — parquet → JSON REST API
+uvicorn[standard]>=0.48.0  # ASGI sunucu (15_dashboard/backend/app.py'yi servis eder)
+
 # --- Later phases (uncomment as needed) ---
 # seaborn>=0.12.0
 # plotly>=5.15.0
