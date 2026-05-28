@@ -1,4 +1,4 @@
-// hifi-forecast-panel.jsx — Sağ kolon: 7-Günlük Tahmin (GERÇEK: /api/forecasts + /api/model-performance)
+// hifi-forecast-panel.jsx — Sağ kolon: Geleceğe Yönelik Tahmin (GERÇEK: /api/forecasts + /api/model-performance)
 
 // Tahmin hedefi meta: etiket/birim/renk + preemptive eşik → severity (config.EARLY_WARNING'le uyumlu)
 const FC_TARGETS = [
@@ -219,7 +219,7 @@ function HFForecastPanel() {
     <HFCard padded={false} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '14px 16px 12px', borderBottom: `1px solid ${hf.border}` }}>
         <HFPanelHeader
-          title="7-Günlük Tahmin"
+          title="Geleceğe Yönelik Tahmin"
           sub={asOf ? `pilot 09361500 · ${asOf} tarihinden ileri tahmin` : `pilot 09361500 Durango ★ · per-horizon en iyi model (val-MAE)`}
           action={
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 10.5, color: hf.text2 }}>
