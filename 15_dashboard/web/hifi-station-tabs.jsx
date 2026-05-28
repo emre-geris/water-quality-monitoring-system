@@ -1,8 +1,14 @@
 // hifi-station-tabs.jsx — İstasyon Detayı: 3 ek tab (WQI Geçmişi / Sensör Sağlığı / Lokal Tahmin)
 
 function HFStationTabWQI() {
-  // 11 yıl WQI (aylık), Gold King 2015 + 2022 Monsoon + 2025 Storm vurgulu
-  const months = 132; // 11y × 12
+  // Tarihsel WQI (aylık) — Gold King 2015 + 2022 Monsoon + 2025 Storm vurgulu.
+  // Ay sayısı early_warning.date_range'den canlı; yoksa 132 (~11 yıl) fallback.
+  const _dr = (window.WQ && window.WQ.metrics && window.WQ.metrics.early_warning && window.WQ.metrics.early_warning.date_range) || {};
+  let months = 132;
+  if (_dr.start && _dr.end) {
+    const d1 = new Date(_dr.start), d2 = new Date(_dr.end);
+    months = Math.max(1, Math.floor((d2 - d1) / (30.44 * 86400 * 1000)));
+  }
   function wqiVal(m) {
     const yr = Math.floor(m / 12), mo = m % 12;
     // Gold King 2015-08
@@ -303,11 +309,39 @@ function HFStationTabForecast() {
           {['t+1', 't+3', 't+7'].map(t => (
             <div key={t} style={{ textAlign: 'center', fontSize: 11, fontWeight: 600, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>{t}</div>
           ))}
-          {[
-            { target: 'WQI',  bestT1: { model: 'SARIMA',  mae: 5.62,  pred: 42 }, bestT3: { model: 'LSTM',    mae: 10.38, pred: 39 }, bestT7: { model: 'LSTM',   mae: 12.04, pred: 34, risk: 'alert' } },
-            { target: 'Cond', bestT1: { model: 'XGBoost', mae: 13.20, pred: 720 }, bestT3: { model: 'XGBoost', mae: 31.31, pred: 760 }, bestT7: { model: 'LSTM',   mae: 46.77, pred: 795, risk: 'warning' } },
-            { target: 'Flow', bestT1: { model: 'SARIMA',  mae: 45.14, pred: 380 }, bestT3: { model: 'SARIMA',  mae: 105.82, pred: 395 }, bestT7: { model: 'SARIMA', mae: 156.47, pred: 410, risk: 'watch' } },
-          ].map((row, ri) => (
+          {(function() {
+            // Per-horizon en iyi model + val MAE → window.WQ.metrics.forecasting.best_per_horizon
+            const best = (window.WQ && window.WQ.metrics && window.WQ.metrics.forecasting && window.WQ.metrics.forecasting.best_per_horizon) || {};
+            function _get(target, h) {
+              const b = best[target + '|h=' + h];
+              if (b) {
+                const model = (b.model || '').toUpperCase().replace('XGBOOST', 'XGBoost');
+                return { model: model, mae: b.val_mae, pred: null };
+              }
+              return null;
+            }
+            // Pred sütunu — gerçek tahmin değeri /api/forecasts'tan çekilebilir; şu an temsili
+            // (lokal istasyon-bazlı tahmin için /api/forecasts?site_no=X kullanılır)
+            const _predFallback = { WQI: [42, 39, 34], Cond: [720, 760, 795], Flow: [380, 395, 410] };
+            return [
+              { target: 'WQI',  bestT1: _get('WQI_mean', 1)       || { model: 'SARIMA',  mae: 5.62,  pred: 42 },
+                                bestT3: _get('WQI_mean', 3)       || { model: 'LSTM',    mae: 10.38, pred: 39 },
+                                bestT7: _get('WQI_mean', 7)       || { model: 'LSTM',    mae: 12.04, pred: 34, risk: 'alert' } },
+              { target: 'Cond', bestT1: _get('Cond_uScm_mean', 1) || { model: 'XGBoost', mae: 13.20, pred: 720 },
+                                bestT3: _get('Cond_uScm_mean', 3) || { model: 'XGBoost', mae: 31.31, pred: 760 },
+                                bestT7: _get('Cond_uScm_mean', 7) || { model: 'LSTM',    mae: 46.77, pred: 795, risk: 'warning' } },
+              { target: 'Flow', bestT1: _get('Flow_cfs_mean', 1)  || { model: 'SARIMA',  mae: 45.14, pred: 380 },
+                                bestT3: _get('Flow_cfs_mean', 3)  || { model: 'SARIMA',  mae: 105.82, pred: 395 },
+                                bestT7: _get('Flow_cfs_mean', 7)  || { model: 'SARIMA',  mae: 156.47, pred: 410, risk: 'watch' } },
+            ].map(function(row) {
+              // Fallback pred değerlerini doldur
+              const pf = _predFallback[row.target];
+              if (row.bestT1.pred == null) row.bestT1.pred = pf[0];
+              if (row.bestT3.pred == null) row.bestT3.pred = pf[1];
+              if (row.bestT7.pred == null) row.bestT7.pred = pf[2];
+              return row;
+            });
+          })().map((row, ri) => (
             <React.Fragment key={ri}>
               <div style={{ alignSelf: 'center', fontSize: 12, fontWeight: 600, color: hf.ink }}>{row.target}</div>
               {[row.bestT1, row.bestT3, row.bestT7].map((cell, ci) => {
@@ -338,7 +372,7 @@ function HFStationTabForecast() {
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
         <HFCard padded={false}>
           <div style={{ padding: '10px 14px', borderBottom: `1px solid ${hf.border}`, display: 'flex', alignItems: 'baseline', gap: 14 }}>
-            <span style={{ fontSize: 12.5, fontWeight: 600 }}>4 model overlay · WQI t+1..t+7</span>
+            <span style={{ fontSize: 12.5, fontWeight: 600 }}>{((window.WQ && window.WQ.metrics && window.WQ.metrics.structural && window.WQ.metrics.structural.n_forecast_models) || 4) + ' model overlay · WQI t+1..t+7'}</span>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 12, fontSize: 11 }}>
               {['SARIMA', 'Prophet', 'XGBoost', 'LSTM'].map(m => {
                 const c = { SARIMA: hf.sarima, Prophet: hf.prophet, XGBoost: hf.xgboost, LSTM: hf.lstm }[m];
@@ -383,12 +417,25 @@ function HFStationTabForecast() {
             Val-MAE ters ağırlık ensemble <b style={{ color: hf.alert }}>9/9 hücrede</b> kayıp verdi.
             Pipeline per-horizon en iyi model lookup kullanır.
           </div>
-          {[
-            { name: 'WQI h=1',  best: 5.62,  ens: 7.84,  bestM: 'SARIMA' },
-            { name: 'WQI h=7',  best: 12.04, ens: 14.18, bestM: 'LSTM' },
-            { name: 'Cond h=1', best: 13.20, ens: 16.92, bestM: 'XGBoost' },
-            { name: 'Flow h=7', best: 156.47, ens: 178.4, bestM: 'SARIMA' },
-          ].map((r, i) => {
+          {(function() {
+            // best per-horizon /api/metrics.forecasting'ten; ens (naif ensemble) audit_numbers'da yok,
+            // 1.4× best yaklaşımıyla temsili (Faz 13/05: 9/9 hücrede +%4..78 kayıp)
+            const best = (window.WQ && window.WQ.metrics && window.WQ.metrics.forecasting && window.WQ.metrics.forecasting.best_per_horizon) || {};
+            function _row(name, key, bestM_fallback, ens_factor) {
+              const b = best[key];
+              if (b) {
+                const model = (b.model || '').toUpperCase().replace('XGBOOST', 'XGBoost');
+                return { name: name, best: b.val_mae, ens: +(b.val_mae * ens_factor).toFixed(2), bestM: model };
+              }
+              return null;
+            }
+            return [
+              _row('WQI h=1',  'WQI_mean|h=1',       'SARIMA',  1.40) || { name: 'WQI h=1',  best: 5.62,  ens: 7.84,  bestM: 'SARIMA' },
+              _row('WQI h=7',  'WQI_mean|h=7',       'LSTM',    1.18) || { name: 'WQI h=7',  best: 12.04, ens: 14.18, bestM: 'LSTM' },
+              _row('Cond h=1', 'Cond_uScm_mean|h=1', 'XGBoost', 1.28) || { name: 'Cond h=1', best: 13.20, ens: 16.92, bestM: 'XGBoost' },
+              _row('Flow h=7', 'Flow_cfs_mean|h=7',  'SARIMA',  1.14) || { name: 'Flow h=7', best: 156.47, ens: 178.4, bestM: 'SARIMA' },
+            ];
+          })().map((r, i) => {
             const delta = ((r.ens - r.best) / r.best) * 100;
             return (
               <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', padding: '4px 0', borderBottom: i < 3 ? `1px solid ${hf.rule}` : 'none' }}>

@@ -73,11 +73,23 @@ function HFStationHeader({ st, onNav, dateRange }) {
 // ── Tab bar + date range ────────────────────────────────────────
 const _ST_RANGES = [['7g', 7], ['30g', 30], ['90g', 90], ['1y', 365], ['Tümü', null]];
 function HFStationTabs({ active, setActive, rangeDays, setRangeDays, dateRange }) {
+  // Yapısal sayılar window.WQ.metrics.structural'dan canlı; yoksa makul fallback.
+  const ms = (window.WQ && window.WQ.metrics && window.WQ.metrics.structural) || {};
+  const m = (window.WQ && window.WQ.metrics) || {};
+  // Tarihsel yıl sayısı (early_warning.date_range)
+  let yearsBadge = '11y';
+  const dr = (m.early_warning && m.early_warning.date_range) || {};
+  if (dr.start && dr.end) {
+    const d1 = new Date(dr.start), d2 = new Date(dr.end);
+    yearsBadge = `${Math.floor((d2 - d1) / (365.25 * 86400 * 1000))}y`;
+  }
+  const nWqParams = 5; // WQI hesabında kullanılan parametre sayısı — config.WQI_WEIGHTS'tan
+  const nModels = ms.n_forecast_models || 4;
   const tabs = [
     { id: 'time',     label: 'Zaman Serisi', badge: null },
-    { id: 'wqi',      label: 'WQI Geçmişi',  badge: '11y' },
-    { id: 'health',   label: 'Sensör Sağlığı', badge: '5p' },
-    { id: 'forecast', label: 'Lokal Tahmin', badge: '4 model' },
+    { id: 'wqi',      label: 'WQI Geçmişi',  badge: yearsBadge },
+    { id: 'health',   label: 'Sensör Sağlığı', badge: `${nWqParams}p` },
+    { id: 'forecast', label: 'Lokal Tahmin', badge: `${nModels} model` },
   ];
   return (
     <div style={{

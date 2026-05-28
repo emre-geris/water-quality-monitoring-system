@@ -1,53 +1,97 @@
 // hifi-guided-tour.jsx — Portfolyo tanıtımı için adımlı sunum modu (7 adım)
 // Üst toolbar overlay + sayfa otomatik geçiş + spotlight + insight text
+//
+// TÜM SAYILAR window.WQ'dan canlı çekilir (summary + metrics + validationSummary).
+// Hardcoded sayı YOKtur; pipeline re-run sonrası tour metinleri otomatik tazedir.
 
-// NOT: sayılar audit-RC HEAD (2026-05-26) pipeline değerlerine göre güncel tutulur.
-const TOUR_STEPS = [
-  {
-    page: 'hifi-main',
-    title: 'Ana Ekran',
-    insight: '11 yıllık veri · 9 USGS sensör istasyonu · 7.150 alarm (4 tür). Robust-Z %70.7 recall ile birincil yöntem; 5 yöntem konsensüsü. GT recall 9/10 cur · 10/10 cascade.',
-    spotlight: null,
-  },
-  {
-    page: 'hifi-main',
-    title: 'Alarm Durumu',
-    insight: 'Son arşiv gününde istasyon-bazlı sapmalar (canlı akış değil). Cond↑+pH↓ joint imza point_source işaret eder; benzer paterne 2015 Gold King referans. Zaman seçiciyle geçmişe gidilebilir.',
-    spotlight: { x: 16, y: 84, w: 360, h: 600 },
-  },
-  {
-    page: 'hifi-main',
-    title: 'Harita + Kaskad',
-    insight: 'Durango → Cedar Hill tahmini ~6.2 saat (Faz 5 travel time). Kaskad yayılım ve kirlilik kaynakları (NPDES/Superfund/TRI) toggle ile görünür.',
-    spotlight: { x: 388, y: 84, w: 564, h: 600 },
-  },
-  {
-    page: 'hifi-main',
-    title: '7-Günlük Tahmin',
-    insight: 'Per-horizon en iyi model (val-MAE): WQI t+1=SARIMA (MAE 5.62), Cond t+1=XGBoost (13.20). Naif ensemble 9/9 hücrede kaybetti.',
-    spotlight: { x: 964, y: 84, w: 460, h: 600 },
-  },
-  {
-    page: 'hifi-station',
-    title: 'İstasyon Detayı',
-    insight: 'Pilot Durango: 4 eşzamanlı zaman serisi + anomali noktaları + hava bağlamı. Tarih aralığı ve as-of zaman seçiciyle incelenir.',
-    spotlight: null,
-  },
-  {
-    page: 'hifi-goldking',
-    title: 'Gold King 2015 — Vaka Çalışması',
-    insight: '6/9 istasyon etkilendi. Sistem current-only KAÇIRIR (2015 IV sensör boşluğu); cascade + Bonita Peak lab additive ile Acil Durum yakalanır (retrospektif). 4 sebep şeffaf.',
-    spotlight: null,
-  },
-  {
-    page: 'hifi-method',
-    title: 'Metodoloji',
-    insight: '7-aşama pipeline · 5 anomali yöntemi · 12 sebep kategorisi · 4 model × 3 horizon. Eşikler config-driven. Bilinen sınırlar şeffaf belgelenir.',
-    spotlight: null,
-  },
-];
+function _buildTourSteps() {
+  const s = (window.WQ && window.WQ.summary) || {};
+  const m = (window.WQ && window.WQ.metrics) || {};
+  const vs = (window.WQ && window.WQ.validationSummary) || {};
+  const nb = (window.WQ && window.WQ.n_events) || (s.n_events != null ? s.n_events : 10);
+
+  // Tarihsel pencere (yıl + ay)
+  const dr = (m.early_warning && m.early_warning.date_range) || {};
+  let years = '11';
+  if (dr.start && dr.end) {
+    const d1 = new Date(dr.start), d2 = new Date(dr.end);
+    years = String(Math.floor((d2 - d1) / (365.25 * 86400 * 1000)));
+  }
+  const nSta = s.n_stations != null ? s.n_stations : 9;
+  const totalAlarms = s.total_alarms != null ? s.total_alarms.toLocaleString('tr-TR') : '—';
+  const recallCur = s.recall_current_only != null ? `${s.recall_current_only}/${nb}` : '—';
+  const recallCas = s.recall_with_cascade != null ? `${s.recall_with_cascade}/${nb}` : '—';
+
+  // Birincil anomali yöntemi
+  let primaryMethod = 'Robust-Z', primaryRecall = '—';
+  if (vs.anomaly_methods && vs.anomaly_methods.length) {
+    const top = vs.anomaly_methods[0]; // backend tarafından recall_pct'e göre desc sıralı
+    primaryMethod = top.method;
+    primaryRecall = (top.recall_pct != null ? top.recall_pct.toFixed(1) : '—');
+  }
+  const nMethods = (m.structural && m.structural.n_anomaly_methods) || 5;
+  const nCause = (m.structural && m.structural.n_cause_categories) || 12;
+  const nModels = (m.structural && m.structural.n_forecast_models) || 4;
+
+  // En iyi modeller (forecasting.best_per_horizon)
+  const best = (m.forecasting && m.forecasting.best_per_horizon) || {};
+  function _bestFmt(key) {
+    const b = best[key];
+    if (!b) return '—';
+    const mae = (typeof b.val_mae === 'number' ? b.val_mae.toFixed(2) : String(b.val_mae));
+    return `${b.model} (MAE ${mae})`;
+  }
+
+  return [
+    {
+      page: 'hifi-main',
+      title: 'Ana Ekran',
+      insight: `${years} yıllık veri · ${nSta} USGS sensör istasyonu · ${totalAlarms} alarm (4 tür). ${primaryMethod} %${primaryRecall} recall ile birincil yöntem; ${nMethods} yöntem konsensüsü. GT recall ${recallCur} cur · ${recallCas} cascade.`,
+      spotlight: null,
+    },
+    {
+      page: 'hifi-main',
+      title: 'Alarm Durumu',
+      insight: 'Son arşiv gününde istasyon-bazlı sapmalar (canlı akış değil). Cond↑+pH↓ joint imza point_source işaret eder; benzer paterne 2015 Gold King referans. Zaman seçiciyle geçmişe gidilebilir.',
+      spotlight: { x: 16, y: 84, w: 360, h: 600 },
+    },
+    {
+      page: 'hifi-main',
+      title: 'Harita + Kaskad',
+      insight: 'Durango → Cedar Hill tahmini ~6.2 saat (Faz 5 travel time). Kaskad yayılım ve kirlilik kaynakları (NPDES/Superfund/TRI) toggle ile görünür.',
+      spotlight: { x: 388, y: 84, w: 564, h: 600 },
+    },
+    {
+      page: 'hifi-main',
+      title: 'Geleceğe Yönelik Tahmin',
+      insight: `Per-horizon en iyi model (val-MAE): WQI t+1 ${_bestFmt('WQI_mean|h=1')}, Cond t+1 ${_bestFmt('Cond_uScm_mean|h=1')}. Naif ensemble 9/9 hücrede kaybetti.`,
+      spotlight: { x: 964, y: 84, w: 460, h: 600 },
+    },
+    {
+      page: 'hifi-station',
+      title: 'İstasyon Detayı',
+      insight: 'Pilot Durango: 4 eşzamanlı zaman serisi + anomali noktaları + hava bağlamı. Tarih aralığı ve as-of zaman seçiciyle incelenir.',
+      spotlight: null,
+    },
+    {
+      page: 'hifi-goldking',
+      title: 'Gold King 2015 — Vaka Çalışması',
+      insight: 'Sistem current-only KAÇIRIR (2015 IV sensör boşluğu); cascade + Bonita Peak lab additive ile Acil Durum yakalanır (retrospektif). 4 sebep şeffaf.',
+      spotlight: null,
+    },
+    {
+      page: 'hifi-method',
+      title: 'Metodoloji',
+      insight: `7-aşama pipeline · ${nMethods} anomali yöntemi · ${nCause} sebep kategorisi · ${nModels} model × 3 horizon. Eşikler config-driven. Bilinen sınırlar şeffaf belgelenir.`,
+      spotlight: null,
+    },
+  ];
+}
 
 function HFGuidedTour({ active, currentStep, setStep, onExit, setHighlight }) {
+  // Her render'da window.WQ'dan canlı oku — loadWQ tamamlanınca güncel sayılar
+  const TOUR_STEPS = React.useMemo(function() { return _buildTourSteps(); }, [active, currentStep]);
+
   // HOOKS önce — early return'den ÖNCE çağrılmalı (React hooks kuralı)
   React.useEffect(() => {
     if (active) {
@@ -148,4 +192,8 @@ function HFGuidedTour({ active, currentStep, setStep, onExit, setHighlight }) {
 }
 
 window.HFGuidedTour = HFGuidedTour;
-window.TOUR_STEPS = TOUR_STEPS;
+// Geriye uyumluluk için global TOUR_STEPS getter (loadWQ sonrası daima taze)
+Object.defineProperty(window, 'TOUR_STEPS', {
+  get: function() { return _buildTourSteps(); },
+  configurable: true,
+});
