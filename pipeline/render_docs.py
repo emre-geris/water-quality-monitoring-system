@@ -41,14 +41,26 @@ ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = ROOT / "outputs" / "audit_numbers.json"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 
-DOC_PATHS = [
+# Repo içi (CLAUDE.md ve outputs/yarisma_savunma_rehberi.md `.gitignore`'da olabilir
+# ama dosyalar mevcutsa render edilir — _process gracefully eksik dosyaları atlar).
+DOC_PATHS_BASE = [
     ROOT / "CLAUDE.md",
     ROOT / "README.md",
-    ROOT / "memory" / "MEMORY.md",
-    ROOT / "memory" / "project_wq_status.md",
-    ROOT / "memory" / "project_wq_tech.md",
     ROOT / "15_dashboard" / "DATA_DICTIONARY.md",
     ROOT / "outputs" / "yarisma_savunma_rehberi.md",
+]
+
+# User-specific memory (Claude Code auto-memory) — opsiyonel `--memory-dir <path>`
+# parametresi ile aktive edilir. Tipik yer:
+#   C:/Users/<user>/.claude/projects/<project-key>/memory/
+MEMORY_FILE_NAMES = [
+    "MEMORY.md",
+    "project_wq_status.md",
+    "project_wq_tech.md",
+    "feedback_notebook_conventions.md",
+    "feedback_audit_workflow.md",
+    "feedback_cascade_reruns.md",
+    "audit_general_review_2026_05_26.md",
 ]
 
 MARKER_RE = re.compile(
@@ -118,13 +130,33 @@ def _process(path: Path, data: dict, write: bool) -> tuple[bool, int, list[str]]
     return changed, len(names), names
 
 
-def _list_markers() -> None:
-    for p in DOC_PATHS:
+def _resolve_doc_paths(memory_dir: str | None) -> list[Path]:
+    """Repo doc'ları + opsiyonel user memory klasörü dosyaları."""
+    paths = list(DOC_PATHS_BASE)
+    if memory_dir:
+        m = Path(memory_dir).expanduser().resolve()
+        if m.is_dir():
+            paths.extend(m / name for name in MEMORY_FILE_NAMES)
+        else:
+            print(f"[UYARI] --memory-dir geçersiz veya yok: {memory_dir}", file=sys.stderr)
+    return paths
+
+
+def _safe_rel(p: Path) -> str:
+    """Path'i ROOT'a göre relative yap; başka kökten ise mutlak hâliyle yaz."""
+    try:
+        return str(p.relative_to(ROOT))
+    except ValueError:
+        return str(p)
+
+
+def _list_markers(paths: list[Path]) -> None:
+    for p in paths:
         if not p.exists():
             continue
         text = p.read_text(encoding="utf-8")
         names = [m.group(2) for m in MARKER_RE.finditer(text)]
-        rel = p.relative_to(ROOT)
+        rel = _safe_rel(p)
         if names:
             print(f"  {rel}: {len(names)} blok → {', '.join(names)}")
         else:
@@ -137,11 +169,16 @@ def main() -> int:
     g.add_argument("--check", action="store_true", help="diff varsa exit 1 (CI guard)")
     g.add_argument("--write", action="store_true", help="dosyaları güncelle")
     g.add_argument("--list", action="store_true", help="bulunan marker'ları listele")
+    ap.add_argument("--memory-dir", default=None,
+                    help="opsiyonel user memory klasörü "
+                         "(örn. C:/Users/X/.claude/projects/<key>/memory/)")
     args = ap.parse_args()
+
+    paths = _resolve_doc_paths(args.memory_dir)
 
     if args.list:
         print("[AUTO marker envanteri]")
-        _list_markers()
+        _list_markers(paths)
         return 0
 
     data = _load_data()
@@ -149,12 +186,12 @@ def main() -> int:
     total_blocks = 0
     files_with_blocks = 0
 
-    for p in DOC_PATHS:
+    for p in paths:
         changed, n_blocks, names = _process(p, data, write=args.write)
         if n_blocks:
             files_with_blocks += 1
             total_blocks += n_blocks
-            rel = p.relative_to(ROOT)
+            rel = _safe_rel(p)
             tag = "DEĞİŞTİ" if changed else "TAZE"
             print(f"  [{tag}] {rel}: {n_blocks} blok ({', '.join(names)})")
         if changed:
@@ -164,7 +201,8 @@ def main() -> int:
     print(f"Toplam: {total_blocks} blok · {files_with_blocks} dosya")
     if args.check and any_changed:
         print("[CHECK FAILED] AUTO blokları JSON ile tutarsız. Düzeltmek için:")
-        print("  .venv/Scripts/python pipeline/render_docs.py --write")
+        print("  .venv/Scripts/python pipeline/render_docs.py --write" +
+              (f' --memory-dir "{args.memory_dir}"' if args.memory_dir else ""))
         return 1
     if args.write and any_changed:
         print("[OK] dosyalar güncellendi.")

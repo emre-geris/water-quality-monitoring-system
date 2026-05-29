@@ -1,6 +1,45 @@
 # Dashboard Veri Sözlüğü (DATA_DICTIONARY)
 
 > Otomatik üretildi: `15_dashboard/01_dashboard_export.ipynb` · 2026-05-26T12:53:44 · wq v0.1.0
+> Aşağıdaki şemalar `01_dashboard_export.ipynb` ile, manşet sayılar `pipeline/render_docs.py --write` ile günceldir.
+
+## Otomatik Manşet (audit_numbers.json — bayatlamaz)
+
+> Bu blok `pipeline/render_docs.py --write` ile `outputs/audit_numbers.json`'dan üretilir. Aşağıdaki tablolarda "Satır sayısı: N" görseli ile **bu blok birincil referans**. `01_dashboard_export.ipynb` re-run edilirse marker silinebilir; o zaman tekrar `render_docs --write` çağrılır (pre-commit hook bunu zorlar).
+
+<!-- AUTO:audit-numbers:start -->
+<!-- veri tazeliği: 2026-05-26 · config sha256[:12]=694f26383d1c · üretici: pipeline/metrics_registry.py -->
+- **Veri tazeliği:** 2026-05-26 (kaynak parquet mtime max)
+- **Toplam alarm (final v2):** 7150
+- **GT validation:** 9/10 current-only · 10/10 with-cascade
+- **Alarm türleri:** current 2866 · cascade 3929 · preemptive 7 · seasonal 348
+- **Cascade/current oranı:** 1.37x
+- **Tarih aralığı:** 2014-05-28 → 2026-05-02
+<!-- AUTO:audit-numbers:end -->
+
+<!-- AUTO:level-distribution:start -->
+| Seviye | Sayı |
+|--------|-----:|
+| Yok | 34364 |
+| Gözlem | 1856 |
+| Uyarı | 812 |
+| Alarm | 129 |
+| Acil Durum | 69 |
+| **Uyarı+** | **1010** |
+| **Alarm+** | **198** |
+| Toplam satır | 37230 |
+<!-- AUTO:level-distribution:end -->
+
+<!-- AUTO:gt-validation:start -->
+| Metrik | Değer |
+|--------|-------|
+| Olay sayısı | 10 |
+| current-only başarı | **9/10** |
+| with-cascade başarı | **10/10** |
+| current-only kaçıran | Gold King Mine spill |
+<!-- AUTO:gt-validation:end -->
+
+---
 
 Bu dosya **pipeline ↔ dashboard veri sözleşmesidir**. Dashboard backend (FastAPI) `data/processed/15_dashboard/` altındaki artefaktları buradaki şemaya göre okur. Şema değişirse bu notebook yeniden çalıştırılır; dosya elle düzenlenmez.
 
