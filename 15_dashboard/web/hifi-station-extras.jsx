@@ -69,132 +69,130 @@ function HFWeatherStrip({ series, w = 1406 }) {
   );
 }
 
-// ── WQP Lab samples panel ─────────────────────────────────────────
-function HFLabSamples() {
-  // Recent WQP lab samples for Durango (synthesized) — pH calibration + metals
-  const samples = [
-    { date: '2026-04-12', metal: 'pH (lab)',     observed: 7.42, unit: '',        threshold: 6.5, status: 'OK',  agency: 'CDPHE' },
-    { date: '2026-04-12', metal: 'Zinc',         observed: 85,   unit: 'µg/L',    threshold: 120, status: 'OK',  agency: 'USGS' },
-    { date: '2026-04-12', metal: 'Copper',       observed: 4.2,  unit: 'µg/L',    threshold: 9,   status: 'OK',  agency: 'USGS' },
-    { date: '2026-03-15', metal: 'Lead',         observed: 1.8,  unit: 'µg/L',    threshold: 2.5, status: 'OK',  agency: 'CDPHE' },
-    { date: '2026-03-15', metal: 'Arsenic',      observed: 12,   unit: 'µg/L',    threshold: 150, status: 'OK',  agency: 'CDPHE' },
-    { date: '2026-02-08', metal: 'Manganese',    observed: 220,  unit: 'µg/L',    threshold: 1500, status: 'OK', agency: 'USGS' },
-    { date: '2026-02-08', metal: 'Cadmium',      observed: 0.18, unit: 'µg/L',    threshold: 0.25, status: 'watch', agency: 'USGS' },
-    { date: '2026-01-22', metal: 'Nitrate-N',    observed: 0.84, unit: 'mg/L',    threshold: 10,  status: 'OK',  agency: 'USGS' },
-  ];
+// ── WQP Lab samples panel ── (GERÇEK: /api/lab-samples · Faz 08) ──
+function HFLabSamples({ site_no }) {
+  const [data, setData] = React.useState(null); // null=yükleniyor
+  React.useEffect(() => {
+    let cancelled = false; setData(null);
+    if (!(window.WQ && window.WQ.labSamples && site_no)) { setData({ samples: [] }); return; }
+    window.WQ.labSamples(site_no, 12).then((d) => { if (!cancelled) setData(d); })
+      .catch(() => { if (!cancelled) setData({ samples: [] }); });
+    return () => { cancelled = true; };
+  }, [site_no]);
+
+  if (data == null) {
+    return <HFCard><div style={{ padding: 8, fontSize: 12, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>Lab numuneleri yükleniyor…</div></HFCard>;
+  }
+  const samples = data.samples || [];
 
   return (
     <HFCard padded={false}>
       <div style={{ padding: '10px 14px', borderBottom: `1px solid ${hf.border}`, display: 'flex', alignItems: 'baseline', gap: 12 }}>
         <span style={{ fontSize: 12.5, fontWeight: 600 }}>WQP Lab Numuneleri</span>
-        <span style={{ fontSize: 11, color: hf.text3 }}>· son 4 numune · EPA CCC eşiği · lab_confirmed kuralı girdi</span>
+        <span style={{ fontSize: 11, color: hf.text3 }}>· son {samples.length} numune · EPA CCC (µg/L) · lab_confirmed girdi</span>
         <span style={{ marginLeft: 'auto', fontSize: 10.5, color: hf.text2, fontFamily: '"JetBrains Mono", monospace' }}>
-          <b style={{ color: hf.hHealthy }}>7</b> OK · <b style={{ color: hf.warning, marginLeft: 4 }}>1</b> watch · <b style={{ color: hf.alert, marginLeft: 4 }}>0</b> exceedance
+          <b style={{ color: hf.alert }}>{data.n_exceed || 0}</b> aşım · <b style={{ color: hf.warning, marginLeft: 4 }}>{data.n_watch || 0}</b> watch
         </span>
       </div>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
-        <thead>
-          <tr style={{ background: hf.panel, borderBottom: `1px solid ${hf.border}` }}>
-            {['Tarih', 'Parametre', 'Gözlem', 'CCC', 'Aşım', 'Durum', 'Kaynak'].map(h => (
-              <th key={h} style={{ padding: '7px 12px', textAlign: 'left', fontSize: 10, color: hf.text3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {samples.map((s, i) => {
-            const ratio = s.observed / s.threshold;
-            const lvl = s.status === 'OK' ? 'none' : s.status === 'watch' ? 'watch' : 'alert';
-            return (
-              <tr key={i} style={{ borderBottom: `1px solid ${hf.rule}` }}>
-                <td style={{ padding: '7px 12px', fontFamily: '"JetBrains Mono", monospace', color: hf.text2 }}>{s.date}</td>
-                <td style={{ padding: '7px 12px', color: hf.ink, fontWeight: 600 }}>{s.metal}</td>
-                <td style={{ padding: '7px 12px', fontFamily: '"JetBrains Mono", monospace', color: hf.ink, fontWeight: 600 }}>{s.observed} <span style={{ color: hf.text3, fontWeight: 400 }}>{s.unit}</span></td>
-                <td style={{ padding: '7px 12px', fontFamily: '"JetBrains Mono", monospace', color: hf.text2 }}>{s.threshold} {s.unit}</td>
-                <td style={{ padding: '7px 12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ width: 80, height: 6, background: hf.panel, borderRadius: 1, position: 'relative' }}>
-                      <div style={{ width: `${Math.min(100, ratio * 100)}%`, height: '100%', background: lvl === 'none' ? hf.hHealthy : SEV[lvl].color, borderRadius: 1 }} />
-                      <span style={{ position: 'absolute', left: '100%', top: -1, bottom: -1, width: 1, background: hf.alert, opacity: 0.5 }} />
-                    </div>
-                    <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 10.5, color: hf.text2, minWidth: 38, textAlign: 'right' }}>
-                      {(ratio * 100).toFixed(0)}%
-                    </span>
-                  </div>
-                </td>
-                <td style={{ padding: '7px 12px' }}>
-                  {s.status === 'OK' ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, color: hf.hHealthy, fontWeight: 600 }}>
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: hf.hHealthy }} />OK
-                    </span>
-                  ) : (
-                    <HFSeverityChip level={lvl} compact />
-                  )}
-                </td>
-                <td style={{ padding: '7px 12px', fontSize: 10, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>{s.agency}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      {samples.length === 0 ? (
+        <div style={{ padding: 16, fontSize: 11.5, color: hf.text3 }}>Bu istasyonda WQP lab numunesi yok (kayıt bulunamadı).</div>
+      ) : (
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+          <thead>
+            <tr style={{ background: hf.panel, borderBottom: `1px solid ${hf.border}` }}>
+              {['Tarih', 'Parametre', 'Gözlem', 'CCC (µg/L)', 'Aşım', 'Durum'].map((h) => (
+                <th key={h} style={{ padding: '7px 12px', textAlign: 'left', fontSize: 10, color: hf.text3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {samples.map((s, i) => {
+              const lvl = s.status === 'exceedance' ? 'alert' : s.status === 'watch' ? 'watch' : 'none';
+              const pct = s.ratio != null ? Math.min(100, s.ratio * 100) : null;
+              return (
+                <tr key={i} style={{ borderBottom: `1px solid ${hf.rule}` }}>
+                  <td style={{ padding: '7px 12px', fontFamily: '"JetBrains Mono", monospace', color: hf.text2 }}>{s.date}</td>
+                  <td style={{ padding: '7px 12px', color: hf.ink, fontWeight: 600 }}>
+                    {s.characteristic}{s.is_censored ? <span style={{ marginLeft: 5, fontSize: 9, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>≤DL</span> : null}
+                  </td>
+                  <td style={{ padding: '7px 12px', fontFamily: '"JetBrains Mono", monospace', color: hf.ink, fontWeight: 600 }}>
+                    {s.value != null ? s.value : '—'} <span style={{ color: hf.text3, fontWeight: 400 }}>{s.unit}</span>
+                  </td>
+                  <td style={{ padding: '7px 12px', fontFamily: '"JetBrains Mono", monospace', color: hf.text2 }}>{s.ccc_ugl != null ? s.ccc_ugl : '—'}</td>
+                  <td style={{ padding: '7px 12px' }}>
+                    {pct != null ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ width: 80, height: 6, background: hf.panel, borderRadius: 1, position: 'relative' }}>
+                          <div style={{ width: `${pct}%`, height: '100%', background: lvl === 'none' ? hf.hHealthy : SEV[lvl].color, borderRadius: 1 }} />
+                        </div>
+                        <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 10.5, color: hf.text2, minWidth: 38, textAlign: 'right' }}>
+                          {Math.round(s.ratio * 100)}%
+                        </span>
+                      </div>
+                    ) : <span style={{ fontSize: 10.5, color: hf.text3 }}>—</span>}
+                  </td>
+                  <td style={{ padding: '7px 12px' }}>
+                    {s.status === 'OK' ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, color: hf.hHealthy, fontWeight: 600 }}>
+                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: hf.hHealthy }} />OK
+                      </span>
+                    ) : (
+                      <HFSeverityChip level={lvl} compact />
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
       <div style={{
         padding: '8px 12px', background: hf.panel, fontSize: 10.5, color: hf.text2, lineHeight: 1.5, borderTop: `1px solid ${hf.rule}`,
       }}>
-        <b style={{ color: hf.ink }}>Not:</b> lab_confirmed kuralı 7g pencere içinde CCC aşımı + non-censored sample arar.
-        IV sensörler bu metalleri ölçemez (Cond yükselişinden dolaylı çıkarım) — WQP doğrulama atribüsyonu kesinleştirir.
+        <b style={{ color: hf.ink }}>Not:</b> lab_confirmed kuralı 7g pencere içinde CCC aşımı + non-censored numune arar. ≤DL = sansürlü (tespit limiti altı).
+        IV sensörler metalleri ölçemez (Cond yükselişinden dolaylı çıkarım) — WQP lab atribüsyonu kesinleştirir.
       </div>
     </HFCard>
   );
 }
 
-// ── SHAP feature importance — Lokal Tahmin tab'ında ───────────────
+// ── XGBoost özellik önemi (gain) — Lokal Tahmin tab'ında (GERÇEK: /api/feature-importance) ──
 function HFShapImportance() {
-  // WQI h=3 model için top-10 SHAP feature (XGBoost — sentezlenmiş, makul)
-  const features = [
-    { name: 'Cond_lag1d',          shap: +0.84, ctx: 'önceki gün iletkenlik · point_source ipucu' },
-    { name: 'precip_7d_sum',       shap: -0.62, ctx: 'son 7g yağış · seyreltme etkisi' },
-    { name: 'Cond_roll7d_mean',    shap: +0.48, ctx: '7g rolling iletkenlik ortalaması' },
-    { name: 'WQI_lag1d',           shap: +0.45, ctx: 'autocorrelation · persistence' },
-    { name: 'flow_zscore',         shap: -0.38, ctx: 'rejim-içi debi z-skoru · high → dilution' },
-    { name: 'pH_lag1d',            shap: -0.31, ctx: 'önceki pH · asitlenme erken sinyal' },
-    { name: 'snow_melt_30d',       shap: -0.24, ctx: '30g içindeki kar erimesi gün sayısı' },
-    { name: 'Turb_lag1d',          shap: +0.21, ctx: 'önceki bulanıklık · storm proxy' },
-    { name: 'season_winter',       shap: -0.18, ctx: 'kategorik · baseline akış düşük' },
-    { name: 'temp_anomaly_7d',     shap: +0.14, ctx: 'sıcaklık anomalisi · alg. bloom riski' },
-  ];
+  const [feats, setFeats] = React.useState(null); // null=yükleniyor
+  React.useEffect(() => {
+    let cancelled = false;
+    if (!(window.WQ && window.WQ.featureImportance)) { setFeats([]); return; }
+    window.WQ.featureImportance('WQI_mean', 3, 10).then((rows) => { if (!cancelled) setFeats(rows || []); })
+      .catch(() => { if (!cancelled) setFeats([]); });
+    return () => { cancelled = true; };
+  }, []);
 
-  const maxAbs = Math.max(...features.map(f => Math.abs(f.shap)));
+  if (feats == null) {
+    return <HFCard><div style={{ padding: 8, fontSize: 12, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>Özellik önemi yükleniyor…</div></HFCard>;
+  }
+  if (!feats.length) {
+    return <HFCard><div style={{ fontSize: 11.5, color: hf.text3 }}>Özellik önemi verisi yok.</div></HFCard>;
+  }
+  const maxGain = Math.max.apply(null, feats.map((f) => f.importance_gain || 0)) || 1;
 
   return (
     <HFCard padded={false}>
       <div style={{ padding: '10px 14px', borderBottom: `1px solid ${hf.border}`, display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <span style={{ fontSize: 12.5, fontWeight: 600 }}>SHAP feature importance</span>
-        <span style={{ fontSize: 11, color: hf.text3 }}>· XGBoost · WQI h=3 · top-10 · 2000-sample subset</span>
-        <span style={{ marginLeft: 'auto', fontSize: 10.5, color: hf.text2 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ width: 12, height: 8, background: hf.alert, opacity: 0.85 }} /> WQI düşürür
-            <span style={{ width: 12, height: 8, background: hf.blue500, opacity: 0.85, marginLeft: 8 }} /> WQI yükseltir
-          </span>
-        </span>
+        <span style={{ fontSize: 12.5, fontWeight: 600 }}>XGBoost özellik önemi</span>
+        <span style={{ fontSize: 11, color: hf.text3 }}>· WQI h=3 · gain-tabanlı · top-{feats.length}</span>
+        <span style={{ marginLeft: 'auto', fontSize: 10, color: hf.text3, fontStyle: 'italic' }}>signed SHAP değil — gain (katkı büyüklüğü)</span>
       </div>
       <div style={{ padding: '12px 14px' }}>
-        {features.map((f, i) => {
-          const positive = f.shap > 0;
-          const w = Math.abs(f.shap) / maxAbs * 50;
+        {feats.map((f, i) => {
+          const w = (f.importance_gain / maxGain) * 100;
           return (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '180px 1fr 60px 1fr', gap: 6, padding: '3px 0', fontSize: 11, alignItems: 'center' }}>
-              <div style={{ fontFamily: '"JetBrains Mono", monospace', color: hf.ink, fontSize: 10.5, fontWeight: 500 }}>{f.name}</div>
-              {/* Right-side bar (positive = WQI degrades = bad) */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', height: 12, position: 'relative' }}>
-                {positive ? null : <div style={{ width: `${w}%`, height: 12, background: hf.blue500, opacity: 0.85, borderRadius: '2px 0 0 2px' }} />}
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '200px 1fr 78px', gap: 8, padding: '3px 0', fontSize: 11, alignItems: 'center' }}>
+              <div style={{ fontFamily: '"JetBrains Mono", monospace', color: hf.ink, fontSize: 10.5, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={f.feature}>{f.feature}</div>
+              <div style={{ height: 12, background: hf.panel, borderRadius: 2, overflow: 'hidden' }}>
+                <div style={{ width: `${w}%`, height: 12, background: hf.blue500, opacity: 0.85, borderRadius: 2 }} />
               </div>
-              <div style={{
-                textAlign: 'center', fontFamily: '"JetBrains Mono", monospace', fontSize: 10.5, fontWeight: 700,
-                color: positive ? hf.alert : hf.blue500,
-              }}>
-                {positive ? '+' : ''}{f.shap.toFixed(2)}
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-start', height: 12 }}>
-                {positive ? <div style={{ width: `${w}%`, height: 12, background: hf.alert, opacity: 0.85, borderRadius: '0 2px 2px 0' }} /> : null}
+              <div style={{ textAlign: 'right', fontFamily: '"JetBrains Mono", monospace', fontSize: 10.5, fontWeight: 700, color: hf.text2 }}>
+                {Math.round(f.importance_gain).toLocaleString('tr-TR')}
               </div>
             </div>
           );
@@ -203,9 +201,9 @@ function HFShapImportance() {
           marginTop: 10, padding: '7px 9px', background: hf.panel, borderRadius: 3,
           fontSize: 10.5, color: hf.text2, lineHeight: 1.5,
         }}>
-          <b style={{ color: hf.ink }}>Yorum:</b> Cond_lag1d en yüksek pozitif katkı —
-          dünkü yüksek iletkenlik bugünkü WQI'yı en çok düşüren faktör. precip_7d_sum negatif —
-          yağış seyreltir, WQI iyileşir. Model davranışı operasyonel önerilerle uyumlu.
+          <b style={{ color: hf.ink }}>Yorum:</b> En yüksek katkı genellikle WQI'nın kendi gecikmeli/rolling değerleri
+          (persistence) + mevsim/rejim + yağıştır. Gain, bir özelliğin ağaç bölünmelerine toplam katkısıdır —
+          yön (artırır/azaltır) bilgisi taşımaz.
         </div>
       </div>
     </HFCard>

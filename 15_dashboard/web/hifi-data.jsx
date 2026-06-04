@@ -180,6 +180,13 @@ async function loadWQ() {
     perStation: () => _jget('/api/per-station'),
     modelPerf: () => _jget('/api/model-performance'),
     alarmHeatmap: () => _jget('/api/alarm-heatmap'),
+    // Faz 12 sensör sağlığı (GERÇEK): site verilirse o istasyonun parametreleri, yoksa hepsi + ısı haritası
+    sensorHealth: (site) => _jget(`/api/sensor-health${site ? `?site_no=${site}` : ''}`),
+    // Faz 13 XGBoost gain özellik önemi (target × horizon)
+    featureImportance: (target, h, top) => _jget(
+      `/api/feature-importance?${['target=' + (target || ''), h ? 'horizon=' + h : '', top ? 'top=' + top : ''].filter(Boolean).join('&')}`),
+    // Faz 08 WQP lab numuneleri (istasyon başına) + EPA CCC aşımı
+    labSamples: (site, limit) => _jget(`/api/lab-samples?site_no=${site}${limit ? `&limit=${limit}` : ''}`),
     // Sebep kodu → Türkçe etiket (panellerde tutarlı gösterim)
     causeLabel: (c) => (CAUSE_TR[c] || c || '—'),
   };

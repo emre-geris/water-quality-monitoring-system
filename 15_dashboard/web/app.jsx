@@ -95,9 +95,21 @@ function ScaleToFit({ designWidth = 1440, children }) {
     window.addEventListener('resize', onR);
     return () => window.removeEventListener('resize', onR);
   }, []);
+  // İçerik yüksekliğini ResizeObserver ile izle; yalnız DEĞİŞTİĞİNDE state'e yaz.
+  // (Eski sürüm bağımlılık dizisi olmadan her render'da setState yapıyordu — reflow/loop riski.)
   React.useLayoutEffect(() => {
-    if (innerRef.current) setInnerH(innerRef.current.offsetHeight);
-  });
+    const el = innerRef.current;
+    if (!el) return;
+    const measure = () => {
+      const h = el.offsetHeight;
+      setInnerH((prev) => (prev === h ? prev : h));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const scale = Math.min(1, (vw - 24) / designWidth);
   return (
     <div style={{ width: designWidth * scale, height: innerH * scale, margin: '0 auto' }}>

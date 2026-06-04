@@ -41,11 +41,15 @@ function HFStationHeader({ st, onNav, dateRange }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
           {STATIONS.map((s, i) => (
-            <span key={i} style={{
-              width: s.code === st.code ? 16 : 10, height: s.code === st.code ? 16 : 10, borderRadius: '50%',
-              background: s.code === st.code ? (SEV[sev].color === hf.none ? hf.ink : SEV[sev].color) : hf.text4,
-              border: s.code === st.code ? `2px solid ${hf.ink}` : 'none',
-            }} />
+            <span key={i}
+              onClick={() => { if (window.HF_BUS) HF_BUS.select({ type: 'station', code: s.code }); }}
+              title={`${s.code} · ${s.short || s.name}`}
+              style={{
+                width: s.code === st.code ? 16 : 10, height: s.code === st.code ? 16 : 10, borderRadius: '50%',
+                background: s.code === st.code ? (SEV[sev].color === hf.none ? hf.ink : SEV[sev].color) : hf.text4,
+                border: s.code === st.code ? `2px solid ${hf.ink}` : 'none',
+                cursor: 'pointer', flexShrink: 0,
+              }} />
           ))}
           <span style={{ fontSize: 11.5, fontFamily: '"JetBrains Mono", monospace', color: hf.text2, marginLeft: 6 }}>
             <b style={{ color: hf.ink }}>{st.i}</b> / {STATIONS.length}
@@ -413,9 +417,9 @@ function HiFiPageStation({ defaultTab = 'time', site_no, code }) {
             </div>
           </>
         )}
-        {activeTab === 'wqi'      && <HFStationTabWQI />}
-        {activeTab === 'health'   && <HFStationTabHealth />}
-        {activeTab === 'forecast' && <HFStationTabForecast />}
+        {activeTab === 'wqi'      && <HFStationTabWQI site_no={siteId} asOf={asOf} />}
+        {activeTab === 'health'   && <HFStationTabHealth site_no={siteId} />}
+        {activeTab === 'forecast' && <HFStationTabForecast site_no={siteId} asOf={asOf} />}
       </div>
     </div>
   );

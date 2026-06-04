@@ -353,7 +353,7 @@ function HFGKAnalysis() {
 function HiFiPageGoldKing() {
   const W = 1440, H = 940, P = 16;
   return (
-    <div style={{ width: W, height: H, background: hf.bg, fontFamily: 'Inter, sans-serif', color: hf.ink, overflow: 'auto' }}>
+    <div style={{ width: W, minHeight: H, background: hf.bg, fontFamily: 'Inter, sans-serif', color: hf.ink }}>
       <HFTopBar activePage="archive" breadcrumb={
         <>
           <span style={{ color: hf.text3 }}>Olay Arşivi</span>

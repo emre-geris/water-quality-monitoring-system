@@ -447,7 +447,7 @@ function HiFiPageMethod() {
   const W = 1440, H = 940, P = 16;
   const [selected, setSelected] = React.useState('anomaly');
   return (
-    <div style={{ width: W, height: H, background: hf.bg, fontFamily: 'Inter, sans-serif', color: hf.ink, overflow: 'hidden' }}>
+    <div style={{ width: W, minHeight: H, background: hf.bg, fontFamily: 'Inter, sans-serif', color: hf.ink }}>
       <HFTopBar activePage="method" breadcrumb={
         <span style={{ color: hf.text3 }}>ML Pipeline · 7 aşama · şeffaflık vitrini</span>
       } />
@@ -470,13 +470,13 @@ function HiFiPageMethod() {
       </div>
 
       {/* Content */}
-      <div style={{ padding: P, display: 'flex', flexDirection: 'column', gap: P, height: H - 56 - 56 - P * 2, overflow: 'hidden' }}>
+      <div style={{ padding: P, display: 'flex', flexDirection: 'column', gap: P }}>
         {/* Pipeline row */}
         <HFPipelineRow selectedId={selected} setSelected={setSelected} />
-        {/* 2×2 viz grid */}
+        {/* 2×2 viz grid — doğal yükseklik (ScaleToFit gerçek yüksekliği ölçer, kırpılmaz) */}
         <div style={{
-          display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr 1fr',
-          gap: P, flex: 1, minHeight: 0,
+          display: 'grid', gridTemplateColumns: '1fr 1fr', gridAutoRows: 'auto',
+          gap: P, alignItems: 'start',
         }}>
           <HFViz_Anomaly />
           <HFViz_Causes />

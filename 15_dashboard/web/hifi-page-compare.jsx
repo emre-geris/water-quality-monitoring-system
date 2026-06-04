@@ -437,7 +437,7 @@ function HiFiPageCompare() {
   const safeDatasets = new Proxy(datasets, { get: (t, k) => t[k] || _emptyDS });
 
   return (
-    <div style={{ width: W, height: H, background: hf.bg, fontFamily: 'Inter, sans-serif', color: hf.ink, overflow: 'auto' }}>
+    <div style={{ width: W, minHeight: H, background: hf.bg, fontFamily: 'Inter, sans-serif', color: hf.ink }}>
       <HFTopBar breadcrumb={
         <>
           <span style={{ color: hf.text3 }}>Operatör araçları</span>

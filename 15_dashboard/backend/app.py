@@ -556,6 +556,121 @@ def gold_king():
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Sensör sağlığı (Faz 12) — sensor_health_score.parquet (GERÇEK, sentetik YOK)
+# ─────────────────────────────────────────────────────────────────────────────
+def _num(x, d=1):
+    return None if pd.isna(x) else round(float(x), d)
+
+
+@app.get("/api/sensor-health")
+def sensor_health(site_no: str | None = Query(None)):
+    """Faz 12 kompozit sensör sağlığı. by_param: (site × parametre) en güncel ay skoru +
+    4 bileşen + sınıf + bakım önerisi; station_month: son 12 ay (site × ay) en düşük kompozit
+    (en kötü sensör) ısı haritası; class_counts: sınıf dağılımı; maintenance: Healthy olmayanlar."""
+    fp = config.PROCESSED_SENSOR_HEALTH_DIR / "sensor_health_score.parquet"
+    if not fp.exists():
+        raise HTTPException(404, "sensor_health_score.parquet yok — önce 12_sensor_health çalıştır")
+    df = pd.read_parquet(fp)
+    # Snapshot = ömür-boyu (lifetime) satırı; yoksa en güncel ay (39 sensör sınıflandırması).
+    life = df[df["period"] == "lifetime"]
+    if len(life):
+        snap = life.groupby(["site_no", "parameter"], as_index=False).tail(1)
+    else:
+        snap = df.sort_values("period").groupby(["site_no", "parameter"], as_index=False).tail(1)
+    cols = ["site_no", "parameter", "period", "composite_score", "health_class",
+            "flag_score", "drift_score", "noise_score", "consistency_score", "recommendation"]
+    bp = snap[cols]
+    bp_site = bp[bp["site_no"] == site_no] if site_no else bp
+
+    # Aylık ısı haritası — yalnız YYYY-MM dönemleri (lifetime hariç), son 12 ay.
+    mdf = df[df["period"].astype(str).str.match(r"^\d{4}-\d{2}$")]
+    periods = sorted(mdf["period"].dropna().unique())
+    last12 = periods[-12:]
+    hm = mdf[mdf["period"].isin(last12)]
+    grp = hm.groupby(["site_no", "period"])["composite_score"].min().reset_index()
+    station_month: dict = {}
+    for _, r in grp.iterrows():
+        station_month.setdefault(r["site_no"], {})[r["period"]] = _num(r["composite_score"])
+
+    maint = snap[snap["health_class"] != "Healthy"].sort_values("composite_score")
+    maintenance = [{
+        "site_no": r["site_no"], "parameter": r["parameter"], "health_class": r["health_class"],
+        "composite_score": _num(r["composite_score"]),
+        "recommendation": (str(r["recommendation"]) if pd.notna(r["recommendation"]) else None),
+    } for _, r in maint.head(12).iterrows()]
+
+    return {
+        "by_param": _records(bp_site),
+        "class_counts": {str(k): int(v) for k, v in snap["health_class"].value_counts().items()},
+        "n_sensors": int(len(snap)),
+        "months": list(last12),
+        "station_month": station_month,
+        "maintenance": maintenance,
+        "weights": {"flag": 0.40, "drift": 0.30, "noise": 0.15, "consistency": 0.15},
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# XGBoost özellik önemi (Faz 13) — xgboost_feature_importance.parquet (gain)
+# ─────────────────────────────────────────────────────────────────────────────
+@app.get("/api/feature-importance")
+def feature_importance(
+    target: str | None = Query(None),
+    horizon: int | None = Query(None),
+    top: int = Query(10),
+):
+    """XGBoost gain-tabanlı özellik önemi (target × horizon). NOT: signed SHAP değil, gain."""
+    fp = config.PROCESSED_FORECASTING_DIR / "xgboost_feature_importance.parquet"
+    if not fp.exists():
+        raise HTTPException(404, "xgboost_feature_importance.parquet yok — önce 13_forecasting/03 çalıştır")
+    df = pd.read_parquet(fp)
+    if target:
+        df = df[df["target"] == target]
+    if horizon:
+        df = df[df["horizon"] == horizon]
+    df = df.sort_values("importance_gain", ascending=False).head(int(top))
+    return _records(df)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# WQP lab numuneleri (Faz 08) — {site}_wqp_clean.parquet + EPA CCC eşiği (GERÇEK)
+# ─────────────────────────────────────────────────────────────────────────────
+@app.get("/api/lab-samples")
+def lab_samples(site_no: str = Query(...), limit: int = Query(12)):
+    """Bir istasyonun son WQP lab numuneleri; metaller için EPA CCC (µg/L) aşım oranı + durum."""
+    fp = config.PROCESSED_WATER_SAMPLES_DIR / f"{site_no}_wqp_clean.parquet"
+    if not fp.exists():
+        return {"site_no": site_no, "samples": [], "n_exceed": 0, "n_watch": 0, "n_total": 0}
+    df = pd.read_parquet(fp)
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.sort_values("date", ascending=False)
+    crit = config.EPA_AQUATIC_LIFE_CRITERIA
+    out, n_exceed, n_watch = [], 0, 0
+    for _, r in df.head(int(limit)).iterrows():
+        char, unit = str(r["characteristic"]), str(r["unit"])
+        val = (float(r["value"]) if pd.notna(r["value"]) else None)
+        metal = next((k for k in crit if k.lower() in char.lower()), None)
+        ccc = ratio = None
+        status = "OK"
+        if metal and val is not None:
+            ccc = crit[metal]["CCC"]
+            v_ugl = val * 1000.0 if unit.lower() in ("mg/l", "mg/l as n") else val
+            ratio = (v_ugl / ccc) if ccc else None
+            if ratio is not None and not bool(r.get("is_censored", False)):
+                if ratio >= 1.0:
+                    status = "exceedance"; n_exceed += 1
+                elif ratio >= 0.5:
+                    status = "watch"; n_watch += 1
+        out.append({
+            "date": str(r["date"].date()), "characteristic": char, "value": val, "unit": unit,
+            "ccc_ugl": ccc, "ratio": (round(ratio, 3) if ratio is not None else None),
+            "is_censored": (bool(r["is_censored"]) if pd.notna(r["is_censored"]) else False),
+            "status": status,
+        })
+    return {"site_no": site_no, "samples": out, "n_exceed": n_exceed, "n_watch": n_watch, "n_total": len(out)}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Statik frontend (web/) — API'den SONRA mount edilir ki /api/* gölgelenmesin
 # ─────────────────────────────────────────────────────────────────────────────
 if WEB.exists():

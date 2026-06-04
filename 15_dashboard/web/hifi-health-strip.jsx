@@ -1,32 +1,31 @@
-// hifi-health-strip.jsx — Alt bant: Sistem Sağlığı
-// 12 ay × 9 istasyon heatmap + pilot bileşen barları + bakım önerisi
+// hifi-health-strip.jsx — Alt bant: Sistem Sağlığı (GERÇEK /api/sensor-health, sentetik YOK)
+// Son 12 ay × istasyon kompozit ısı haritası + pilot bileşen barları + bakım önerisi
 
-function HFHealthHeatmap() {
-  const months = ['Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara', 'Oca', 'Şub', 'Mar', 'Nis', 'May'];
-  // Determine state per (station, month)
-  function stateFor(si, mi) {
-    const seed = (si * 11 + mi * 7) % 23;
-    // pH (handled at param level — here we synthesize at station × month for *composite* score)
-    if (si === 5 && mi >= 9) return 'degraded';
-    if (si === 1 && mi === 8) return 'suspect';
-    if (si === 3 && mi >= 6 && mi <= 8) return 'degraded';
-    if (si === 7 && mi === 5) return 'suspect';
-    if (seed < 2) return 'degraded';
-    if (seed === 9) return 'suspect';
-    return 'healthy';
-  }
+const _HS_PILOT = '09361500';
+const _MON_TR = { '01': 'Oca', '02': 'Şub', '03': 'Mar', '04': 'Nis', '05': 'May', '06': 'Haz',
+  '07': 'Tem', '08': 'Ağu', '09': 'Eyl', '10': 'Eki', '11': 'Kas', '12': 'Ara' };
+function _hsMonLabel(ym) { return (_MON_TR[(ym || '').slice(5, 7)] || ym) + "'" + (ym || '').slice(2, 4); }
+function _hsCls(v) {
+  if (v == null) return null;
+  if (v >= 80) return 'healthy';
+  if (v >= 60) return 'degraded';
+  if (v >= 40) return 'suspect';
+  return 'failed';
+}
+
+function HFHealthHeatmap({ months, stationMonth }) {
   const fills = { healthy: hf.hHealthy, degraded: hf.hDegraded, suspect: hf.hSuspect, failed: hf.hFailed };
-
+  const mons = months || [];
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 600, color: hf.ink }}>Son 12 ay · istasyon × ay</div>
-        <div style={{ fontSize: 9.5, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>kompozit skor (0–100)</div>
+        <div style={{ fontSize: 11.5, fontWeight: 600, color: hf.ink }}>Son {mons.length} ay · istasyon × ay</div>
+        <div style={{ fontSize: 9.5, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>kompozit skor (0–100) · en kötü sensör</div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '90px repeat(12, 1fr)', gap: 1.5, fontSize: 9 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `90px repeat(${Math.max(mons.length, 1)}, 1fr)`, gap: 1.5, fontSize: 9 }}>
         <div></div>
-        {months.map(m => (
-          <div key={m} style={{ textAlign: 'center', fontFamily: '"JetBrains Mono", monospace', color: hf.text3 }}>{m}</div>
+        {mons.map(m => (
+          <div key={m} style={{ textAlign: 'center', fontFamily: '"JetBrains Mono", monospace', color: hf.text3 }}>{_hsMonLabel(m)}</div>
         ))}
         {STATIONS.map((s, si) => (
           <React.Fragment key={si}>
@@ -40,12 +39,16 @@ function HFHealthHeatmap() {
               }} />
               <span style={{ fontWeight: 600 }}>{s.code}</span>
             </div>
-            {Array.from({ length: 12 }).map((_, mi) => (
-              <div key={mi} style={{
-                height: 13, background: fills[stateFor(si, mi)],
-                borderRadius: 1.5,
-              }} />
-            ))}
+            {mons.map((m, mi) => {
+              const v = stationMonth && stationMonth[s.code] ? stationMonth[s.code][m] : null;
+              const cls = _hsCls(v);
+              return (
+                <div key={mi} title={v != null ? `${s.code} · ${m} · ${Math.round(v)}` : `${s.code} · ${m} · veri yok`} style={{
+                  height: 13, background: cls ? fills[cls] : hf.hInactive,
+                  borderRadius: 1.5,
+                }} />
+              );
+            })}
           </React.Fragment>
         ))}
       </div>
@@ -61,127 +64,158 @@ function HFHealthHeatmap() {
             <span style={{ width: 10, height: 10, background: c, borderRadius: 1.5 }} />{l}
           </span>
         ))}
-        <span style={{ marginLeft: 'auto', color: hf.text3 }}>
-          5× pH Failed (tüm WQ ist.) · FLATLINE&gt;%77 + drift&gt;19 pencere
-        </span>
+        <span style={{ marginLeft: 'auto', color: hf.text3 }}>kaynak: 12_sensor_health · /api/sensor-health</span>
       </div>
     </div>
   );
 }
 
-function HFComponentBars() {
-  const rows = [
-    { p: 'Temp_C',    score: 92, weight: 0.40, c: hf.hHealthy,  cls: 'Healthy' },
-    { p: 'pH',        score: 12, weight: 0.30, c: hf.hFailed,   cls: 'Failed' },
-    { p: 'Cond_uScm', score: 64, weight: 0.40, c: hf.hDegraded, cls: 'Degraded' },
-    { p: 'Turb_FNU',  score: 78, weight: 0.15, c: hf.hHealthy,  cls: 'Healthy' },
-    { p: 'Flow_cfs',  score: 95, weight: 0.15, c: hf.hHealthy,  cls: 'Healthy' },
-  ];
+function HFComponentBars({ byParam, weights }) {
+  // Pilot istasyonun parametre bazlı kompozit skorları (gerçek)
+  const w = weights || { flag: 0.40, drift: 0.30, noise: 0.15, consistency: 0.15 };
+  const rows = (byParam || [])
+    .filter(r => r.site_no === _HS_PILOT && r.composite_score != null)
+    .sort((a, b) => a.composite_score - b.composite_score);
+  const clsColor = { Healthy: hf.hHealthy, Degraded: hf.hDegraded, Suspect: hf.hSuspect, Failed: hf.hFailed, Inactive: hf.text3 };
+  const clsTxt = { Healthy: hf.text2, Degraded: '#9A6F00', Suspect: '#B45309', Failed: hf.alert, Inactive: hf.text3 };
   return (
     <div style={{ paddingLeft: 16, borderLeft: `1px solid ${hf.rule}` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
         <div style={{ fontSize: 11.5, fontWeight: 600, color: hf.ink }}>
-          Pilot <span style={{ fontFamily: '"JetBrains Mono", monospace' }}>09361500</span> · bileşen kırılımı
+          Pilot <span style={{ fontFamily: '"JetBrains Mono", monospace' }}>{_HS_PILOT}</span> · parametre kompoziti
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '85px 1fr 30px 56px', gap: '4px 8px', alignItems: 'center', fontSize: 10.5 }}>
-        {rows.map((r, i) => (
-          <React.Fragment key={i}>
-            <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 10, color: hf.ink }}>
-              {r.p}<br/><span style={{ color: hf.text3, fontSize: 8.5 }}>w={r.weight}</span>
-            </div>
-            <div style={{
-              height: 13, background: hf.panel, borderRadius: 2, position: 'relative', overflow: 'hidden',
-            }}>
-              {/* Threshold marks at 40, 60, 80 */}
-              {[40, 60, 80].map(t => (
-                <span key={t} style={{
-                  position: 'absolute', left: `${t}%`, top: 0, bottom: 0, width: 0.5, background: hf.borderS,
-                }} />
-              ))}
-              <div style={{ width: `${r.score}%`, height: '100%', background: r.c, borderRadius: '2px 0 0 2px' }} />
-            </div>
-            <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 12, fontWeight: 700, color: hf.ink, textAlign: 'right' }}>
-              {r.score}
-            </div>
-            <div style={{ fontSize: 9.5, color: r.cls === 'Failed' ? hf.alert : r.cls === 'Degraded' ? '#9A6F00' : hf.text2, fontWeight: 600 }}>
-              {r.cls}
-            </div>
-          </React.Fragment>
-        ))}
-      </div>
+      {rows.length === 0 ? (
+        <div style={{ fontSize: 10.5, color: hf.text3, padding: '8px 0' }}>Pilot istasyon için skor yok.</div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: '85px 1fr 30px 56px', gap: '4px 8px', alignItems: 'center', fontSize: 10.5 }}>
+          {rows.map((r, i) => {
+            const score = Math.round(r.composite_score);
+            const c = clsColor[r.health_class] || hf.hSuspect;
+            return (
+              <React.Fragment key={i}>
+                <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 10, color: hf.ink }}>
+                  {r.parameter}
+                </div>
+                <div style={{ height: 13, background: hf.panel, borderRadius: 2, position: 'relative', overflow: 'hidden' }}>
+                  {[40, 60, 80].map(t => (
+                    <span key={t} style={{ position: 'absolute', left: `${t}%`, top: 0, bottom: 0, width: 0.5, background: hf.borderS }} />
+                  ))}
+                  <div style={{ width: `${score}%`, height: '100%', background: c, borderRadius: '2px 0 0 2px' }} />
+                </div>
+                <div style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 12, fontWeight: 700, color: hf.ink, textAlign: 'right' }}>
+                  {score}
+                </div>
+                <div style={{ fontSize: 9.5, color: clsTxt[r.health_class] || hf.text2, fontWeight: 600 }}>
+                  {r.health_class}
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      )}
       <div style={{
         marginTop: 9, padding: '6px 8px', background: hf.panel, borderRadius: 3,
         fontSize: 10, fontFamily: '"JetBrains Mono", monospace', color: hf.text2,
       }}>
-        kompozit = 0.40·flag + 0.30·drift + 0.15·noise + 0.15·consistency
+        kompozit = {w.flag}·flag + {w.drift}·drift + {w.noise}·noise + {w.consistency}·consistency
       </div>
     </div>
   );
 }
 
-function HFMaintenanceList() {
-  const items = [
-    { p: 'P1', t: 'pH sensörü (5×) — kalibre / değiştir', sub: 'FLATLINE>%77 · drift>19 pencere · tüm WQ ist.', lvl: 'alert' },
-    { p: 'P2', t: 'Cond — Durango saha kontrolü',         sub: 'compliance_concern · skor=12', lvl: 'warning' },
-    { p: 'P3', t: 'Turb — Tacoma gürültü tabanı',         sub: 'noise_ratio>0.4 son 60g', lvl: 'watch' },
-  ];
+function HFMaintenanceList({ maintenance }) {
+  // Sınıf → öncelik/şiddet eşlemesi
+  const sevOf = { Failed: 'alert', Suspect: 'warning', Degraded: 'watch', Inactive: 'watch' };
+  const items = (maintenance || []).slice(0, 3).map((m, i) => ({
+    p: 'P' + (i + 1),
+    t: `${m.parameter} · ${m.site_no}`,
+    sub: m.recommendation || `${m.health_class} · skor=${m.composite_score != null ? Math.round(m.composite_score) : '—'}`,
+    lvl: sevOf[m.health_class] || 'watch',
+  }));
   return (
     <div style={{ paddingLeft: 16, borderLeft: `1px solid ${hf.rule}` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
         <div style={{ fontSize: 11.5, fontWeight: 600, color: hf.ink }}>Bakım Önerisi</div>
-        <span style={{ fontSize: 9.5, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>3 öncelikli</span>
+        <span style={{ fontSize: 9.5, color: hf.text3, fontFamily: '"JetBrains Mono", monospace' }}>{items.length} öncelikli</span>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        {items.map((r, i) => {
-          const sev = SEV[r.lvl];
-          return (
-            <div key={i} style={{
-              display: 'grid', gridTemplateColumns: '24px 1fr',
-              gap: 8, padding: '7px 8px', background: hf.card,
-              border: `1px solid ${hf.border}`, borderRadius: 4,
-            }}>
-              <div style={{
-                fontFamily: '"JetBrains Mono", monospace', fontSize: 9.5, fontWeight: 700,
-                color: sev.txt, background: sev.bg, borderRadius: 3,
-                textAlign: 'center', alignSelf: 'flex-start',
-                padding: '3px 0', minHeight: 18, border: `1px solid ${sev.color}`,
-              }}>{r.p}</div>
-              <div>
-                <div style={{ fontSize: 11, color: hf.ink, lineHeight: 1.3 }}>{r.t}</div>
-                <div style={{ fontSize: 9.5, color: hf.text3, marginTop: 1, fontFamily: '"JetBrains Mono", monospace' }}>{r.sub}</div>
+      {items.length === 0 ? (
+        <div style={{ fontSize: 10.5, color: hf.text3, padding: '8px 0' }}>Tüm sensörler Healthy.</div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {items.map((r, i) => {
+            const sev = SEV[r.lvl];
+            return (
+              <div key={i} style={{
+                display: 'grid', gridTemplateColumns: '24px 1fr',
+                gap: 8, padding: '7px 8px', background: hf.card,
+                border: `1px solid ${hf.border}`, borderRadius: 4,
+              }}>
+                <div style={{
+                  fontFamily: '"JetBrains Mono", monospace', fontSize: 9.5, fontWeight: 700,
+                  color: sev.txt, background: sev.bg, borderRadius: 3,
+                  textAlign: 'center', alignSelf: 'flex-start',
+                  padding: '3px 0', minHeight: 18, border: `1px solid ${sev.color}`,
+                }}>{r.p}</div>
+                <div>
+                  <div style={{ fontSize: 11, color: hf.ink, lineHeight: 1.3 }}>{r.t}</div>
+                  <div style={{ fontSize: 9.5, color: hf.text3, marginTop: 1, fontFamily: '"JetBrains Mono", monospace' }}>{r.sub}</div>
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
 
 function HFHealthStrip() {
+  const [data, setData] = React.useState(null);
+  React.useEffect(function () {
+    let alive = true;
+    if (window.WQ && window.WQ.sensorHealth) {
+      window.WQ.sensorHealth()
+        .then(function (d) { if (alive) setData(d || {}); })
+        .catch(function () { if (alive) setData({}); });
+    } else { setData({}); }
+    return function () { alive = false; };
+  }, []);
+
+  const cc = (data && data.class_counts) || {};
+  const headerCounts = [
+    ['Healthy', cc.Healthy || 0, hf.hHealthy],
+    ['Degraded', cc.Degraded || 0, '#9A6F00'],
+    ['Suspect', cc.Suspect || 0, '#B45309'],
+    ['Failed', cc.Failed || 0, hf.alert],
+  ];
+  const nSensors = (data && data.n_sensors) || 0;
+
   return (
     <HFCard padded={false} style={{ height: '100%' }}>
       <div style={{ padding: '12px 16px', borderBottom: `1px solid ${hf.border}` }}>
         <HFPanelHeader
           title="Sistem Sağlığı"
-          sub="9 istasyon · 5 parametre × 4 bileşen kompozit skoru"
+          sub="Faz 12 kompozit · 4 bileşen (flag·drift·noise·consistency)"
           action={
             <div style={{ display: 'flex', gap: 10, fontSize: 11, fontFamily: '"JetBrains Mono", monospace' }}>
-              <span><b style={{ color: hf.hHealthy }}>24</b> <span style={{ color: hf.text3 }}>Healthy</span></span>
-              <span><b style={{ color: '#9A6F00' }}>8</b> <span style={{ color: hf.text3 }}>Degraded</span></span>
-              <span><b style={{ color: '#B45309' }}>2</b> <span style={{ color: hf.text3 }}>Suspect</span></span>
-              <span><b style={{ color: hf.alert }}>5</b> <span style={{ color: hf.text3 }}>Failed</span></span>
-              <span style={{ color: hf.text3 }}>· toplam <b style={{ color: hf.ink }}>39</b> sensör</span>
+              {headerCounts.map(([lbl, n, c]) => (
+                <span key={lbl}><b style={{ color: c }}>{n}</b> <span style={{ color: hf.text3 }}>{lbl}</span></span>
+              ))}
+              <span style={{ color: hf.text3 }}>· toplam <b style={{ color: hf.ink }}>{nSensors}</b> sensör</span>
             </div>
           }
         />
       </div>
-      <div style={{ padding: 14, display: 'grid', gridTemplateColumns: '1.2fr 1fr 0.8fr', gap: 16 }}>
-        <HFHealthHeatmap />
-        <HFComponentBars />
-        <HFMaintenanceList />
-      </div>
+      {data === null ? (
+        <div style={{ padding: 24, fontSize: 11, color: hf.text3 }}>Sensör sağlığı yükleniyor…</div>
+      ) : (
+        <div style={{ padding: 14, display: 'grid', gridTemplateColumns: '1.2fr 1fr 0.8fr', gap: 16 }}>
+          <HFHealthHeatmap months={data.months} stationMonth={data.station_month} />
+          <HFComponentBars byParam={data.by_param} weights={data.weights} />
+          <HFMaintenanceList maintenance={data.maintenance} />
+        </div>
+      )}
     </HFCard>
   );
 }
