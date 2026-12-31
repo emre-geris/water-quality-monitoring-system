@@ -17,6 +17,14 @@
 
 </div>
 
+## In short
+
+- **What:** an end-to-end pipeline that detects water quality anomalies, attributes likely causes and raises alarms on a 9-station chain of the Animas River (USGS), 2014 to 2026, 15-minute USGS sensor data enriched from 6 sources.
+- **Result:** the alarm engine catches 9 of 10 documented pollution events using only same-day data (10 of 10 with downstream cascade), at about 0.9 false alarms per station per year at the Alarm level.
+- **Validation:** thresholds were checked with leave-one-event-out tests (9/10 held out = 9/10 in-sample), so they are not tuned to the known events.
+- **Limits:** it is a single-watershed research prototype and mostly detects events as they happen; true advance warning is limited.
+- **Stack:** Python, pandas, scikit-learn (Isolation Forest, robust z-score), XGBoost, SARIMA, LSTM. Detailed Turkish documentation below.
+
 ---
 
 ## Özet
